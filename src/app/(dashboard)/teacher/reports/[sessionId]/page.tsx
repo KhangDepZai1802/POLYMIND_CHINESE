@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { SessionReportFormView } from "@/features/session-reports/components/session-report-form";
+import { SessionOffReport } from "@/features/session-reports/components/session-off-report";
 import { getSessionReportEditorData } from "@/features/session-reports/server/queries";
 import { requireTeaching } from "@/lib/auth/session";
 import { formatDate, formatTime } from "@/lib/dates";
@@ -16,8 +17,10 @@ export const metadata: Metadata = { title: "Báo cáo buổi dạy" };
 
 export default async function TeacherSessionReportPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ sessionId: string }>;
+  searchParams: Promise<{ outcome?: string }>;
 }) {
   const user = await requireTeaching("super_admin");
   const { sessionId } = await params;
@@ -26,6 +29,9 @@ export default async function TeacherSessionReportPage({
   // chốt chặn nằm ở DB.
   const data = await getSessionReportEditorData(sessionId);
   if (!data) notFound();
+  const isOff = data.report.outcome === "off";
+  const canReportOff = data.session.status === "scheduled" && data.report.status !== "submitted";
+  const offMode = isOff || (canReportOff && (await searchParams).outcome === "off");
 
   /*
    * ⛔ KHÔNG tải giáo trình nữa (`TEACHER-REPORT-2`). Ô "Bài học đã dạy" ở mục 3
@@ -55,7 +61,18 @@ export default async function TeacherSessionReportPage({
         vẫn vào được tới đây; chặn ở đây, và chặn LẦN CUỐI ở RPC.
         Có lối ra rõ ràng chứ không phải ngõ cụt (`UX-MOBILE-3`).
       */}
-      {!data.attendance.complete ? (
+      {canReportOff && (
+        <nav aria-label="Loại báo cáo" className="mb-4 flex flex-wrap gap-3">
+          <Link href={`/teacher/reports/${sessionId}`} aria-current={!offMode ? "page" : undefined}
+            className={buttonVariants({ variant: !offMode ? "default" : "outline", className: "min-h-11" })}>Buổi học đã diễn ra</Link>
+          <Link href={`/teacher/reports/${sessionId}?outcome=off`} aria-current={offMode ? "page" : undefined}
+            className={buttonVariants({ variant: offMode ? "default" : "outline", className: "min-h-11" })}>Lớp nghỉ / Off</Link>
+        </nav>
+      )}
+      {offMode ? (
+        <SessionOffReport sessionId={sessionId} updatedAt={data.session.updatedAt}
+          recordedReason={isOff ? data.report.offReason : null} />
+      ) : !data.attendance.complete ? (
         <Card>
           <CardContent className="grid gap-4 py-6">
             <Alert>
@@ -90,7 +107,7 @@ export default async function TeacherSessionReportPage({
         <SessionReportFormView data={data} userId={user.id} />
       )}
 
-      {data.report.status === "submitted" && (
+      {data.report.status === "submitted" && !isOff && (
         <p className="text-muted-foreground mt-4 flex items-center gap-1.5 text-xs">
           <Lock className="size-3.5" aria-hidden />
           Báo cáo đã gửi và được khoá — số liệu chuyên cần giữ nguyên như lúc ký.

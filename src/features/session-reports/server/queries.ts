@@ -20,7 +20,7 @@ import type { ReportForRender } from "../domain/render";
 import type { TeacherReportFilters } from "../schema";
 
 /**
- * Buổi được coi là ĐÃ DẠY khi đã qua giờ bắt đầu và không bị huỷ.
+ * Hàng đợi xét các buổi đã qua giờ bắt đầu. Báo nghỉ được giữ trong lịch sử.
  *
  * Dùng chung cho hàng đợi của giáo viên và bảng của giáo vụ — hai bên phải đếm
  * cùng một tập buổi, nếu không giáo vụ đòi báo cáo một buổi mà giáo viên không
@@ -43,6 +43,9 @@ export type ReportQueueItem = {
   expected: number;
   attendanceDone: boolean;
   reportStatus: "none" | "draft" | "submitted";
+  reportOutcome?: "taught" | "off";
+  offReason?: string | null;
+  sessionStatus?: string;
   /** Số mục đã xong của bản nháp — null khi chưa có bản nháp. */
   draftDone: number | null;
   /** Số ngày kể từ lúc dạy xong; dùng để tô "quá hạn". */
@@ -83,7 +86,7 @@ export async function getTeacherReportQueue(): Promise<ReportQueueItem[]> {
   const { data: sessions, error } = await supabase
     .from("class_sessions")
     .select(
-      `id, session_number, starts_at, ends_at, class_id,
+      `id, session_number, starts_at, ends_at, class_id, status,
        report_waived_at, report_waive_reason,
        class:classes (id, code, name)`,
     )
@@ -95,12 +98,24 @@ export async function getTeacherReportQueue(): Promise<ReportQueueItem[]> {
   if (error) {
     throw new Error(`Không tải được danh sách buổi cần báo cáo: ${error.message}`);
   }
-  if (!sessions?.length) return [];
-
-  return buildQueue(supabase, sessions);
+  const { data: offSessions, error: offError } = await supabase
+    .from("class_sessions")
+    .select(
+      `id, session_number, starts_at, ends_at, class_id, status,
+       report_waived_at, report_waive_reason, class:classes (id, code, name),
+       report:session_reports!inner (outcome)`,
+    )
+    .eq("status", "cancelled")
+    .eq("report.outcome", "off")
+    .order("starts_at", { ascending: false }).limit(60);
+  if (offError) throw new Error(`Không tải được báo nghỉ: ${offError.message}`);
+  const all = [...(sessions ?? []), ...(offSessions ?? [])]
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  return all.length ? buildQueue(supabase, all) : [];
 }
 
 type RawSession = {
+  status?: string;
   id: string;
   session_number: number;
   starts_at: string;
@@ -131,7 +146,7 @@ async function buildQueue(
       .in("session_id", sessionIds),
     supabase
       .from("session_reports")
-      .select("session_id, status")
+      .select("session_id, status, outcome, off_reason")
       .in("session_id", sessionIds),
   ]);
 
@@ -156,7 +171,7 @@ async function buildQueue(
   }
 
   const reportBySession = new Map(
-    (reports.data ?? []).map((row) => [row.session_id, row.status]),
+    (reports.data ?? []).map((row) => [row.session_id, row]),
   );
 
   const now = Date.now();
@@ -164,7 +179,8 @@ async function buildQueue(
   return sessions.map((session) => {
     const expected = expectedByClass.get(session.class_id) ?? 0;
     const marked = markedBySession.get(session.id) ?? 0;
-    const status = reportBySession.get(session.id);
+    const report = reportBySession.get(session.id);
+    const status = report?.status;
 
     return {
       sessionId: session.id,
@@ -180,6 +196,9 @@ async function buildQueue(
       // luật với `app.session_attendance_complete()` dưới DB.
       attendanceDone: expected > 0 && marked >= expected,
       reportStatus: status === "submitted" ? "submitted" : status === "draft" ? "draft" : "none",
+      reportOutcome: report?.outcome === "off" ? "off" : "taught",
+      offReason: report?.off_reason ?? null,
+      sessionStatus: session.status,
       draftDone: null,
       daysSince: Math.floor((now - new Date(session.ends_at).getTime()) / 86_400_000),
       reportWaived: Boolean(session.report_waived_at),
@@ -202,6 +221,8 @@ export type AttendanceLine = {
 
 export type SessionReportEditorData = {
   session: {
+    status: string;
+    updatedAt: string;
     id: string;
     sessionNumber: number;
     startsAt: string;
@@ -234,6 +255,9 @@ export type SessionReportEditorData = {
     students: ReportStudentEntry[];
     evidence: { id: string; storagePath: string; bytes: number }[];
     submittedAt: string | null;
+    outcome: "taught" | "off";
+    offReason: string | null;
+    offRecordedAt: string | null;
   };
 };
 
@@ -246,7 +270,7 @@ export async function getSessionReportEditorData(
   const { data: session, error } = await supabase
     .from("class_sessions")
     .select(
-      `id, session_number, starts_at, ends_at, class_id, lesson_id, lesson_log, teacher_note,
+      `id, session_number, starts_at, ends_at, class_id, status, updated_at, lesson_id, lesson_log, teacher_note,
        class:classes (id, code, name, course_id)`,
     )
     .eq("id", sessionId)
@@ -336,6 +360,8 @@ export async function getSessionReportEditorData(
 
   return {
     session: {
+      status: session.status,
+      updatedAt: session.updated_at,
       id: session.id,
       sessionNumber: session.session_number,
       startsAt: session.starts_at,
@@ -375,6 +401,9 @@ export async function getSessionReportEditorData(
         bytes: item.bytes,
       })),
       submittedAt: row?.submitted_at ?? null,
+      outcome: row?.outcome === "off" ? "off" : "taught",
+      offReason: row?.off_reason ?? null,
+      offRecordedAt: row?.off_recorded_at ?? null,
     },
   };
 }
@@ -459,7 +488,7 @@ export type AdminReportRow = {
    * Là trạng thái thứ BA chứ không phải một biến thể của `missing`: buổi đã miễn
    * không được đếm vào nợ, không lên khối cảnh báo đỏ, và không bị nhắc.
    */
-  status: "submitted" | "missing" | "waived";
+  status: "submitted" | "missing" | "waived" | "off";
   attendanceDone: boolean;
   marked: number;
   expected: number;
@@ -492,19 +521,19 @@ export async function getAdminTeacherReports(
 ): Promise<AdminTeacherReportData> {
   const supabase = await createClient();
 
-  let query = supabase
+  const makeQuery = (off: boolean) => {
+    let query = supabase
     .from("class_sessions")
     .select(
-      `id, session_number, starts_at, ends_at, class_id,
+      `id, session_number, starts_at, ends_at, class_id, status,
        report_waived_at, report_waive_reason,
        class:classes (id, code, name),
-       report:session_reports (
-         id, status, topic, comprehension_level, interaction_level, focus_level,
+       report:session_reports${off ? "!inner" : ""} (
+         id, status, outcome, off_reason, topic, comprehension_level, interaction_level, focus_level,
          has_issue, issue_severity, overall_rating, submitted_by
        )`,
     )
     .lt("starts_at", new Date().toISOString())
-    .neq("status", "cancelled")
     .order("starts_at", { ascending: false })
     .limit(500);
 
@@ -512,7 +541,13 @@ export async function getAdminTeacherReports(
   if (filters.to) query = query.lte("starts_at", `${filters.to}T23:59:59Z`);
   if (filters.class) query = query.eq("class_id", filters.class);
 
-  const { data, error } = await query;
+  query = off ? query.eq("status", "cancelled").eq("report.outcome", "off") : query.neq("status", "cancelled");
+  return query;
+  };
+  const [regular, off] = await Promise.all([makeQuery(false), makeQuery(true)]);
+  const data = [...(regular.data ?? []), ...(off.data ?? [])]
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
+  const error = regular.error ?? off.error;
   if (error) {
     throw new Error(`Không tải được báo cáo của giáo viên: ${error.message}`);
   }
@@ -578,18 +613,19 @@ export async function getAdminTeacherReports(
     const teacher = teacherByClass.get(session.class_id);
     const expected = expectedByClass.get(session.class_id) ?? 0;
     const marked = markedBySession.get(session.id) ?? 0;
-    const submitted = report?.status === "submitted";
+    const isOff = report?.outcome === "off";
+    const submitted = report?.status === "submitted" && !isOff;
 
     return {
       sessionId: session.id,
-      reportId: submitted ? ((report?.id as string) ?? null) : null,
+      reportId: submitted || isOff ? ((report?.id as string) ?? null) : null,
       sessionNumber: session.session_number,
       startsAt: session.starts_at,
       classId: session.class_id,
       classCode: session.class?.code ?? "—",
       className: session.class?.name ?? "Lớp",
       teacherName: teacher?.name ?? "—",
-      topic: submitted ? ((report?.topic as string) ?? null) : null,
+      topic: isOff ? ((report?.off_reason as string) ?? null) : submitted ? ((report?.topic as string) ?? null) : null,
       comprehension: submitted ? ((report?.comprehension_level as number) ?? null) : null,
       interaction: submitted ? ((report?.interaction_level as number) ?? null) : null,
       focus: submitted ? ((report?.focus_level as number) ?? null) : null,
@@ -599,7 +635,7 @@ export async function getAdminTeacherReports(
       // Thứ tự CÓ CHỦ ĐÍCH: báo cáo đã gửi thắng cờ miễn. Một buổi vừa có báo cáo
       // đã ký vừa mang nhãn "không cần báo cáo" thì bản đã ký mới là sự thật —
       // RPC cũng chặn chiều còn lại (không miễn được buổi đã gửi).
-      status: submitted ? "submitted" : session.report_waived_at ? "waived" : "missing",
+      status: isOff ? "off" : submitted ? "submitted" : session.report_waived_at ? "waived" : "missing",
       attendanceDone: expected > 0 && marked >= expected,
       marked,
       expected,
@@ -626,6 +662,7 @@ export async function getAdminTeacherReports(
       (row.issueSeverity === "high" || row.overallRating === "unsatisfactory"),
   );
 
+  if (filters.state === "off") rows = rows.filter((r) => r.status === "off");
   if (filters.state === "submitted") rows = rows.filter((r) => r.status === "submitted");
   if (filters.state === "missing") rows = rows.filter((r) => r.status === "missing");
   if (filters.state === "waived") rows = rows.filter((r) => r.status === "waived");
@@ -639,7 +676,7 @@ export async function getAdminTeacherReports(
   return {
     rows,
     stats: {
-      taught: rows.length,
+      taught: rows.filter((r) => r.status !== "off").length,
       submitted: submittedRows.length,
       missing: rows.filter((r) => r.status === "missing").length,
       waived: rows.filter((r) => r.status === "waived").length,
@@ -714,6 +751,9 @@ export async function getReportsForExport(
     .limit(200);
 
   if (filters.class) query = query.eq("class_id", filters.class);
+  if (filters.state === "off") query = query.eq("outcome", "off");
+  if (filters.state === "submitted" || filters.state === "attention") query = query.eq("outcome", "taught");
+  if (filters.state === "missing" || filters.state === "waived") return [];
 
   const { data, error } = await query;
   if (error) throw new Error(`Không tải được báo cáo để xuất file: ${error.message}`);

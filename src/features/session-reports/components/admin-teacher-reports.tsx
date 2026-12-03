@@ -321,6 +321,8 @@ export function AdminTeacherReportsTab({
                         <ScoreChip value={row.focus} label="Tập trung" />
                         <IssueChip row={row} />
                       </div>
+                    ) : row.status === "off" ? (
+                      <p className="text-text-secondary text-xs">Buổi nghỉ · không tính buổi đã dạy</p>
                     ) : row.status === "waived" ? (
                       <p className="text-text-secondary text-xs">
                         {row.waiveReason
@@ -371,6 +373,7 @@ export function AdminTeacherReportsTab({
  * có ngày bảng hiện "Chưa gửi" đỏ cho đúng buổi mà thẻ hiện "Không cần báo cáo".
  */
 function ReportStateBadge({ row }: { row: AdminReportRow }) {
+  if (row.status === "off") return <StatusBadge label="Nghỉ" tone="neutral" />;
   if (row.status === "submitted") return <StatusBadge label="Đã gửi" tone="success" />;
   // `neutral` chứ không `danger`: buổi đã miễn là việc ĐÃ XỬ LÝ, không phải nợ.
   if (row.status === "waived") {

@@ -61,7 +61,7 @@ export default async function TeacherReportsPage() {
     <>
       <PageHeader
         title="Báo cáo buổi dạy"
-        description="Mỗi buổi dạy xong cần một báo cáo. Điểm danh trước, rồi mới làm báo cáo."
+        description="Buổi đã dạy: điểm danh rồi gửi báo cáo. Lớp không học: chọn Báo nghỉ."
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -69,14 +69,14 @@ export default async function TeacherReportsPage() {
         <Tile
           label="Cần báo cáo"
           value={pending.length - drafts.length}
-          hint="đã dạy, chưa gửi"
+          hint="qua lịch, chưa gửi"
           tone={pending.length > drafts.length ? "warning" : "default"}
         />
         <Tile label="Nháp" value={drafts.length} hint="đang lưu dở" />
         <Tile
           label="Đã gửi"
           value={submitted.length}
-          hint={`trên ${queue.length} buổi`}
+          hint={`gồm ${submitted.filter((item) => item.reportOutcome === "off").length} báo nghỉ`}
         />
       </div>
 
@@ -196,7 +196,9 @@ function QueueRow({ item }: { item: ReportQueueItem }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {done ? (
+          {item.reportOutcome === "off" ? (
+            <StatusBadge label="Nghỉ" tone="neutral" />
+          ) : done ? (
             <StatusBadge label="Đã gửi" tone="success" />
           ) : waived ? (
             <StatusBadge label="Không cần báo cáo" tone="neutral" />
@@ -216,6 +218,12 @@ function QueueRow({ item }: { item: ReportQueueItem }) {
             không còn việc gì để làm, và bày một nút "Làm báo cáo" ở đó là mời
             giáo viên làm đúng cái việc vừa được miễn.
           */}
+          {!done && item.sessionStatus === "scheduled" && (
+            <Link href={`/teacher/reports/${item.sessionId}?outcome=off`}
+              className={buttonVariants({ variant: "outline", className: "min-h-11" })}>
+              Báo nghỉ
+            </Link>
+          )}
           {waived ? null : blocked ? (
             <Link
               href={`/teacher/attendance?session=${item.sessionId}`}

@@ -1,5 +1,13 @@
 # 03 — Workflow nghiệp vụ
 
+## Báo nghỉ lớp doanh nghiệp (2026-12-03)
+
+Giáo viên → Báo cáo → **Báo nghỉ** hoặc **Lớp nghỉ / Off** → nhập lý do, xác nhận buổi không diễn ra → **Gửi báo nghỉ**. Không yêu cầu điểm danh hoặc chín mục giảng dạy. Kết quả: lịch ghi **Nghỉ**, báo nghỉ vẫn có trong lịch sử và bản xuất, không tính vào số buổi dạy/chuyên cần/nợ báo cáo. Báo cáo buổi thực dạy giữ quy trình điểm danh và biểu mẫu hiện có.
+
+RPC kiểm giáo viên được phân công hoặc super_admin, tài khoản hoạt động và phiên bản buổi học. Chỉ buổi scheduled chưa gửi báo cáo mới được báo nghỉ. Lý do và xác nhận là bắt buộc; gửi lại cùng nội dung không tạo trùng. Buổi/báo cáo đã thay đổi thì tải lại. Báo nghỉ đã gửi được khóa, điều chỉnh lịch sử do quản lý xử lý có audit. Không suy trạng thái từ chữ “off” trong nội dung hoặc từ toàn bộ học viên vắng.
+
+Năm buổi Vietcombank đã xác nhận nghỉ được điều chỉnh riêng ngày 03/12/2026, giữ nguyên nội dung báo cáo, thời điểm/người gửi cũ và điểm danh; audit lưu trạng thái trước/sau, không gán thao tác điều chỉnh cho giáo viên.
+
 ## Bài tập PDF lớp B2C (2026-11-27)
 
 Quản trị → Học viên → nút chìa khóa **Tài khoản**: tạo tên đăng nhập/mật khẩu hoặc tìm chính xác tên đăng nhập/email rồi xác nhận liên kết tài khoản student có sẵn. Tạo tài khoản lỗi liên kết giữ danh tính để tìm lại bằng tên đăng nhập; không xóa/reset tài khoản khi chưa chắc trạng thái. Không tự gửi mật khẩu. Học viên chỉ học B2C được chuyển từ Tổng quan/Lớp của tôi sang Bài tập lớp trung tâm; tài khoản chưa liên kết được hướng dẫn liên hệ trung tâm.

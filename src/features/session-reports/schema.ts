@@ -133,7 +133,7 @@ export const teacherReportFilterSchema = z.object({
   class: z.uuid().optional(),
   teacher: z.uuid().optional(),
   // `waived` = buổi giáo vụ đã đánh dấu KHÔNG CẦN báo cáo (`TEACHER-REPORT-5`).
-  state: z.enum(["all", "submitted", "missing", "waived", "attention"]).optional(),
+  state: z.enum(["all", "submitted", "missing", "waived", "off", "attention"]).optional(),
 });
 
 export type TeacherReportFilters = z.infer<typeof teacherReportFilterSchema>;

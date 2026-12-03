@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
 import { dbErrorToMessage, zodToActionState, type ActionState } from "@/lib/action-state";
 import { requireTeaching } from "@/lib/auth/session";
@@ -16,6 +17,29 @@ import { completionOf, getSessionReportEditorData } from "./queries";
 function revalidateReports() {
   revalidatePath("/teacher/reports");
   revalidatePath("/admin/reports");
+}
+
+const offReportSchema = z.object({
+  sessionId: z.uuid(),
+  expectedUpdatedAt: z.iso.datetime({ offset: true }),
+  reason: z.string().trim().min(1, "Nhập lý do nghỉ.").max(2000),
+  confirmed: z.literal(true, { error: "Cần xác nhận buổi học không diễn ra." }),
+});
+
+export async function reportSessionOffAction(input: unknown): Promise<ActionState> {
+  await requireTeaching("super_admin");
+  const parsed = offReportSchema.safeParse(input);
+  if (!parsed.success) return zodToActionState(parsed.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("report_session_off", {
+    p_session_id: parsed.data.sessionId,
+    p_reason: parsed.data.reason,
+    p_expected_updated_at: parsed.data.expectedUpdatedAt,
+  });
+  if (error) return { error: dbErrorToMessage(error, "Không gửi được báo nghỉ. Vui lòng tải lại và thử lại.") };
+  // Counts, calendars and reports all derive from the cancelled session.
+  revalidatePath("/", "layout");
+  return { success: "Đã báo nghỉ. Lịch hiển thị Nghỉ." };
 }
 
 /**
@@ -97,6 +121,9 @@ export async function submitSessionReportAction(
 
   const data = await getSessionReportEditorData(sessionId);
   if (!data) return { error: "Không tìm thấy buổi học." };
+  if (data.report.outcome === "off") {
+    return { error: "Buổi này đã báo nghỉ, không thể gửi báo cáo buổi dạy." };
+  }
 
   if (!data.attendance.complete) {
     return {

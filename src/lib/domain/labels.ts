@@ -51,7 +51,7 @@ export const DELIVERY_MODE_LABELS: Record<Enums["delivery_mode"], string> = {
 export const SESSION_STATUS_LABELS: Record<Enums["session_status"], string> = {
   scheduled: "Đã lên lịch",
   completed: "Đã dạy",
-  cancelled: "Đã hủy",
+  cancelled: "Nghỉ",
   rescheduled: "Đã đổi lịch",
 };
 

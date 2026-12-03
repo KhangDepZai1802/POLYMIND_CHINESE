@@ -160,7 +160,7 @@ function renderOne(
       heading: HeadingLevel.HEADING_1,
       children: [
         new TextRun({
-          text: "BÁO CÁO SAU BUỔI HỌC — GIÁO VIÊN",
+          text: data.report.outcome === "off" ? "BÁO NGHỈ LỚP" : "BÁO CÁO SAU BUỔI HỌC — GIÁO VIÊN",
           bold: true,
           size: 30,
           color: INK,

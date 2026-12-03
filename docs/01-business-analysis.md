@@ -1,3 +1,5 @@
+B2B báo nghỉ (2026-12-03, user yêu cầu): giáo viên chọn rõ Lớp nghỉ / Off, ghi lý do và xác nhận. Báo nghỉ không phải báo cáo đã dạy; trạng thái buổi là cancelled, nhãn Nghỉ; không tính buổi dạy/chuyên cần/thiếu báo cáo. Giữ lịch sử báo cáo, chỉ quản lý điều chỉnh lịch sử có audit. Không suy nghỉ từ từ khóa trong nội dung hoặc toàn bộ học viên vắng.
+
 <!-- B2C-ADMISSIONS-TEACHERS-1: 2026-10-23 -->
 Bài tập PDF lớp trung tâm (2026-11-27): giáo viên có quyền xem lớp + xem kiểm tra được xem đề/bài nộp; quyền giao bài dùng `grade_assessments`. Quản lý có quyền hiện hành và giáo viên full-access giữ phạm vi tương ứng. Giáo viên giao đề PDF và deadline giờ Việt Nam; học viên đăng nhập xem đề, nộp PDF/JPG/PNG tối đa20MB, nộp lại trước hạn giữ lịch sử. Học viên chỉ xem bài của lớp có ghi danh studying/on_hold/awaiting_renewal/overdue và chỉ đọc bài nộp của mình. Hồ sơ lưu trữ, tài khoản khóa hoặc ghi danh kết thúc mất quyền. Deadline kiểm ở DB sau khóa, không chấp nhận tải xong muộn. Chưa có chấm điểm hoặc tự gửi thông báo trong luồng này.
 

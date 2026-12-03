@@ -1,5 +1,11 @@
 # 02 — Thiết kế Database
 
+## Báo nghỉ B2B (2026-12-03)
+
+Migration `20261203000001_b2b_session_off.sql` bổ sung `session_reports.outcome` (`taught` mặc định / `off`), `off_reason`, `off_recorded_at`, `off_recorded_by`. Báo nghỉ phải submitted + confirmed và buổi phải cancelled. RPC `report_session_off(uuid,text,timestamptz)` xác thực active + teaches_class/super_admin, khóa session trước report, kiểm updated_at, ghi báo nghỉ/trạng thái/audit nguyên tử. Cùng lý do retry trả report cũ; không ghi điểm danh, nhật ký hoặc tiến độ bài học. RLS draft hiện có không cho tạo/sửa báo nghỉ trực tiếp; trigger chặn đổi kết quả nghỉ và xóa lịch sử. `save_session_report` dùng cùng thứ tự khóa để chống autosave đến muộn.
+
+`cancelled` hiển thị **Nghỉ** ở nhãn buổi học. Thống kê chuyên cần hiện có lọc scheduled/completed nên loại buổi nghỉ, kể cả khi giữ điểm danh lịch sử. Hàng đợi và bảng báo cáo đọc riêng các report off để không làm mất báo nghỉ và không làm giảm giới hạn truy vấn buổi cần báo cáo. Migration đã áp cloud và kiểm history/scoped up-to-date ngày 03/12/2026. Dữ liệu lịch sử không được migration tự suy diễn/chuyển đổi.
+
 ## B2C-HOMEWORK-PDF-1 (2026-11-27)
 
 Migration `20261127000001_b2c_homework_pdf.sql`: `b2c_student_accounts` tách liên kết tài khoản khỏi học viên legacy; student_id PK, user_id unique, actor/time thật. Super_admin-only read/find/link RPC kiểm hồ sơ chưa lưu trữ, profile active/student và khóa tránh liên kết trùng; không backfill theo tên/email hoặc sửa Auth hàng loạt.

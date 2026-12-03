@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CLASS_STATUS_LABELS, SESSION_STATUS_LABELS } from "@/lib/domain/labels";
 
 import {
   buildReportSections,
@@ -46,6 +47,26 @@ function line(data: ReportForRender, label: string) {
 }
 
 describe("mục 1 — ngày và giờ là HAI thứ khác nhau", () => {
+  it("lịch gắn nhãn Nghỉ cho buổi cancelled, giữ nhãn hủy của cả lớp", () => {
+    expect(SESSION_STATUS_LABELS.cancelled).toBe("Nghỉ");
+    expect(SESSION_STATUS_LABELS.completed).toBe("Đã dạy");
+    expect(CLASS_STATUS_LABELS.cancelled).toBe("Đã hủy");
+  });
+  it("báo nghỉ hiển thị Nghỉ và lý do, không xuất nội dung cũ thành buổi đã dạy", () => {
+    const data = report();
+    data.report = { outcome: "off", off_reason: "Ngân hàng báo nghỉ", comprehension_level: 5 };
+    expect(line(data, "Trạng thái")).toBe("Nghỉ");
+    expect(line(data, "Lý do nghỉ")).toBe("Ngân hàng báo nghỉ");
+    expect(line(data, "Nội dung đã giảng")).toBeUndefined();
+    expect(buildReportSections(data).flatMap((s) => s.lines).some((l) => l.scale)).toBe(false);
+    expect(data.session.lessonLog).toBe("Đã dạy xong");
+  });
+
+  it("chữ Off trong báo cáo cũ không tự suy diễn trạng thái nghỉ", () => {
+    const data = report({ lessonLog: "Off" });
+    expect(buildReportSections(data)).toHaveLength(9);
+    expect(line(data, "Trạng thái")).toBeUndefined();
+  });
   it('🔴 "Thời gian" in giờ bắt đầu – giờ kết thúc, KHÔNG phải ngày – giờ', () => {
     const value = line(report(), "Thời gian");
 

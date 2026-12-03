@@ -1,5 +1,20 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2B-VCB-SESSION-OFF-1 — Báo nghỉ lớp doanh nghiệp
+
+- [x] Giáo viên chọn Lớp nghỉ / Off, nhập lý do và xác nhận; lưu nguyên tử qua RPC, lịch hiển thị Nghỉ, không buộc nhập nội dung dạy hoặc điểm danh giả.
+- [x] Giữ báo cáo nghỉ trong lịch sử/xuất báo cáo; loại khỏi số buổi dạy, thiếu báo cáo và chuyên cần; kiểm quyền, retry, cạnh tranh với gửi báo cáo thường, chặn client cũ ghi lại đã dạy.
+- [x] Migration/test và cloud scoped dry-run/push/history; điều chỉnh đúng năm buổi đã xác nhận với audit và đối chiếu nguyên vẹn báo cáo/điểm danh gốc.
+- [x] Kiểm thử liên quan, typecheck/lint/build và cập nhật docs/QA; ghi rõ giới hạn kiểm thử/phát hành.
+
+- **Kết quả:** code local + migration cloud + điều chỉnh đúng 5 buổi/15 điểm danh; 56/56 pgTAP và REST join đạt. User yêu cầu đẩy GitHub ngày 03/12: đang commit/push đúng phạm vi, kết quả remote SHA báo trong chat. Chờ xác minh deployment/QA độc lập; cổng toàn repo còn lỗi ngoài task, chi tiết QA board.
+
+## B2B-VCB-SESSION-STATUS-DIAG-1 — Đối chiếu trạng thái buổi Vietcombank
+
+- [x] Xác định nguồn nhãn lịch và thao tác chuyển sang đã dạy; đối chiếu READ ONLY dữ liệu/audit của ba lớp, đủ năm buổi user phản ánh và các buổi so sánh. Live submit_session_report gọi save_session_log(..., true); calendar hiển thị trạng thái lưu trong DB.
+- [x] Nguyên nhân có bằng chứng: báo cáo nghỉ vẫn được gửi theo luồng hoàn tất buổi, trong khi buổi chưa gửi giữ scheduled. Chi tiết thật trả trong chat; không sửa lịch sử học/báo cáo/điểm danh hoặc code ứng dụng.
+- [ ] Bước sửa riêng nếu user yêu cầu: báo nghỉ/hủy/dời phù hợp và điều chỉnh dữ liệu có audit; không suy từ từ khóa hoặc tự đổi quy tắc D-43 trong task chẩn đoán.
+
 ## B2C-STUDENT-TUITION-1 — Học viên xem học phí lớp trung tâm
 
 - [x] `/student/tuition` nhận diện tài khoản học viên đã liên kết B2C và đọc đúng các đợt học phí của chính học viên đó; tài khoản thuộc lớp khác chỉ thấy lớp/gói/phiếu của mình. Luồng hóa đơn legacy giữ nguyên khi không có liên kết B2C.

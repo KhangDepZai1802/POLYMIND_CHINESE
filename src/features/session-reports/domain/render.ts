@@ -169,6 +169,22 @@ function joinNames(
 
 export function buildReportSections(data: ReportForRender): RenderSection[] {
   const r = data.report;
+  if (r.outcome === "off") {
+    return [{
+      number: 1,
+      title: "Báo nghỉ lớp",
+      lines: [
+        { label: "Tên lớp", value: `${data.session.classCode} — ${data.session.className}` },
+        { label: "Giáo viên", value: text(data.session.teacherName) },
+        { label: "Ngày học", value: data.session.startsAt },
+        { label: "Thời gian", value: `${data.session.startTime} – ${data.session.endsAt}` },
+        { label: "Buổi số", value: String(data.session.sessionNumber) },
+        { label: "Trạng thái", value: "Nghỉ" },
+        { label: "Lý do nghỉ", value: text(r.off_reason) },
+        { label: "Ghi nhận", value: "Không tính vào số buổi đã dạy" },
+      ],
+    }];
+  }
   const snapshot = data.snapshot;
 
   // --- Mục 2: danh sách vắng / đi trễ lấy từ ẢNH CHỤP, không tính lại ---------
@@ -364,8 +380,12 @@ export function buildConfirmationLine(
 ): RenderLine {
   return {
     label: "XÁC NHẬN",
+    ...(data.report.outcome === "off" ? {
+      value: "Đã ghi nhận nghỉ lớp. Thông tin báo cáo gốc được lưu trong lịch sử.",
+    } : {
     value: data.report.confirmed
       ? `${CONFIRMATION_TEXT} (${submittedBy} · ${submittedAt})`
       : BLANK,
+    }),
   };
 }

@@ -3506,6 +3506,10 @@ export type Database = {
       }
       session_reports: {
         Row: {
+          outcome: string
+          off_reason: string | null
+          off_recorded_at: string | null
+          off_recorded_by: string | null
           attendance_snapshot: Json | null
           class_id: string
           closing_note: string | null
@@ -3547,6 +3551,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          outcome?: string
+          off_reason?: string | null
+          off_recorded_at?: string | null
+          off_recorded_by?: string | null
           attendance_snapshot?: Json | null
           class_id: string
           closing_note?: string | null
@@ -3588,6 +3596,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          outcome?: string
+          off_reason?: string | null
+          off_recorded_at?: string | null
+          off_recorded_by?: string | null
           attendance_snapshot?: Json | null
           class_id?: string
           closing_note?: string | null
@@ -5043,6 +5055,7 @@ export type Database = {
         Args: { p_question_id: string }
         Returns: string
       }
+      report_session_off: { Args: { p_session_id: string; p_reason: string; p_expected_updated_at: string }; Returns: string }
       submit_session_report: { Args: { p_session_id: string }; Returns: string }
       submit_wrong_answer_review: {
         Args: { p_answer_payload: Json; p_queue_id: string }

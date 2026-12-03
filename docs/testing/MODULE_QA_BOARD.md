@@ -1,5 +1,22 @@
 # MODULE QA BOARD — POLYMIND CHINESE
 
+## B2B-VCB-SESSION-OFF-1 — 2026-12-03
+
+- **Codex Status:** Implemented + migration/correction cloud; user yêu cầu đẩy GitHub ngày 03/12, đang commit/push đúng 23 file task. **Verification:** chờ QA độc lập và xác minh deployment; kết quả push/SHA báo trong chat, không đồng nhất với frontend đã online.
+- **Hành vi:** chọn Lớp nghỉ / Off, lý do + xác nhận → RPC nguyên tử → cancelled/Nghỉ. Không cần chín mục dạy hoặc điểm danh. Giữ báo nghỉ trong hàng đợi/admin/xuất PDF-DOCX, loại số buổi dạy, nợ báo cáo, điểm số tổng hợp và chuyên cần. Chặn gửi báo cáo dạy cho buổi đã báo nghỉ; không suy từ từ khóa/all-excused.
+- **Cloud:** migration 20261203000001, 13 statements; scoped dry-run chỉ một migration, push/history/up-to-date đạt; không replay lịch sử lệch. 29 pgTAP mới + 27 hồi quy báo cáo dạy đạt trước/sau. REST inner join trả đúng 5 báo nghỉ.
+- **Điều chỉnh đã áp:** LOP-01 VCB buổi20–24, ngày12/17/19/24/26-11-2026 completed→cancelled, report outcome off. Bỏ completion stamps hiện hành; audit session.off_correction lưu nguyên session/report/attendance trước sửa và trạng thái sau. Giữ nguyên nội dung, người/thời điểm gửi, snapshot,15 attendance records và các liên kết cũ. Actor sửa là system/null, không giả giáo viên. Preview rollback đối chiếu toàn bộ trường trước commit; đọc lại5audit/5report/15records đạt. Các lớp khác không sửa.
+- **Test local:** 29/29 test tập trung (UI/query/action/render/DOCX/calendar) đạt; typecheck và lint phần sửa đạt. Full lint còn31errors/2warnings ngoài task. Full suite cuối:1443/1450 tests,215/218 files;7 lỗi ngoài task (3 mock SessionSummaryAdjustmentDialog B2C,3 test homework phụ thuộc ngày28/11,1 wrong-answer-review). Toàn bộ test báo nghỉ đều đạt. Build production Webpack source cuối exit0; tạm tắt disk cache do còn khoảng1GB trống, next.config.ts đã khôi phục nguyên vẹn. Cảnh báo Supabase Edge/middleware/workspace root có sẵn. Chưa đạt cổng xanh toàn repo; source để review, không tuyên bố QA/deploy toàn ứng dụng.
+- **Giới hạn:** kết nối browser trong app timeout khi khởi tạo, chưa kiểm browser authenticated/375px/landscape/Dynamic Type/thiết bị thật. Không chạy stress concurrency; thứ tự khóa và retry được kiểm SQL. Bản online cũ có thể gọi cancelled là Đã hủy; nhãn Nghỉ và luồng mới nằm trong source chưa phát hành. Không tuyên bố đã QA độc lập.
+
+## B2B-VCB-SESSION-STATUS-DIAG-1 — 2026-12-03
+
+- **Codex Status:** Diagnosed, chưa sửa; **Verification:** chưa QA độc lập bản sửa vì chưa có bản sửa. Task user yêu cầu kiểm tra nguyên nhân.
+- **Bằng chứng:** đối chiếu cloud READ ONLY ba lớp; năm buổi bị phản ánh có report submitted + attendance excused toàn bộ, audit session.complete cùng lúc session_report.submit. Lớp so sánh chưa có report giữ scheduled. Không lưu tên/nội dung báo cáo thật vào source.
+- **Nguyên nhân:** public.submit_session_report hoàn tất buổi scheduled qua save_session_log(..., true), không phân biệt báo cáo nghỉ; calendar ánh xạ đúng completed thành Đã dạy. Ghi nghỉ bằng nội dung tự do không thực hiện thao tác hủy/dời buổi.
+- **Hướng sửa cần review riêng:** luồng báo nghỉ rõ ràng; điều chỉnh các buổi đã xác nhận có audit, giữ bản gốc báo cáo/điểm danh. Không tự đánh dấu nghỉ từ từ khóa hoặc all-excused. Buổi completed hiện không có thao tác hủy/dời trong UI.
+- **Cổng local:** typecheck/diff-check đạt; lint 31 lỗi/2 warning baseline; full Vitest chạy nhưng dừng trước khi hoàn tất; build thất bại ENOSPC. Đã dọn đúng cache Webpack sinh tự động trong workspace, chưa build lại. Không có thay đổi ứng dụng hoặc tuyên bố bản sửa đã đạt kiểm thử.
+
 ## B2C-HOMEWORK-PDF-1 — 2026-11-27
 
 - **Codex Status:** Implemented local + migration cloud; **Verification:** chờ QA deployment độc lập. Chưa commit/push, không tự tạo tài khoản/bài tập thật.
