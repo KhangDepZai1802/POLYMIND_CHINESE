@@ -11,6 +11,7 @@ vi.mock("@/features/schedules/server/actions", () => ({
   deleteSessionAction: vi.fn(),
   generateSessionsAction: vi.fn(),
   rescheduleSessionWithMakeupAction: vi.fn(),
+  updateScheduleAction: vi.fn(),
 }));
 
 import {
@@ -97,6 +98,27 @@ describe("ScheduleManager — chuyển kiểu thời khóa biểu", () => {
 
     await user.click(screen.getByRole("button", { name: "Tối giản" }));
     expect(screen.getAllByRole("link", { name: "Nhật ký" })).toHaveLength(2);
+  });
+
+  it("giáo viên có nút đổi lịch bù trên buổi của lớp mình", async () => {
+    const user = userEvent.setup();
+    render(
+      <SessionCalendar
+        mode="teacher"
+        classId="33333333-3333-4333-8333-333333333333"
+        sessions={SESSIONS}
+      />,
+    );
+
+    await user.click(screen.getAllByRole("button", {
+      name: "Nghỉ học và xếp lịch bù cho buổi 1",
+    })[0]!);
+    expect(screen.getByRole("heading", {
+      name: "Nghỉ học / xếp lịch bù · Buổi 1",
+    })).toBeInTheDocument();
+    expect(screen.queryByRole("button", {
+      name: "Thao tác khác cho buổi 1",
+    })).not.toBeInTheDocument();
   });
 
   it("chỉ hiện kết quả điểm danh đã có trong chế độ học viên", () => {

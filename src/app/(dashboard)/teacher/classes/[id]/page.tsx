@@ -32,7 +32,12 @@ import {
   getCourseCurriculum,
   getCourseMaterials,
 } from "@/features/courses/server/queries";
-import { SessionCalendar } from "@/features/schedules/components/schedule-manager";
+import {
+  DeleteScheduleButton,
+  GenerateButton,
+  ScheduleDialog,
+  SessionCalendar,
+} from "@/features/schedules/components/schedule-manager";
 import { requireTeaching } from "@/lib/auth/session";
 import {
   formatClock,
@@ -283,15 +288,19 @@ export default async function TeacherClassDetailPage({
 
         <TabsContent value="schedule" className="mt-4 space-y-5">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex-row flex-wrap items-start justify-between gap-3">
               <CardTitle asChild className="flex items-center gap-2 text-base">
                 <h2>
                   <CalendarDays className="size-4" aria-hidden />
                   Lịch học lặp
                 </h2>
               </CardTitle>
+              <ScheduleDialog classId={id} />
             </CardHeader>
             <CardContent className="p-0">
+              <p className="text-muted-foreground border-t px-5 py-3 text-sm">
+                Đổi thứ hoặc giờ ở đây chỉ sửa lịch lặp. Các buổi đã tạo giữ nguyên; dùng nút lịch trên buổi học để dời ngày và xếp bù.
+              </p>
               {schedules.length === 0 ? (
                 <EmptyState
                   icon={CalendarDays}
@@ -299,7 +308,7 @@ export default async function TeacherClassDetailPage({
                   description="Đây có thể là lớp học theo lịch linh hoạt. Các buổi học thủ công vẫn xuất hiện bên dưới."
                 />
               ) : (
-                <ul className="divide-y">
+                <ul className="divide-y border-t">
                   {schedules.map((schedule) => (
                     <li
                       key={schedule.id}
@@ -320,12 +329,35 @@ export default async function TeacherClassDetailPage({
                         {formatDate(schedule.effective_from)} →{" "}
                         {formatDate(schedule.effective_to)}
                       </span>
+                      <ScheduleDialog classId={id} schedule={schedule} />
+                      <DeleteScheduleButton
+                        id={schedule.id}
+                        classId={id}
+                        label={`${weekdayLabel(schedule.weekday)} ${formatClock(schedule.start_time)}`}
+                      />
                     </li>
                   ))}
                 </ul>
               )}
             </CardContent>
           </Card>
+
+          {classRecord.planned_session_count !== null &&
+            sessions.length < classRecord.planned_session_count &&
+            schedules.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">Sinh buổi học</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-muted-foreground text-sm">
+                    Đã có {sessions.length}/{classRecord.planned_session_count} buổi.
+                    Chỉ tạo thêm đến số buổi dự kiến của lớp.
+                  </p>
+                  <GenerateButton classId={id} disabled={false} />
+                </CardContent>
+              </Card>
+            )}
 
           <Card>
             <CardHeader>
@@ -341,7 +373,7 @@ export default async function TeacherClassDetailPage({
                   description="Quản trị viên chưa sinh hoặc thêm buổi học cho lớp này."
                 />
               ) : (
-                <SessionCalendar mode="teacher" sessions={sessions} />
+                <SessionCalendar mode="teacher" classId={id} sessions={sessions} />
               )}
             </CardContent>
           </Card>

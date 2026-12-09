@@ -52,6 +52,11 @@ export const classScheduleSchema = z
     { message: "Ngày kết thúc phải sau ngày bắt đầu", path: ["effective_to"] },
   );
 
+export const updateClassScheduleSchema = z.intersection(
+  classScheduleSchema,
+  z.object({ id: z.uuid() }),
+);
+
 /**
  * Buổi học thêm tay — dành cho lớp linh hoạt không có lịch lặp.
  *

@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(32);
 
 -- Actor: super admin, giáo viên thường, học viên.
 insert into auth.users (
@@ -48,12 +48,23 @@ values
    date '2099-01-01', 'offline', 'planned'),
   ('91400000-0000-0000-0000-000000000002', 'TEST-MAKEUP-02',
    '91300000-0000-0000-0000-000000000001', 'Lớp xung đột', 10, 1, 90,
-   date '2099-01-01', 'offline', 'planned');
+    date '2099-01-01', 'offline', 'planned'),
+  ('91400000-0000-0000-0000-000000000003', 'TEST-MAKEUP-03',
+    '91300000-0000-0000-0000-000000000001', 'Lớp không phân công', 10, 1, 90,
+    date '2099-01-01', 'offline', 'planned'),
+  ('91400000-0000-0000-0000-000000000004', 'TEST-MAKEUP-04',
+    '91300000-0000-0000-0000-000000000001', 'Lớp sinh tiếp', 10, 2, 90,
+    date '2099-01-01', 'offline', 'planned');
 
 insert into public.class_teachers(class_id, teacher_id)
 values
   ('91400000-0000-0000-0000-000000000001', '91100000-0000-0000-0000-000000000002'),
-  ('91400000-0000-0000-0000-000000000002', '91100000-0000-0000-0000-000000000002');
+  ('91400000-0000-0000-0000-000000000002', '91100000-0000-0000-0000-000000000002'),
+  ('91400000-0000-0000-0000-000000000004', '91100000-0000-0000-0000-000000000002');
+
+insert into public.class_schedules(class_id,weekday,start_time,end_time)
+values ('91400000-0000-0000-0000-000000000004',
+        extract(isodow from date '2099-01-01'), '08:00', '09:30');
 
 insert into public.enrollments(id, student_id, class_id, status)
 values ('91500000-0000-0000-0000-000000000001', '91200000-0000-0000-0000-000000000003',
@@ -72,7 +83,11 @@ values
   ('91600000-0000-0000-0000-000000000005', '91400000-0000-0000-0000-000000000001', 5,
    timestamptz '2099-01-10 01:00+00', timestamptz '2099-01-10 02:30+00'),
   ('91600000-0000-0000-0000-000000000006', '91400000-0000-0000-0000-000000000002', 1,
-   timestamptz '2099-01-14 01:00+00', timestamptz '2099-01-14 02:30+00');
+    timestamptz '2099-01-14 01:00+00', timestamptz '2099-01-14 02:30+00'),
+  ('91600000-0000-0000-0000-000000000007', '91400000-0000-0000-0000-000000000003', 1,
+    timestamptz '2099-01-16 01:00+00', timestamptz '2099-01-16 02:30+00'),
+  ('91600000-0000-0000-0000-000000000008', '91400000-0000-0000-0000-000000000004', 1,
+    timestamptz '2099-01-01 01:00+00', timestamptz '2099-01-01 02:30+00');
 
 select has_function(
   'public', 'reschedule_class_session_with_makeup',
@@ -97,13 +112,82 @@ select ok(
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"91000000-0000-0000-0000-000000000002","role":"authenticated"}';
 
+select is(
+  public.generate_class_sessions('91400000-0000-0000-0000-000000000004'),
+  1,
+  'Giáo viên được sinh tiếp buổi còn thiếu của lớp mình'
+);
+select ok(
+  (select starts_at from public.class_sessions
+   where class_id = '91400000-0000-0000-0000-000000000004' and session_number = 2)
+  = timestamptz '2099-01-08 01:00+00',
+  'Buổi sinh tiếp nằm sau buổi đã có'
+);
+select is(
+  public.generate_class_sessions('91400000-0000-0000-0000-000000000004'),
+  0,
+  'Bấm lại không sinh trùng hoặc vượt tổng số buổi'
+);
+select throws_ok(
+  $$select public.generate_class_sessions('91400000-0000-0000-0000-000000000003')$$,
+  'P0001', 'Không có quyền sinh buổi học của lớp này',
+  'Giáo viên không sinh buổi cho lớp khác'
+);
+
+select lives_ok(
+  $$insert into public.class_schedules(id,class_id,weekday,start_time,end_time)
+    values ('91800000-0000-0000-0000-000000000001',
+            '91400000-0000-0000-0000-000000000001', 2, '08:00', '09:30')$$,
+  'Giáo viên thêm được lịch lặp của lớp mình'
+);
+update public.class_schedules set start_time = '08:30'
+where id = '91800000-0000-0000-0000-000000000001';
+select is(
+  (select start_time from public.class_schedules
+   where id = '91800000-0000-0000-0000-000000000001'),
+  time '08:30',
+  'Giáo viên sửa được lịch lặp của lớp mình'
+);
+delete from public.class_schedules
+where id = '91800000-0000-0000-0000-000000000001';
+select is(
+  (select count(*)::integer from public.class_schedules
+   where id = '91800000-0000-0000-0000-000000000001'),
+  0,
+  'Giáo viên xóa được lịch lặp của lớp mình'
+);
+
+savepoint teacher_own_class;
+select is(
+  public.reschedule_class_session_with_makeup(
+    '91600000-0000-0000-0000-000000000005',
+    timestamptz '2099-01-12 01:00+00', timestamptz '2099-01-12 02:30+00',
+    'Nghỉ theo thông báo', '91700000-0000-0000-0000-000000000001'),
+  1,
+  'Giáo viên đổi được buổi của lớp được phân công'
+);
+select is(
+  (select changed_by from public.class_session_schedule_changes
+   where request_id = '91700000-0000-0000-0000-000000000001'),
+  '91000000-0000-0000-0000-000000000002'::uuid,
+  'Lịch sử ghi đúng tài khoản giáo viên'
+);
+rollback to savepoint teacher_own_class;
+
 select throws_ok(
   $$select public.reschedule_class_session_with_makeup(
-      '91600000-0000-0000-0000-000000000002',
-      timestamptz '2099-01-12 01:00+00', timestamptz '2099-01-12 02:30+00',
-      'Nghỉ theo thông báo', '91700000-0000-0000-0000-000000000001')$$,
-  'P0001', 'Chỉ quản trị viên hoặc giáo vụ được đổi lịch học',
-  'Giáo viên thường bị RPC chặn fail-closed'
+      '91600000-0000-0000-0000-000000000007',
+      timestamptz '2099-01-18 01:00+00', timestamptz '2099-01-18 02:30+00',
+      'Nghỉ theo thông báo', '91700000-0000-0000-0000-000000000010')$$,
+  'P0001', 'Không có quyền đổi lịch học của lớp này',
+  'Giáo viên không đổi được buổi của lớp khác'
+);
+
+select throws_ok(
+  $$insert into public.class_schedules(class_id,weekday,start_time,end_time)
+    values ('91400000-0000-0000-0000-000000000003', 2, '08:00', '09:30')$$,
+  '42501', null,
+  'Giáo viên không thêm lịch lặp của lớp khác'
 );
 
 set local request.jwt.claims = '{"sub":"91000000-0000-0000-0000-000000000003","role":"authenticated"}';
@@ -113,7 +197,7 @@ select throws_ok(
       '91600000-0000-0000-0000-000000000002',
       timestamptz '2099-01-12 01:00+00', timestamptz '2099-01-12 02:30+00',
       'Nghỉ theo thông báo', '91700000-0000-0000-0000-000000000002')$$,
-  'P0001', 'Chỉ quản trị viên hoặc giáo vụ được đổi lịch học',
+  'P0001', 'Không có quyền đổi lịch học của lớp này',
   'Học viên bị RPC chặn fail-closed'
 );
 

@@ -6,6 +6,7 @@ import {
   classScheduleSchema,
   manualSessionSchema,
   rescheduleSessionWithMakeupSchema,
+  updateClassScheduleSchema,
 } from "@/features/schedules/schema";
 import {
   dbErrorToMessage,
@@ -13,7 +14,7 @@ import {
   type ActionState,
 } from "@/lib/action-state";
 import { logAudit } from "@/lib/audit";
-import { requireManager } from "@/lib/auth/session";
+import { requireManager, requireRole } from "@/lib/auth/session";
 import { fromLocalInput } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,13 +31,18 @@ import { createClient } from "@/lib/supabase/server";
 function revalidateClass(classId: string) {
   revalidatePath("/admin/schedule");
   revalidatePath(`/admin/classes/${classId}`);
+  revalidatePath(`/teacher/classes/${classId}`);
+}
+
+async function requireScheduleEditor() {
+  return requireRole("super_admin", "academic_manager", "teacher");
 }
 
 export async function createScheduleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireManager();
+  await requireScheduleEditor();
 
   const parsed = classScheduleSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return zodToActionState(parsed.error);
@@ -61,11 +67,51 @@ export async function createScheduleAction(
   return { success: "Đã thêm lịch lặp." };
 }
 
+export async function updateScheduleAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  await requireScheduleEditor();
+  const parsed = updateClassScheduleSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return zodToActionState(parsed.error);
+
+  const { id, class_id, ...changes } = parsed.data;
+  const supabase = await createClient();
+  const { data: before, error: readError } = await supabase
+    .from("class_schedules")
+    .select("weekday, start_time, end_time, effective_from, effective_to")
+    .eq("id", id)
+    .eq("class_id", class_id)
+    .maybeSingle();
+  if (readError) return { error: dbErrorToMessage(readError) };
+  if (!before) return { error: "Không tìm thấy lịch lặp của lớp này." };
+
+  const { data: updated, error } = await supabase
+    .from("class_schedules")
+    .update(changes)
+    .eq("id", id)
+    .eq("class_id", class_id)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error: dbErrorToMessage(error) };
+  if (!updated) return { error: "Bạn không có quyền sửa lịch lặp này." };
+
+  await logAudit(supabase, {
+    action: "class.schedule.update",
+    resourceType: "class",
+    resourceId: class_id,
+    before,
+    after: changes,
+  });
+  revalidateClass(class_id);
+  return { success: "Đã sửa lịch lặp. Các buổi đã tạo vẫn giữ ngày giờ cũ." };
+}
+
 export async function deleteScheduleAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireManager();
+  await requireScheduleEditor();
 
   const id = formData.get("id");
   const classId = formData.get("class_id");
@@ -78,12 +124,16 @@ export async function deleteScheduleAction(
   // `class_sessions.schedule_id` là ON DELETE SET NULL → các buổi ĐÃ SINH từ lịch
   // này vẫn còn nguyên, chỉ mất con trỏ về khuôn. Đúng ý: xóa khuôn không được
   // làm bốc hơi buổi học có thật (và điểm danh của nó).
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from("class_schedules")
     .delete()
-    .eq("id", id);
+    .eq("id", id)
+    .eq("class_id", classId)
+    .select("id")
+    .maybeSingle();
 
   if (error) return { error: dbErrorToMessage(error) };
+  if (!deleted) return { error: "Không tìm thấy lịch lặp hoặc bạn không có quyền xóa." };
 
   await logAudit(supabase, {
     action: "class.schedule.delete",
@@ -107,7 +157,7 @@ export async function generateSessionsAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireManager();
+  await requireScheduleEditor();
 
   const classId = formData.get("class_id");
   if (typeof classId !== "string") return { error: "Thiếu mã lớp." };
@@ -251,7 +301,7 @@ export async function rescheduleSessionWithMakeupAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  await requireManager();
+  await requireScheduleEditor();
 
   const parsed = rescheduleSessionWithMakeupSchema.safeParse(
     Object.fromEntries(formData),

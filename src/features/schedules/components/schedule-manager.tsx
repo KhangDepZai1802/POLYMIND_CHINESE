@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   AlertCircle,
   BookOpenCheck,
@@ -14,6 +14,7 @@ import {
   Clock3,
   List,
   MoreHorizontal,
+  Pencil,
   Plus,
   Repeat,
   Trash2,
@@ -42,6 +43,7 @@ import {
   deleteSessionAction,
   generateSessionsAction,
   rescheduleSessionWithMakeupAction,
+  updateScheduleAction,
 } from "@/features/schedules/server/actions";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -209,6 +211,7 @@ export function ScheduleManager({
                       </p>
                     )}
                   </div>
+                  <ScheduleDialog classId={classId} schedule={s} />
                   <DeleteScheduleButton
                     id={s.id}
                     classId={classId}
@@ -1066,17 +1069,26 @@ function SessionTrailing({
 
   if (mode === "teacher") {
     return (
-      <Button
-        asChild
-        size="sm"
-        variant="outline"
-        className={cn(!showTeacherLabel && "size-8 p-0")}
-      >
-        <Link href={`/teacher/sessions/${session.id}`}>
-          <BookOpenCheck className="size-4" aria-hidden />
-          <span className={cn(!showTeacherLabel && "sr-only")}>Nhật ký</span>
-        </Link>
-      </Button>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {classId && session.status === "scheduled" && (
+          <RescheduleSessionDialog
+            classId={classId}
+            session={session}
+            affectedCount={Math.max(1, lastSessionNumber - session.session_number + 1)}
+          />
+        )}
+        <Button
+          asChild
+          size="sm"
+          variant="outline"
+          className={cn(!showTeacherLabel && "min-h-11 min-w-11 p-0")}
+        >
+          <Link href={`/teacher/sessions/${session.id}`}>
+            <BookOpenCheck className="size-4" aria-hidden />
+            <span className={cn(!showTeacherLabel && "sr-only")}>Nhật ký</span>
+          </Link>
+        </Button>
+      </div>
     );
   }
 
@@ -1333,7 +1345,7 @@ function lastLabel(session: SessionCalendarRecord, affectedCount: number) {
   return session.session_number + affectedCount - 1;
 }
 
-function GenerateButton({
+export function GenerateButton({
   classId,
   disabled,
 }: {
@@ -1384,7 +1396,7 @@ function DeleteAllSessionsButton({ classId }: { classId: string }) {
   );
 }
 
-function DeleteScheduleButton({
+export function DeleteScheduleButton({
   id,
   classId,
   label,
@@ -1419,9 +1431,16 @@ function DeleteScheduleButton({
   );
 }
 
-function ScheduleDialog({ classId }: { classId: string }) {
+export function ScheduleDialog({
+  classId,
+  schedule,
+}: {
+  classId: string;
+  schedule?: Schedule;
+}) {
   const [open, setOpen] = useState(false);
-  const { state, formAction } = useFormAction(createScheduleAction, {
+  const fieldPrefix = useId();
+  const { state, formAction } = useFormAction(schedule ? updateScheduleAction : createScheduleAction, {
     onSuccess: () => setOpen(false),
   });
 
@@ -1430,22 +1449,23 @@ function ScheduleDialog({ classId }: { classId: string }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm">
-          <Plus className="size-4" aria-hidden />
-          Thêm lịch lặp
+        <Button variant="outline" size="sm" className="min-h-11">
+          {schedule ? <Pencil className="size-4" aria-hidden /> : <Plus className="size-4" aria-hidden />}
+          {schedule ? "Sửa" : "Thêm lịch lặp"}
         </Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Thêm lịch lặp</DialogTitle>
+          <DialogTitle>{schedule ? "Sửa lịch lặp" : "Thêm lịch lặp"}</DialogTitle>
           <DialogDescription>
-            Ví dụ: Thứ Ba, 18:00–20:00. Buổi học sẽ được sinh từ khuôn này.
+            Sửa khuôn thứ và giờ học. Các buổi đã tạo không tự đổi ngày giờ; hãy dùng nút đổi lịch ở từng buổi cần dời.
           </DialogDescription>
         </DialogHeader>
 
         <form action={formAction} className="space-y-4">
           <input type="hidden" name="class_id" value={classId} />
+          {schedule && <input type="hidden" name="id" value={schedule.id} />}
 
           {state.error && (
             <Alert variant="destructive">
@@ -1455,9 +1475,9 @@ function ScheduleDialog({ classId }: { classId: string }) {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="weekday">Thứ *</Label>
-            <Select name="weekday" defaultValue="2">
-              <SelectTrigger id="weekday" className="w-full">
+            <Label htmlFor={`${fieldPrefix}-weekday`}>Thứ *</Label>
+            <Select name="weekday" defaultValue={String(schedule?.weekday ?? 2)}>
+              <SelectTrigger id={`${fieldPrefix}-weekday`} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1473,24 +1493,24 @@ function ScheduleDialog({ classId }: { classId: string }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="start_time">Giờ bắt đầu *</Label>
+              <Label htmlFor={`${fieldPrefix}-start_time`}>Giờ bắt đầu *</Label>
               <Input
-                id="start_time"
+                id={`${fieldPrefix}-start_time`}
                 name="start_time"
                 type="time"
                 required
-                defaultValue="18:00"
+                defaultValue={schedule?.start_time.slice(0, 5) ?? "18:00"}
               />
               <FieldError message={fe["start_time"]} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="end_time">Giờ kết thúc *</Label>
+              <Label htmlFor={`${fieldPrefix}-end_time`}>Giờ kết thúc *</Label>
               <Input
-                id="end_time"
+                id={`${fieldPrefix}-end_time`}
                 name="end_time"
                 type="time"
                 required
-                defaultValue="20:00"
+                defaultValue={schedule?.end_time.slice(0, 5) ?? "20:00"}
               />
               <FieldError message={fe["end_time"]} />
             </div>
@@ -1498,19 +1518,21 @@ function ScheduleDialog({ classId }: { classId: string }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="effective_from">Áp dụng từ</Label>
+              <Label htmlFor={`${fieldPrefix}-effective_from`}>Áp dụng từ</Label>
               <DatePicker
-                id="effective_from"
+                id={`${fieldPrefix}-effective_from`}
                 name="effective_from"
                 placeholder="Chọn ngày"
+                defaultValue={schedule?.effective_from ?? undefined}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="effective_to">Áp dụng đến</Label>
+              <Label htmlFor={`${fieldPrefix}-effective_to`}>Áp dụng đến</Label>
               <DatePicker
-                id="effective_to"
+                id={`${fieldPrefix}-effective_to`}
                 name="effective_to"
                 placeholder="Chọn ngày"
+                defaultValue={schedule?.effective_to ?? undefined}
               />
               <FieldError message={fe["effective_to"]} />
             </div>
@@ -1528,7 +1550,7 @@ function ScheduleDialog({ classId }: { classId: string }) {
             >
               Hủy
             </Button>
-            <SubmitButton>Thêm lịch</SubmitButton>
+            <SubmitButton>{schedule ? "Lưu lịch lặp" : "Thêm lịch"}</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>
