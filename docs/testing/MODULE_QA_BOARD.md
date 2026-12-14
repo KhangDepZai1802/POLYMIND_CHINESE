@@ -1,5 +1,12 @@
 # MODULE QA BOARD — POLYMIND CHINESE
 
+## B2B-LOP01-TAUGHT-COUNT-1 — 2026-12-14
+
+- **Codex Status:** đang phát hành theo yêu cầu user; chờ QA độc lập trên trang admin LOP-01.
+- **Bằng chứng:** cloud READ ONLY có 11 buổi completed; buổi 1–10 đã điểm danh nhưng còn scheduled; 27–28 báo nghỉ; 29–35 chưa điểm danh. User xác nhận mốc hiển thị hiện tại là 19.
+- **Fix:** mốc 19 qua buổi 28, chỉ tăng một lần cho từng buổi từ 29 khi có điểm danh có mặt/đi muộn hoặc hoàn tất; buổi nghỉ không tính. Không sửa dữ liệu cloud; các lớp khác giữ cách đếm cũ.
+- **Kiểm thử:** 2 test tập trung, typecheck, ESLint phần sửa và build Webpack đạt. Full suite 1447/1453, 6 lỗi B2C tại 2 file ngoài scope; full lint 31 lỗi/2 warning nền. Chưa QA trình duyệt đăng nhập hoặc production.
+
 ## B2B-VCB-SESSION-OFF-1 — 2026-12-03
 
 - **Codex Status:** Implemented + migration/correction cloud; user yêu cầu đẩy GitHub ngày 03/12, đang commit/push đúng 23 file task. **Verification:** chờ QA độc lập và xác minh deployment; kết quả push/SHA báo trong chat, không đồng nhất với frontend đã online.

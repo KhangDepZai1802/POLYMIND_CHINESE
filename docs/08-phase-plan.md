@@ -1,5 +1,13 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2B-LOP01-TAUGHT-COUNT-1 — Khôi phục mốc số buổi đã dạy
+
+- [x] Đọc cloud chỉ đọc: LOP-01 có 11 buổi `completed`; buổi 1–10 có điểm danh nhưng còn `scheduled`; buổi 27–28 báo nghỉ, các buổi 29–35 chưa điểm danh.
+- [x] Trang chi tiết admin hiển thị mốc 19 theo yêu cầu; từ buổi 29 trở đi cộng một lần khi có học viên có mặt/đi muộn hoặc buổi đã hoàn tất, không tính buổi nghỉ.
+- [x] Không sửa trạng thái, điểm danh hay báo cáo lịch sử; các lớp khác giữ phép đếm cũ. Có bài kiểm tra mốc, tăng sau điểm danh, không đếm trùng và phạm vi lớp.
+- [x] Typecheck, ESLint phần sửa, 2 test tập trung và build Webpack đạt. Full lint 31 lỗi/2 warning nền; full test 1447/1453, 6 lỗi B2C ngoài scope.
+- [ ] Push theo yêu cầu user ngày 14/12; QA trang LOP-01 sau deploy. Không có migration hoặc sửa dữ liệu cloud.
+
 ## B2B-VCB-SESSION-OFF-1 — Báo nghỉ lớp doanh nghiệp
 
 - [x] Giáo viên chọn Lớp nghỉ / Off, nhập lý do và xác nhận; lưu nguyên tử qua RPC, lịch hiển thị Nghỉ, không buộc nhập nội dung dạy hoặc điểm danh giả.

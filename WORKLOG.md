@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2B-LOP01-TAUGHT-COUNT-1 — đang phát hành theo yêu cầu user — Codex — 2026-12-14. Cloud READ ONLY: 11 buổi completed, buổi 1–10 có điểm danh nhưng scheduled, 27–28 báo nghỉ, 29–35 chưa điểm danh. Trang admin LOP-01 lấy mốc 19 và tăng mỗi buổi mới từ 29 khi có mặt/đi muộn hoặc completed; không thay đổi bản ghi lịch sử. Typecheck, ESLint phần sửa, 2 test tập trung và build Webpack đạt. Full lint 31 lỗi/2 warning nền; full test 1447/1453, 6 lỗi B2C ngoài scope. Chưa QA giao diện đăng nhập sau deployment.
+
 > B2B-VCB-SESSION-OFF-1-RELEASE — đang commit/push theo yêu cầu user — Codex — 2026-12-03. Off→Nghỉ; cloud và đúng 5 buổi đã sửa ở lượt trước. Fetch xác nhận main/origin/main cùng 9bb508c; chỉ phát hành 23 file task, giữ ba file dirty ngoài phạm vi. Kiểm thử/build lượt sửa vẫn áp dụng vì source không đổi. Kết quả push/SHA xác minh và báo trong chat; chưa xác minh deployment hoặc QA độc lập.
 
 > B2B-VCB-SESSION-STATUS-DIAG-1 — đã xác định nguyên nhân — Codex — 2026-12-03. Đọc cloud trong transaction READ ONLY và đối chiếu audit xác nhận gửi báo cáo chuyển scheduled → completed, kể cả báo cáo nghỉ; lớp chưa gửi giữ scheduled. Đã đối chiếu đủ năm buổi user phản ánh và hai lớp so sánh. Không sửa dữ liệu thật/code ứng dụng, không commit/push.
@@ -990,6 +992,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2B-LOP01-TAUGHT-COUNT-1-QA: sau khi push, kiểm deployment và trang admin LOP-01 hiện 19; sau điểm danh buổi 29 hiện 20 và không tăng thêm khi gửi báo cáo. Không có dữ liệu cloud cần sửa.
+
 - B2B-VCB-SESSION-OFF-1-RELEASE-QA: sau push theo yêu cầu user, kiểm deployment và QA độc lập lịch LOP-01 buổi 20–24 hiện Nghỉ; giáo viên báo nghỉ không cần điểm danh, lịch sử/export/thống kê đúng. Cloud migration và 5 buổi đã chỉnh; không áp lại. Bản cũ có thể hiện Đã hủy cho cancelled.
 
 - B2C-HOMEWORK-PDF-1-REVIEW: review/phát hành khi user yêu cầu; sau deployment QA độc lập admin tạo/liên kết tài khoản, giáo viên giao PDF/deadline, học viên xem/nộp/nộp lại/tải lịch sử và bị chặn quá hạn. DB đã áp, không chạy lại migration hoặc tự cấp tài khoản thật để thử; giữ ba file dirty ngoài scope và ghi baseline toàn repo dưới đây.
@@ -1663,6 +1667,13 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-14] Codex — B2B-LOP01-TAUGHT-COUNT-1
+- User xác nhận mốc hiện tại 19 buổi dù ô đang hiện 11; yêu cầu các đợt điểm danh sau tăng tiếp.
+- Đọc cloud trong transaction READ ONLY: 11 buổi completed; buổi 1–10 scheduled có điểm danh; 27–28 báo nghỉ; 29–35 chưa điểm danh. Không sửa dữ liệu cloud.
+- Code giới hạn ở bộ đếm trang admin LOP-01 và test; mốc 19 qua buổi 28, từ buổi 29 tăng theo điểm danh có mặt/đi muộn hoặc completed, không đếm trùng khi báo cáo hoàn tất.
+- Typecheck, ESLint phần sửa, 2 test tập trung và build Webpack đạt. Full lint 31 lỗi/2 warning nền; full test 1447/1453, 6 lỗi B2C ngoài scope. User yêu cầu push ngày 14/12; chưa QA giao diện production.
+
 
 ### [2026-12-03] Codex — B2B-VCB-SESSION-OFF-1-RELEASE
 - **Ủy quyền/phạm vi:** user yêu cầu đẩy GitHub sau khi nhận kết quả sửa và giới hạn kiểm thử. Commit/push 23 file task; giữ nguyên layout.tsx, b2c/server/queries.ts và teachers/server/actions.ts ngoài phạm vi.

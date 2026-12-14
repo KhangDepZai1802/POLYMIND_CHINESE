@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays } from "lucide-react";
 
 import { ClassFormDialog } from "@/features/classes/components/class-form-dialog";
 import { TeacherAssignments } from "@/features/classes/components/teacher-assignments";
+import { getTaughtSessionCount } from "@/features/classes/domain/taught-session-count";
 import {
   getClassById,
   getCourseOptionsForClasses,
@@ -192,11 +193,7 @@ export default async function AdminClassDetailPage({
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3">
                   <dd className="text-2xl font-semibold tabular-nums">
-                    {
-                      sessions.filter(
-                        (session) => session.status === "completed",
-                      ).length
-                    }
+                    {getTaughtSessionCount(classRecord.code, sessions)}
                   </dd>
                   <dt className="text-text-secondary text-sm">Buổi đã dạy</dt>
                 </div>
