@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-CLASS-TUITION-STRIPS-1 — đang phát hành theo yêu cầu user — Codex — 2026-12-14. Tab Học phí trong chi tiết lớp B2C đổi từ bảng ngang khó đọc sang một khối mỗi học viên, mỗi đợt một dải ngang, nhãn đợt và ba số tiền nổi rõ; nợ âm hiển thị "Thu dư" dương. Không đổi dữ liệu/quyền. Typecheck, ESLint file sửa, 28 test liên quan và build Webpack đạt; chưa QA browser đăng nhập sau deploy.
+
 > B2B-LOP01-TAUGHT-COUNT-1 — đang phát hành theo yêu cầu user — Codex — 2026-12-14. Cloud READ ONLY: 11 buổi completed, buổi 1–10 có điểm danh nhưng scheduled, 27–28 báo nghỉ, 29–35 chưa điểm danh. Trang admin LOP-01 lấy mốc 19 và tăng mỗi buổi mới từ 29 khi có mặt/đi muộn hoặc completed; không thay đổi bản ghi lịch sử. Typecheck, ESLint phần sửa, 2 test tập trung và build Webpack đạt. Full lint 31 lỗi/2 warning nền; full test 1447/1453, 6 lỗi B2C ngoài scope. Chưa QA giao diện đăng nhập sau deployment.
 
 > B2B-VCB-SESSION-OFF-1-RELEASE — đang commit/push theo yêu cầu user — Codex — 2026-12-03. Off→Nghỉ; cloud và đúng 5 buổi đã sửa ở lượt trước. Fetch xác nhận main/origin/main cùng 9bb508c; chỉ phát hành 23 file task, giữ ba file dirty ngoài phạm vi. Kiểm thử/build lượt sửa vẫn áp dụng vì source không đổi. Kết quả push/SHA xác minh và báo trong chat; chưa xác minh deployment hoặc QA độc lập.
@@ -992,6 +994,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-CLASS-TUITION-STRIPS-1-QA: sau push/deployment QA tab Học phí chi tiết lớp ở desktop/mobile; cùng học viên nhiều đợt phải tách rõ và thu dư không hiện nợ âm.
+
 - B2B-LOP01-TAUGHT-COUNT-1-QA: sau khi push, kiểm deployment và trang admin LOP-01 hiện 19; sau điểm danh buổi 29 hiện 20 và không tăng thêm khi gửi báo cáo. Không có dữ liệu cloud cần sửa.
 
 - B2B-VCB-SESSION-OFF-1-RELEASE-QA: sau push theo yêu cầu user, kiểm deployment và QA độc lập lịch LOP-01 buổi 20–24 hiện Nghỉ; giáo viên báo nghỉ không cần điểm danh, lịch sử/export/thống kê đúng. Cloud migration và 5 buổi đã chỉnh; không áp lại. Bản cũ có thể hiện Đã hủy cho cancelled.
@@ -1667,6 +1671,12 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-14] Codex — B2C-CLASS-TUITION-STRIPS-1
+- User phản ánh bảng học phí trong chi tiết lớp khó hiểu, muốn dạng dải dài. Mỗi dòng cũ là một đợt, nên cùng học viên có thể lặp tên.
+- Đổi riêng tab Học phí sang một khối mỗi học viên, các đợt thành dải ngang bên trong; ba số tiền luôn có nhãn, thao tác giữ bên dưới từng đợt; số âm thành Thu dư dương.
+- Typecheck, ESLint file sửa, 28 test tập trung và build Webpack đạt. User yêu cầu push ngày 14/12; chưa QA browser authenticated sau deploy.
+
 
 ### [2026-12-14] Codex — B2B-LOP01-TAUGHT-COUNT-1
 - User xác nhận mốc hiện tại 19 buổi dù ô đang hiện 11; yêu cầu các đợt điểm danh sau tăng tiếp.

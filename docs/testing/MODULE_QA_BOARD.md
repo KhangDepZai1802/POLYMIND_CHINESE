@@ -1,5 +1,11 @@
 # MODULE QA BOARD — POLYMIND CHINESE
 
+## B2C-CLASS-TUITION-STRIPS-1 — 2026-12-14
+
+- **Codex Status:** đang phát hành theo yêu cầu user; chờ QA giao diện đăng nhập sau deploy.
+- **Fix:** trong tab Học phí của chi tiết lớp, mỗi học viên có một khối; các đợt nằm thành dải ngang bên trong với ba số tiền và thao tác. Số dư âm đổi thành "Thu dư" dương để tránh đọc như nợ âm. Dữ liệu, quyền và phiếu thu giữ nguyên.
+- **Kiểm thử:** typecheck, ESLint file sửa, 28 test lớp/học phí và build Webpack đạt. Chưa đo browser đăng nhập hoặc thiết bị thật.
+
 ## B2B-LOP01-TAUGHT-COUNT-1 — 2026-12-14
 
 - **Codex Status:** đang phát hành theo yêu cầu user; chờ QA độc lập trên trang admin LOP-01.

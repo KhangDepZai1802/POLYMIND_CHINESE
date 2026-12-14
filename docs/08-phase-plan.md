@@ -1,5 +1,12 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-CLASS-TUITION-STRIPS-1 — Hiển thị học phí lớp theo từng dải ngang
+
+- [x] Thay bảng học phí trong chi tiết lớp B2C bằng một khối cho mỗi học viên và dải ngang cho từng đợt; tên/mã học viên không lặp, nhãn đợt và ba số tiền đọc được ngay.
+- [x] Số dư âm hiển thị là "Thu dư" với giá trị dương ở từng đợt và ô tổng; giữ nút sửa gói, phiếu thu và lọc/phân trang hiện có.
+- [x] Typecheck, ESLint file sửa, 28 test liên quan và build Webpack đạt.
+- [ ] Push theo yêu cầu user ngày 14/12; QA giao diện đăng nhập ở desktop/mobile sau phát hành.
+
 ## B2B-LOP01-TAUGHT-COUNT-1 — Khôi phục mốc số buổi đã dạy
 
 - [x] Đọc cloud chỉ đọc: LOP-01 có 11 buổi `completed`; buổi 1–10 có điểm danh nhưng còn `scheduled`; buổi 27–28 báo nghỉ, các buổi 29–35 chưa điểm danh.

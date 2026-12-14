@@ -119,6 +119,19 @@ export function ClassWorkspaceContent({
   const studentRows = result.rows as ClassStudent[],
     scheduleRows = result.rows as ClassMeeting[],
     commentRows = result.rows as ClassComment[];
+  const tuitionGroups =
+    filters.tab === "tuition"
+      ? Array.from(
+          studentRows
+            .reduce((groups, row) => {
+              const group = groups.get(row.student_id);
+              if (group) group.periods.push(row);
+              else groups.set(row.student_id, { student: row, periods: [row] });
+              return groups;
+            }, new Map<string, { student: ClassStudent; periods: ClassStudent[] }>())
+            .values(),
+        )
+      : [];
   const structuredWeeklySlots: WeeklySlot[] = schedules.flatMap((schedule) =>
     WEEKDAYS.filter(([value]) => schedule.weekdays.includes(value)).map(([, day]) => ({
       day,
@@ -482,9 +495,13 @@ export function ClassWorkspaceContent({
             ["Phải thu", formatCurrency(result.stats.total_due)],
             ["Đã thu", formatCurrency(result.stats.paid_amount)],
             [
-              "Còn nợ",
+              (result.stats.total_due ?? 0) < (result.stats.paid_amount ?? 0)
+                ? "Thu dư"
+                : "Còn nợ",
               formatCurrency(
-                (result.stats.total_due ?? 0) - (result.stats.paid_amount ?? 0),
+                Math.abs(
+                  (result.stats.total_due ?? 0) - (result.stats.paid_amount ?? 0),
+                ),
               ),
             ],
           ].map(([l, v]) => (
@@ -495,7 +512,8 @@ export function ClassWorkspaceContent({
           ))}
           <p className="text-muted-foreground text-xs sm:col-span-3">
             Theo bộ lọc hiện tại · {result.stats.unconfigured} học viên chưa lập
-            gói; không tính là miễn phí. Mỗi đợt học phí có phiếu thu riêng. Điểm danh không tự trừ học phí.
+            gói; không tính là miễn phí. Mỗi dải bên dưới là một đợt học phí;
+            cùng học viên có thể có nhiều đợt. Điểm danh không tự trừ học phí.
           </p>
         </div>
       )}
@@ -534,7 +552,84 @@ export function ClassWorkspaceContent({
           ))}
         </div>
       )}
-      {(["students", "tuition"].includes(filters.tab) ||
+      {filters.tab === "tuition" && (
+        <section aria-label="Học phí theo từng đợt" className="mb-4 space-y-3">
+          {tuitionGroups.map(({ student, periods }) => (
+            <article
+              key={student.student_id}
+              className="bg-card overflow-hidden rounded-xl border"
+            >
+              <div className="px-4 py-3">
+                <h2 className="font-semibold break-words">{student.full_name}</h2>
+                <p className="text-muted-foreground mt-1 font-mono text-xs">
+                  {student.student_code}
+                </p>
+              </div>
+              {periods.map((s) => (
+                <div key={tuitionRowKey(s)} className="border-t px-4 py-3">
+                  <div className="grid gap-4 lg:grid-cols-[minmax(10rem,1.2fr)_repeat(3,minmax(8rem,1fr))] lg:items-center">
+                    <h3 className="text-sm font-medium">
+                      {tuitionPeriodLabel(s)}
+                    </h3>
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:contents">
+                      <div className="min-w-0 lg:border-l lg:pl-4">
+                        <dt className="text-muted-foreground text-xs">Phải thu</dt>
+                        <dd className="mt-1 font-medium tabular-nums">
+                          {s.total_due === null
+                            ? "Chưa lập gói"
+                            : formatCurrency(s.total_due)}
+                        </dd>
+                      </div>
+                      <div className="min-w-0 lg:border-l lg:pl-4">
+                        <dt className="text-muted-foreground text-xs">Đã thu</dt>
+                        <dd className="mt-1 font-medium tabular-nums">
+                          {formatCurrency(s.paid_amount ?? 0)}
+                        </dd>
+                      </div>
+                      <div className="col-span-2 min-w-0 sm:col-span-1 lg:border-l lg:pl-4">
+                        <dt className="text-muted-foreground text-xs">
+                          {s.balance !== null && s.balance < 0
+                            ? "Thu dư"
+                            : "Còn nợ"}
+                        </dt>
+                        <dd className="mt-1 font-semibold tabular-nums">
+                          {s.balance === null
+                            ? "Chưa lập gói"
+                            : formatCurrency(Math.abs(s.balance))}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {can("edit_tuition") && (
+                      <TuitionPackageDialog
+                        classId={classId}
+                        row={{
+                          ...s,
+                          paid_amount: s.paid_amount ?? 0,
+                          balance: s.balance ?? 0,
+                        }}
+                      />
+                    )}
+                    <TuitionReceiptsDialog
+                      canCollect={can("collect_tuition")}
+                      classId={classId}
+                      row={{
+                        ...s,
+                        paid_amount: s.paid_amount ?? 0,
+                        balance: s.balance ?? 0,
+                      }}
+                      collector={collector}
+                      today={today}
+                    />
+                  </div>
+                </div>
+              ))}
+            </article>
+          ))}
+        </section>
+      )}
+      {(filters.tab === "students" ||
         (filters.tab === "attendance" && !!meeting)) && (
         <div
           className={`bg-card overflow-x-auto rounded-xl border ${filters.tab === "attendance" ? "hidden md:block" : ""}`}
@@ -554,9 +649,7 @@ export function ClassWorkspaceContent({
                         "Hết học phí",
                         "Buổi học",
                       ]
-                    : filters.tab === "attendance"
-                      ? ["Trạng thái điểm danh", "Ghi chú"]
-                      : ["Phải thu", "Đã thu", "Còn nợ"]),
+                    : ["Trạng thái điểm danh", "Ghi chú"]),
                   "Thao tác",
                 ].map((l) => (
                   <th key={l} scope="col" className="p-3">
@@ -567,9 +660,9 @@ export function ClassWorkspaceContent({
             </thead>
             <tbody>
               {studentRows.map((s) => (
-                <tr key={filters.tab === "tuition" ? tuitionRowKey(s) : s.enrollment_id} className="border-t align-top">
+                <tr key={s.enrollment_id} className="border-t align-top">
                   <td className="p-3 font-mono text-xs">{s.student_code}</td>
-                  <td className="p-3 font-medium">{s.full_name}{filters.tab === "tuition" && <p className="mt-1 text-xs font-normal text-muted-foreground">{tuitionPeriodLabel(s)}</p>}</td>
+                  <td className="p-3 font-medium">{s.full_name}</td>
                   {filters.tab === "students" ? (
                     <>
                       <td className="p-3">
@@ -615,7 +708,7 @@ export function ClassWorkspaceContent({
                         {can("edit_students") && <div className="mt-2"><SessionSummaryAdjustmentDialog classId={classId} student={s} /></div>}
                       </td>
                     </>
-                  ) : filters.tab === "attendance" ? (
+                  ) : (
                     <>
                       <td className="p-3">
                         {s.attendance_status
@@ -626,68 +719,32 @@ export function ClassWorkspaceContent({
                         {s.attendance_note ?? "—"}
                       </td>
                     </>
-                  ) : (
-                    <>
-                      {[s.total_due, s.paid_amount, s.balance].map((v, i) => (
-                        <td className="p-3 whitespace-nowrap" key={i}>
-                          {v === null ? "Chưa lập gói" : formatCurrency(v)}
-                        </td>
-                      ))}
-                    </>
                   )}
                   <td className="p-3">
                     <div className="flex flex-wrap gap-2">
-                      {filters.tab === "tuition" ? (
-                        <>
-                          {can("edit_tuition") && (
-                            <TuitionPackageDialog
-                              classId={classId}
-                              row={{
-                                ...s,
-                                paid_amount: s.paid_amount ?? 0,
-                                balance: s.balance ?? 0,
-                              }}
-                            />
-                          )}
-                          <TuitionReceiptsDialog
-                            canCollect={can("collect_tuition")}
+                      {filters.tab === "attendance" &&
+                        meeting &&
+                        canAttend && (
+                          <ClassAttendanceDialog
                             classId={classId}
-                            row={{
-                              ...s,
-                              paid_amount: s.paid_amount ?? 0,
-                              balance: s.balance ?? 0,
-                            }}
-                            collector={collector}
-                            today={today}
+                            meeting={meeting}
+                            student={s}
                           />
-                        </>
-                      ) : (
-                        <>
-                          {filters.tab === "attendance" &&
-                            meeting &&
-                            canAttend && (
-                              <ClassAttendanceDialog
-                                classId={classId}
-                                meeting={meeting}
-                                student={s}
-                              />
-                            )}
-                          {can("write_comments") && (
-                            <ClassCommentDialog
-                              classId={classId}
-                              student={s}
-                              meeting={
-                                meeting?.status !== "cancelled" ? meeting : null
-                              }
-                            />
-                          )}
-                          {permissions && can("edit_students") && (
-                            <TeacherStudentManageDialog
-                              classId={classId}
-                              enrollmentId={s.enrollment_id}
-                            />
-                          )}
-                        </>
+                        )}
+                      {can("write_comments") && (
+                        <ClassCommentDialog
+                          classId={classId}
+                          student={s}
+                          meeting={
+                            meeting?.status !== "cancelled" ? meeting : null
+                          }
+                        />
+                      )}
+                      {permissions && can("edit_students") && (
+                        <TeacherStudentManageDialog
+                          classId={classId}
+                          enrollmentId={s.enrollment_id}
+                        />
                       )}
                     </div>
                   </td>
