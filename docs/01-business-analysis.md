@@ -31,6 +31,10 @@ Giáo viên được cấp quyền riêng manage_admissions có menu Tuyển sin
 
 # 01 — Phân tích nghiệp vụ (Business Analysis)
 
+## Tạo tài khoản B2C (2026-12-16)
+
+Super admin tạo tài khoản giáo viên kèm hồ sơ giáo viên B2C hoặc tạo super_admin mới tại mục Tài khoản B2C. Nhập họ tên, tên đăng nhập, mật khẩu ban đầu, hình thức Full-time/Part-time; giáo viên cần thêm đơn giá giờ. Super admin mới có toàn bộ quyền hệ thống, gồm B2B, theo xác nhận của user. Chức năng tạo đặt trong B2C; không thay đổi giao diện hay nghiệp vụ B2B.
+
 ## Học phí theo đợt học (2026-11-26)
 
 Cập nhật theo yêu cầu sửa số liệu: cả Số buổi, Đơn giá, Chiết khấu và Tổng phải thu đều là ô nhập sửa được. Mặc định tổng = số buổi × đơn giá − chiết khấu; khi người dùng nhập lại tổng thì lưu đúng tổng đó, không sửa ngược ba thành phần. Tổng đã chỉnh được giữ khi sửa thành phần, có nút Tính lại để quay về số tự tính. Tạo đợt mới gợi ý các số từ đợt đang chọn để sửa trước khi lưu, nhưng không sao chép phiếu hoặc số đã thu. Tổng nhập tay phải là VNĐ nguyên từ 0 đến 1.000.000.000.000; giá trị 0 khác với chưa nhập tổng.

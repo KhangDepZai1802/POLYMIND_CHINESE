@@ -1,5 +1,9 @@
 # 02 — Thiết kế Database
 
+## Tạo tài khoản B2C (2026-12-16)
+
+Tài khoản giáo viên dùng `profiles` → `teachers` → `b2c_teachers`, lưu `employment_type` và `hourly_rate` trên hồ sơ giáo viên. Quản trị viên dùng role `super_admin` hiện có; bảng `b2c_admin_employment` lưu riêng `user_id`, hình thức làm việc, người tạo và thời điểm tạo. Bảng mới bật RLS, chỉ super_admin được đọc; thao tác cấp tài khoản qua server sau khi xác thực super_admin. Migration `20261216000001_b2c_admin_employment.sql` có pgTAP đi kèm, chưa áp cloud do lịch sử migration remote thiếu nhiều phiên bản cũ.
+
 ## Báo nghỉ B2B (2026-12-03)
 
 Migration `20261203000001_b2b_session_off.sql` bổ sung `session_reports.outcome` (`taught` mặc định / `off`), `off_reason`, `off_recorded_at`, `off_recorded_by`. Báo nghỉ phải submitted + confirmed và buổi phải cancelled. RPC `report_session_off(uuid,text,timestamptz)` xác thực active + teaches_class/super_admin, khóa session trước report, kiểm updated_at, ghi báo nghỉ/trạng thái/audit nguyên tử. Cùng lý do retry trả report cũ; không ghi điểm danh, nhật ký hoặc tiến độ bài học. RLS draft hiện có không cho tạo/sửa báo nghỉ trực tiếp; trigger chặn đổi kết quả nghỉ và xóa lịch sử. `save_session_report` dùng cùng thứ tự khóa để chống autosave đến muộn.
