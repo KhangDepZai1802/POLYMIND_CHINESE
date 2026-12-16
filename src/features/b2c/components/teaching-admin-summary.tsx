@@ -61,13 +61,43 @@ export function TeachingAdminSummary({
             `${all.hours.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} giờ`,
           ],
         ].map(([label, value]) => (
-          <div key={label} className="bg-card rounded-xl border p-4">
+          <div key={label} className="bg-card min-w-0 rounded-xl border p-3 sm:p-4">
             <p className="text-muted-foreground text-xs">{label}</p>
-            <p className="mt-2 text-xl font-semibold">{value}</p>
+            <p className="mt-2 break-words text-xl font-semibold">{value}</p>
           </div>
         ))}
       </div>
-      <div className="bg-card overflow-x-auto rounded-xl border">
+      <div className="space-y-3 lg:hidden" aria-label="Tổng hợp theo giáo viên">
+        {people.map((person) => (
+          <article key={person.id} className="bg-card rounded-xl border p-4">
+            <h3 className="font-semibold">{person.full_name}</h3>
+            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 text-sm sm:grid-cols-3">
+              {[
+                ["Buổi đã có", person.totals.sessions],
+                ["Đủ công", person.totals.completed],
+                ["Chưa check-out", person.totals.incomplete],
+                ["Ngày đã vào", person.totals.days],
+                [
+                  "Giờ xác nhận",
+                  `${person.totals.hours.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} giờ`,
+                ],
+                ["Tiền công", formatCurrency(person.totals.salary)],
+              ].map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-muted-foreground text-xs">{label}</dt>
+                  <dd className="mt-1 break-words font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
+        {people.length === 0 && (
+          <p className="text-muted-foreground rounded-xl border border-dashed p-5 text-sm">
+            Chưa có giáo viên liên kết tài khoản.
+          </p>
+        )}
+      </div>
+      <div className="bg-card hidden overflow-x-auto rounded-xl border lg:block">
         <table className="w-full min-w-[770px] text-left text-sm">
           <caption className="sr-only">
             Bảng chấm công giáo viên tháng {month}

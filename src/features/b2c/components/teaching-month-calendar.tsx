@@ -75,20 +75,20 @@ export function TeachingMonthCalendar({
           aria-label="Chuyển tháng chấm công"
         >
           <Link
-            className="hover:bg-muted rounded-md border px-3 py-2 text-sm"
+            className="hover:bg-muted flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm"
             href={`/teacher/b2c-teaching?month=${previous}`}
             aria-label="Tháng trước"
           >
             ‹
           </Link>
           <Link
-            className="hover:bg-muted rounded-md border px-3 py-2 text-sm"
+            className="hover:bg-muted flex min-h-11 items-center justify-center rounded-md border px-3 text-sm"
             href="/teacher/b2c-teaching"
           >
             Tháng này
           </Link>
           <Link
-            className="hover:bg-muted rounded-md border px-3 py-2 text-sm"
+            className="hover:bg-muted flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm"
             href={`/teacher/b2c-teaching?month=${next}`}
             aria-label="Tháng sau"
           >
@@ -103,7 +103,7 @@ export function TeachingMonthCalendar({
           ["Chưa check-out", totals.incomplete],
           ["Ngày đã check-in", totals.days],
         ].map(([label, value]) => (
-          <div key={label} className="bg-card rounded-xl border p-4">
+          <div key={label} className="bg-card min-w-0 rounded-xl border p-3 sm:p-4">
             <p className="text-muted-foreground text-xs">{label}</p>
             <p className="mt-2 text-2xl font-semibold">{value}</p>
           </div>
@@ -119,16 +119,16 @@ export function TeachingMonthCalendar({
           . Chỉ tính buổi đủ check-in và check-out.
         </p>
       )}
-      <div className="bg-card overflow-x-auto rounded-xl border p-2 sm:p-4">
-        <div className="min-w-[560px]">
-          <div className="text-muted-foreground grid grid-cols-7 gap-1 text-center text-xs font-medium">
+      <div className="bg-card min-w-0 rounded-xl border p-2 sm:p-4">
+        <div className="min-w-0">
+          <div className="text-muted-foreground grid grid-cols-7 gap-0.5 text-center text-xs font-medium sm:gap-1">
             {weekdays.map((day) => (
               <div key={day} className="py-2">
                 {day}
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-0.5 sm:gap-1">
             {Array.from({ length: offset }, (_, index) => (
               <div key={`empty-${index}`} aria-hidden="true" />
             ))}
@@ -143,19 +143,28 @@ export function TeachingMonthCalendar({
                   type="button"
                   onClick={() => setSelected(key)}
                   aria-pressed={selectedDay === key}
-                  aria-label={`Ngày ${day}/${monthNumber}: ${entries.length ? `${entries.length} buổi dạy` : "chưa có buổi chấm công"}`}
-                  className={`focus-visible:outline-primary min-h-16 rounded-lg border p-2 text-left transition-colors focus-visible:outline-2 ${status ? tones[status] : "border-border hover:bg-muted"} ${selectedDay === key ? "ring-primary ring-2 ring-offset-1" : ""}`}
+                  aria-label={`Ngày ${day}/${monthNumber}: ${entries.length ? `${entries.length} buổi dạy, ${status === "complete" ? "đủ check-in/out" : status === "partial" ? "chưa đủ check-in/out" : "chưa check-in"}` : "chưa có buổi chấm công"}`}
+                  className={`focus-visible:outline-primary flex min-h-12 min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 py-1 text-center transition-colors focus-visible:outline-2 sm:min-h-16 sm:items-start sm:justify-start sm:p-2 sm:text-left ${status ? tones[status] : "border-border hover:bg-muted"} ${selectedDay === key ? "ring-primary ring-2 ring-inset" : ""}`}
                 >
                   <span className="text-sm font-semibold">{day}</span>
                   {entries.length > 0 && (
-                    <span className="mt-1 block text-xs">
-                      {entries.length} buổi ·{" "}
-                      {status === "complete"
-                        ? "Đủ công"
-                        : status === "partial"
-                          ? "Chưa đủ"
-                          : "Chưa vào"}
-                    </span>
+                    <>
+                      <span className="mt-0.5 text-[9px] leading-tight font-medium sm:hidden">
+                        {status === "complete"
+                          ? "Đủ"
+                          : status === "partial"
+                            ? "Chưa đủ"
+                            : "Có lịch"}
+                      </span>
+                      <span className="mt-1 hidden text-xs sm:block">
+                        {entries.length} buổi ·{" "}
+                        {status === "complete"
+                          ? "Đủ công"
+                          : status === "partial"
+                            ? "Chưa đủ"
+                            : "Chưa vào"}
+                      </span>
+                    </>
                   )}
                 </button>
               );
@@ -163,10 +172,10 @@ export function TeachingMonthCalendar({
           </div>
         </div>
       </div>
-      <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        <span>● Đủ check-in/out</span>
-        <span>● Chưa đủ hai bước</span>
-        <span>● Có buổi, chưa check-in</span>
+      <div className="text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:flex sm:flex-wrap sm:gap-x-4 sm:gap-y-1">
+        <span className="flex items-center gap-1.5"><i aria-hidden="true" className="size-2.5 shrink-0 rounded-sm border border-emerald-300 bg-emerald-50" />Đủ check-in/out</span>
+        <span className="flex items-center gap-1.5"><i aria-hidden="true" className="size-2.5 shrink-0 rounded-sm border border-amber-300 bg-amber-50" />Chưa đủ hai bước</span>
+        <span className="flex items-center gap-1.5"><i aria-hidden="true" className="size-2.5 shrink-0 rounded-sm border border-sky-200 bg-sky-50" />Có buổi, chưa check-in</span>
         <span>Ngày trống: chưa có dữ liệu chấm công</span>
       </div>
       <div className="space-y-2">
