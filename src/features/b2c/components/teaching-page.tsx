@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate, formatTime, todayISO } from "@/lib/dates";
 import { requireManager, requireTeaching } from "@/lib/auth/session";
-import type { TeachingPage } from "@/features/b2c/teaching-schema";
+import type { TeachingPage, TeachingRow } from "@/features/b2c/teaching-schema";
 import { TeachingSessionDialog } from "@/features/b2c/components/teaching-dialog";
 import { TeachingCheckpoint } from "@/features/b2c/components/teaching-checkpoint";
 import { getMyB2CPermissionsAction } from "../server/permission-actions";
@@ -17,6 +17,8 @@ import { TeachingSetup } from "./teaching-setup";
 import { CheckinWindow } from "./checkin-window";
 import { TeachingPhotoPreview } from "./teaching-photo-preview";
 import { DeleteTeachingSession } from "./delete-teaching-session";
+import { TeachingMonthCalendar } from "./teaching-month-calendar";
+import { TeachingAdminSummary } from "./teaching-admin-summary";
 export async function B2CTeachingPage({
   params,
   mine,
@@ -54,6 +56,27 @@ export async function B2CTeachingPage({
   });
   if (error) throw Error("Không tải được giờ dạy.");
   const result = data as unknown as TeachingPage;
+  const summaryView = !mine && params.view === "summary";
+  let monthRows: TeachingRow[] = result.rows;
+  if (mine || summaryView) {
+    const pages = Math.ceil(result.total / 50);
+    const all: TeachingRow[] = [];
+    for (let index = 0; index < pages; index += 1) {
+      if (index === page) {
+        all.push(...result.rows);
+      } else {
+        const response = await client.rpc("get_b2c_teaching_page", {
+          p_month: `${month}-01`,
+          p_page: index,
+          p_mine: mine,
+        });
+        if (response.error)
+          throw Error("Không tải đủ dữ liệu chấm công trong tháng.");
+        all.push(...(response.data as unknown as TeachingPage).rows);
+      }
+    }
+    monthRows = all;
+  }
   const meetings =
     mine && canCheck
       ? await permissionRpc<
@@ -119,6 +142,27 @@ export async function B2CTeachingPage({
           ) : undefined
         }
       />
+      {!mine && (
+        <nav
+          className="mb-5 flex flex-wrap gap-2"
+          aria-label="Chế độ xem chấm công"
+        >
+          <Link
+            href={`/admin/b2c/teaching?month=${month}`}
+            aria-current={!summaryView ? "page" : undefined}
+            className={`rounded-lg border px-4 py-2 text-sm font-medium ${!summaryView ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+          >
+            Chi tiết buổi dạy
+          </Link>
+          <Link
+            href={`/admin/b2c/teaching?month=${month}&view=summary`}
+            aria-current={summaryView ? "page" : undefined}
+            className={`rounded-lg border px-4 py-2 text-sm font-medium ${summaryView ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}
+          >
+            Bảng tổng hợp
+          </Link>
+        </nav>
+      )}
       {mine && canCheck && (
         <section className="mb-5 space-y-3" aria-label="Chấm công hôm nay">
           <h2 className="text-lg font-semibold">Buổi dạy hôm nay</h2>
@@ -229,6 +273,7 @@ export async function B2CTeachingPage({
         method="get"
         className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex"
       >
+        {summaryView && <input type="hidden" name="view" value="summary" />}
         <Input
           type="month"
           name="month"
@@ -240,302 +285,324 @@ export async function B2CTeachingPage({
           Xem tháng
         </Button>
       </form>
-      {canPay && Number(result.pending_price_count) > 0 && (
-        <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-          Có {result.pending_price_count} buổi đã đủ check-in/out đang chờ cập
-          nhật đơn giá. Tổng tiền công bên dưới chưa bao gồm các buổi này.
-        </p>
+      {mine && (
+        <TeachingMonthCalendar
+          month={month}
+          rows={monthRows}
+          canPay={canPay}
+          today={todayISO()}
+        />
       )}
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[
-          ["Buổi trong lịch", String(result.total)],
-          [
-            "Giờ đã xác nhận",
-            Number(result.hours).toLocaleString("vi-VN", {
-              maximumFractionDigits: 2,
-            }),
-          ],
-          ["Tiền công đã ghi nhận", formatCurrency(Number(result.salary))],
-        ]
-          .filter(([label]) => canPay || label === "Buổi trong lịch")
-          .map(([label, value]) => (
-            <Card
-              key={label}
-              className="min-w-0 py-4 last:col-span-full sm:py-6 sm:last:col-span-1"
-            >
-              <CardContent className="px-4 sm:px-6">
-                <p className="text-muted-foreground text-sm">{label}</p>
-                <p className="mt-1 text-xl font-semibold break-words">
-                  {value}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-      </div>
-      {mine && canCheck && (
-        <p className="text-muted-foreground mb-4 text-sm">
-          Chụp ảnh tại buổi dạy. Check-in từ 15 phút trước giờ dạy đến trước giờ
-          kết thúc; check-out sau giờ kết thúc, trong cùng ngày. Buổi thiếu một
-          trong hai bước chưa được tính giờ và tiền công.
-        </p>
+      {summaryView && (
+        <TeachingAdminSummary
+          rows={monthRows}
+          teachers={options?.teachers ?? []}
+          month={month}
+        />
       )}
-      <div
-        className="relative w-full max-w-full min-w-0 overflow-x-auto lg:rounded-lg lg:border"
-        tabIndex={0}
-        role="region"
-        aria-label="Danh sách buổi dạy trong tháng"
-      >
-        <table
-          role="table"
-          className="block w-full text-left text-sm lg:table lg:min-w-[950px]"
-        >
-          <caption className="sr-only">
-            {mine ? "Buổi dạy và chấm công" : "Buổi dạy và chấm công"}
-          </caption>
-          <thead
-            role="rowgroup"
-            className="bg-muted sr-only lg:not-sr-only lg:table-header-group"
-          >
-            <tr role="row">
-              {[
-                "Buổi dạy",
-                "Giảng viên",
-                "Check-in",
-                "Check-out",
-                ...(canPay ? ["Đơn giá / giờ", "Giờ / Tiền công"] : []),
-                ...(mine && canCheck ? ["Chấm công"] : []),
-                ...(canDelete ? ["Thao tác"] : []),
-              ].map((h) => (
-                <th
-                  key={h}
-                  scope="col"
-                  role="columnheader"
-                  className="px-4 py-3"
+      {!summaryView && (
+        <>
+          {canPay && Number(result.pending_price_count) > 0 && (
+            <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              Có {result.pending_price_count} buổi đã đủ check-in/out đang chờ
+              cập nhật đơn giá. Tổng tiền công bên dưới chưa bao gồm các buổi
+              này.
+            </p>
+          )}
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {[
+              ["Buổi trong lịch", String(result.total)],
+              [
+                "Giờ đã xác nhận",
+                Number(result.hours).toLocaleString("vi-VN", {
+                  maximumFractionDigits: 2,
+                }),
+              ],
+              ["Tiền công đã ghi nhận", formatCurrency(Number(result.salary))],
+            ]
+              .filter(([label]) => canPay || label === "Buổi trong lịch")
+              .map(([label, value]) => (
+                <Card
+                  key={label}
+                  className="min-w-0 py-4 last:col-span-full sm:py-6 sm:last:col-span-1"
                 >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody role="rowgroup" className="grid gap-3 lg:table-row-group">
-            {result.rows.length ? (
-              result.rows.map((s) => (
-                <tr
-                  key={s.id}
-                  role="row"
-                  className="bg-card grid min-w-0 grid-cols-2 rounded-lg border p-4 align-top lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0"
-                >
-                  <td
-                    role="cell"
-                    className="col-span-2 min-w-0 pb-2 break-words lg:table-cell lg:px-4 lg:py-3"
-                  >
-                    <p className="font-semibold">{s.class_name}</p>
-                    <p>
-                      {formatDate(s.starts_at)} · {formatTime(s.starts_at)}–
-                      {formatTime(s.ends_at)}
+                  <CardContent className="px-4 sm:px-6">
+                    <p className="text-muted-foreground text-sm">{label}</p>
+                    <p className="mt-1 text-xl font-semibold break-words">
+                      {value}
                     </p>
-                  </td>
-                  <td
-                    role="cell"
-                    className="col-span-2 min-w-0 pb-3 break-words lg:table-cell lg:px-4 lg:py-3"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="text-muted-foreground lg:hidden"
+                  </CardContent>
+                </Card>
+              ))}
+          </div>
+          {mine && canCheck && (
+            <p className="text-muted-foreground mb-4 text-sm">
+              Chụp ảnh tại buổi dạy. Check-in từ 15 phút trước giờ dạy đến trước
+              giờ kết thúc; check-out sau giờ kết thúc, trong cùng ngày. Buổi
+              thiếu một trong hai bước chưa được tính giờ và tiền công.
+            </p>
+          )}
+          <div
+            className="relative w-full max-w-full min-w-0 overflow-x-auto lg:rounded-lg lg:border"
+            tabIndex={0}
+            role="region"
+            aria-label="Danh sách buổi dạy trong tháng"
+          >
+            <table
+              role="table"
+              className="block w-full text-left text-sm lg:table lg:min-w-[950px]"
+            >
+              <caption className="sr-only">
+                {mine ? "Buổi dạy và chấm công" : "Buổi dạy và chấm công"}
+              </caption>
+              <thead
+                role="rowgroup"
+                className="bg-muted sr-only lg:not-sr-only lg:table-header-group"
+              >
+                <tr role="row">
+                  {[
+                    "Buổi dạy",
+                    "Giảng viên",
+                    "Check-in",
+                    "Check-out",
+                    ...(canPay ? ["Đơn giá / giờ", "Giờ / Tiền công"] : []),
+                    ...(mine && canCheck ? ["Chấm công"] : []),
+                    ...(canDelete ? ["Thao tác"] : []),
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      scope="col"
+                      role="columnheader"
+                      className="px-4 py-3"
                     >
-                      Giảng viên:{" "}
-                    </span>
-                    {s.teacher_name}
-                  </td>
-                  {[s.check_in_at, s.check_out_at].map((time, i) => {
-                    const photo =
-                      i === 0 ? s.check_in_photo : s.check_out_photo;
-                    const latitude =
-                      i === 0 ? s.check_in_latitude : s.check_out_latitude;
-                    const longitude =
-                      i === 0 ? s.check_in_longitude : s.check_out_longitude;
-                    const accuracy =
-                      i === 0 ? s.check_in_accuracy : s.check_out_accuracy;
-                    const url = photo ? urls.get(photo) : null;
-                    return (
-                      <td
-                        key={i}
-                        role="cell"
-                        className="min-w-0 border-t py-3 pr-2 break-words lg:table-cell lg:border-0 lg:px-4"
-                      >
-                        <p
-                          aria-hidden="true"
-                          className="mb-1 font-medium lg:hidden"
-                        >
-                          {i === 0 ? "Check-in" : "Check-out"}
-                        </p>
-                        <p>
-                          {time
-                            ? `${formatDate(time)} · ${formatTime(time)}`
-                            : "Chưa ghi nhận"}
-                        </p>
-                        {latitude != null && longitude != null ? (
-                          <a
-                            href={`https://www.google.com/maps?q=${latitude},${longitude}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary block text-xs underline"
-                          >
-                            GPS {Number(latitude).toFixed(6)},{" "}
-                            {Number(longitude).toFixed(6)}
-                            {accuracy != null
-                              ? ` · ±${Math.round(Number(accuracy))} m`
-                              : ""}
-                          </a>
-                        ) : time ? (
-                          <p className="text-muted-foreground text-xs">
-                            Ảnh cũ chưa có vị trí
-                          </p>
-                        ) : null}
-                        {url && (
-                          <TeachingPhotoPreview
-                            url={url}
-                            label={`Ảnh ${i === 0 ? "check-in" : "check-out"} · ${s.teacher_name} · ${s.class_name}`}
-                          />
-                        )}
-                        {photo && !url && (
-                          <p className="text-destructive mt-2 text-xs">
-                            Không tải được ảnh. Tải lại trang để thử lại.
-                          </p>
-                        )}
-                      </td>
-                    );
-                  })}
-                  {canPay && (
-                    <>
-                      <td
-                        role="cell"
-                        className="min-w-0 border-t py-3 pr-2 break-words lg:table-cell lg:border-0 lg:px-4"
-                      >
-                        <p
-                          aria-hidden="true"
-                          className="text-muted-foreground mb-1 lg:hidden"
-                        >
-                          Đơn giá / giờ
-                        </p>
-                        {s.hourly_rate == null
-                          ? "Chờ cập nhật đơn giá"
-                          : formatCurrency(Number(s.hourly_rate))}
-                        {!mine && s.hourly_rate == null && (
-                          <TeachingSetup sessionId={s.id} />
-                        )}
-                      </td>
-                      <td
-                        role="cell"
-                        className="min-w-0 border-t py-3 break-words lg:table-cell lg:border-0 lg:px-4"
-                      >
-                        <p
-                          aria-hidden="true"
-                          className="text-muted-foreground mb-1 lg:hidden"
-                        >
-                          Giờ / Tiền công
-                        </p>
-                        {s.check_out_at ? (
-                          <>
-                            <p>
-                              {Number(s.teaching_hours).toLocaleString(
-                                "vi-VN",
-                                {
-                                  maximumFractionDigits: 2,
-                                },
-                              )}{" "}
-                              giờ
-                            </p>
-                            <p className="font-medium">
-                              {s.hourly_rate == null
-                                ? "Chờ cập nhật đơn giá"
-                                : formatCurrency(Number(s.salary))}
-                            </p>
-                          </>
-                        ) : (
-                          "Chưa đủ check-in/out"
-                        )}
-                      </td>
-                    </>
-                  )}
-                  {mine && canCheck && (
-                    <td
-                      role="cell"
-                      className="col-span-2 min-w-0 border-t pt-3 break-words lg:table-cell lg:border-0 lg:px-4 lg:py-3"
-                    >
-                      {s.check_out_at ? (
-                        "Đã hoàn tất"
-                      ) : formatInTimeZone(
-                          s.starts_at,
-                          "Asia/Ho_Chi_Minh",
-                          "yyyy-MM-dd",
-                        ) === todayISO() ? (
-                        <CheckinWindow
-                          startsAt={s.starts_at}
-                          endsAt={s.ends_at}
-                          checkedIn={Boolean(s.check_in_at)}
-                        >
-                          <TeachingCheckpoint
-                            id={s.id}
-                            kind={s.check_in_at ? "out" : "in"}
-                            previousPhotoUrl={
-                              s.check_in_at && s.check_in_photo
-                                ? (urls.get(s.check_in_photo) ?? undefined)
-                                : undefined
-                            }
-                          />
-                        </CheckinWindow>
-                      ) : (
-                        "Chưa đến ngày / đã qua ngày"
-                      )}
-                    </td>
-                  )}
-                  {canDelete && (
-                    <td
-                      role="cell"
-                      className="col-span-2 min-w-0 border-t pt-3 lg:table-cell lg:border-0 lg:px-4 lg:py-3"
-                    >
-                      <DeleteTeachingSession
-                        id={s.id}
-                        label={`${s.class_name} · ${s.teacher_name} · ${formatDate(s.starts_at)} ${formatTime(s.starts_at)}`}
-                      />
-                    </td>
-                  )}
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              ))
+              </thead>
+              <tbody role="rowgroup" className="grid gap-3 lg:table-row-group">
+                {result.rows.length ? (
+                  result.rows.map((s) => (
+                    <tr
+                      key={s.id}
+                      role="row"
+                      className="bg-card grid min-w-0 grid-cols-2 rounded-lg border p-4 align-top lg:table-row lg:rounded-none lg:border-0 lg:border-t lg:bg-transparent lg:p-0"
+                    >
+                      <td
+                        role="cell"
+                        className="col-span-2 min-w-0 pb-2 break-words lg:table-cell lg:px-4 lg:py-3"
+                      >
+                        <p className="font-semibold">{s.class_name}</p>
+                        <p>
+                          {formatDate(s.starts_at)} · {formatTime(s.starts_at)}–
+                          {formatTime(s.ends_at)}
+                        </p>
+                      </td>
+                      <td
+                        role="cell"
+                        className="col-span-2 min-w-0 pb-3 break-words lg:table-cell lg:px-4 lg:py-3"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="text-muted-foreground lg:hidden"
+                        >
+                          Giảng viên:{" "}
+                        </span>
+                        {s.teacher_name}
+                      </td>
+                      {[s.check_in_at, s.check_out_at].map((time, i) => {
+                        const photo =
+                          i === 0 ? s.check_in_photo : s.check_out_photo;
+                        const latitude =
+                          i === 0 ? s.check_in_latitude : s.check_out_latitude;
+                        const longitude =
+                          i === 0
+                            ? s.check_in_longitude
+                            : s.check_out_longitude;
+                        const accuracy =
+                          i === 0 ? s.check_in_accuracy : s.check_out_accuracy;
+                        const url = photo ? urls.get(photo) : null;
+                        return (
+                          <td
+                            key={i}
+                            role="cell"
+                            className="min-w-0 border-t py-3 pr-2 break-words lg:table-cell lg:border-0 lg:px-4"
+                          >
+                            <p
+                              aria-hidden="true"
+                              className="mb-1 font-medium lg:hidden"
+                            >
+                              {i === 0 ? "Check-in" : "Check-out"}
+                            </p>
+                            <p>
+                              {time
+                                ? `${formatDate(time)} · ${formatTime(time)}`
+                                : "Chưa ghi nhận"}
+                            </p>
+                            {latitude != null && longitude != null ? (
+                              <a
+                                href={`https://www.google.com/maps?q=${latitude},${longitude}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary block text-xs underline"
+                              >
+                                GPS {Number(latitude).toFixed(6)},{" "}
+                                {Number(longitude).toFixed(6)}
+                                {accuracy != null
+                                  ? ` · ±${Math.round(Number(accuracy))} m`
+                                  : ""}
+                              </a>
+                            ) : time ? (
+                              <p className="text-muted-foreground text-xs">
+                                Ảnh cũ chưa có vị trí
+                              </p>
+                            ) : null}
+                            {url && (
+                              <TeachingPhotoPreview
+                                url={url}
+                                label={`Ảnh ${i === 0 ? "check-in" : "check-out"} · ${s.teacher_name} · ${s.class_name}`}
+                              />
+                            )}
+                            {photo && !url && (
+                              <p className="text-destructive mt-2 text-xs">
+                                Không tải được ảnh. Tải lại trang để thử lại.
+                              </p>
+                            )}
+                          </td>
+                        );
+                      })}
+                      {canPay && (
+                        <>
+                          <td
+                            role="cell"
+                            className="min-w-0 border-t py-3 pr-2 break-words lg:table-cell lg:border-0 lg:px-4"
+                          >
+                            <p
+                              aria-hidden="true"
+                              className="text-muted-foreground mb-1 lg:hidden"
+                            >
+                              Đơn giá / giờ
+                            </p>
+                            {s.hourly_rate == null
+                              ? "Chờ cập nhật đơn giá"
+                              : formatCurrency(Number(s.hourly_rate))}
+                            {!mine && s.hourly_rate == null && (
+                              <TeachingSetup sessionId={s.id} />
+                            )}
+                          </td>
+                          <td
+                            role="cell"
+                            className="min-w-0 border-t py-3 break-words lg:table-cell lg:border-0 lg:px-4"
+                          >
+                            <p
+                              aria-hidden="true"
+                              className="text-muted-foreground mb-1 lg:hidden"
+                            >
+                              Giờ / Tiền công
+                            </p>
+                            {s.check_out_at ? (
+                              <>
+                                <p>
+                                  {Number(s.teaching_hours).toLocaleString(
+                                    "vi-VN",
+                                    {
+                                      maximumFractionDigits: 2,
+                                    },
+                                  )}{" "}
+                                  giờ
+                                </p>
+                                <p className="font-medium">
+                                  {s.hourly_rate == null
+                                    ? "Chờ cập nhật đơn giá"
+                                    : formatCurrency(Number(s.salary))}
+                                </p>
+                              </>
+                            ) : (
+                              "Chưa đủ check-in/out"
+                            )}
+                          </td>
+                        </>
+                      )}
+                      {mine && canCheck && (
+                        <td
+                          role="cell"
+                          className="col-span-2 min-w-0 border-t pt-3 break-words lg:table-cell lg:border-0 lg:px-4 lg:py-3"
+                        >
+                          {s.check_out_at ? (
+                            "Đã hoàn tất"
+                          ) : formatInTimeZone(
+                              s.starts_at,
+                              "Asia/Ho_Chi_Minh",
+                              "yyyy-MM-dd",
+                            ) === todayISO() ? (
+                            <CheckinWindow
+                              startsAt={s.starts_at}
+                              endsAt={s.ends_at}
+                              checkedIn={Boolean(s.check_in_at)}
+                            >
+                              <TeachingCheckpoint
+                                id={s.id}
+                                kind={s.check_in_at ? "out" : "in"}
+                                previousPhotoUrl={
+                                  s.check_in_at && s.check_in_photo
+                                    ? (urls.get(s.check_in_photo) ?? undefined)
+                                    : undefined
+                                }
+                              />
+                            </CheckinWindow>
+                          ) : (
+                            "Chưa đến ngày / đã qua ngày"
+                          )}
+                        </td>
+                      )}
+                      {canDelete && (
+                        <td
+                          role="cell"
+                          className="col-span-2 min-w-0 border-t pt-3 lg:table-cell lg:border-0 lg:px-4 lg:py-3"
+                        >
+                          <DeleteTeachingSession
+                            id={s.id}
+                            label={`${s.class_name} · ${s.teacher_name} · ${formatDate(s.starts_at)} ${formatTime(s.starts_at)}`}
+                          />
+                        </td>
+                      )}
+                    </tr>
+                  ))
+                ) : (
+                  <tr role="row" className="block lg:table-row">
+                    <td
+                      role="cell"
+                      colSpan={
+                        4 +
+                        (canPay ? 2 : 0) +
+                        (mine && canCheck ? 1 : 0) +
+                        (canDelete ? 1 : 0)
+                      }
+                      className="text-muted-foreground block rounded-lg border p-4 text-center lg:table-cell lg:rounded-none lg:border-0 lg:py-10"
+                    >
+                      Chưa có buổi dạy trong tháng này.
+                      {mine
+                        ? " Quản lý cần tạo lịch và phân công cho bạn."
+                        : " Bấm Thêm buổi dạy; có thể bổ sung đơn giá sau."}
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-3 flex justify-between text-sm">
+            {page > 0 ? <Link href={href(page - 1)}>← Trước</Link> : <span />}
+            <span>
+              Trang {page + 1}/{Math.max(1, Math.ceil(result.total / 50))}
+            </span>
+            {(page + 1) * 50 < result.total ? (
+              <Link href={href(page + 1)}>Sau →</Link>
             ) : (
-              <tr role="row" className="block lg:table-row">
-                <td
-                  role="cell"
-                  colSpan={
-                    4 +
-                    (canPay ? 2 : 0) +
-                    (mine && canCheck ? 1 : 0) +
-                    (canDelete ? 1 : 0)
-                  }
-                  className="text-muted-foreground block rounded-lg border p-4 text-center lg:table-cell lg:rounded-none lg:border-0 lg:py-10"
-                >
-                  Chưa có buổi dạy trong tháng này.
-                  {mine
-                    ? " Quản lý cần tạo lịch và phân công cho bạn."
-                    : " Bấm Thêm buổi dạy; có thể bổ sung đơn giá sau."}
-                </td>
-              </tr>
+              <span />
             )}
-          </tbody>
-        </table>
-      </div>
-      <div className="mt-3 flex justify-between text-sm">
-        {page > 0 ? <Link href={href(page - 1)}>← Trước</Link> : <span />}
-        <span>
-          Trang {page + 1}/{Math.max(1, Math.ceil(result.total / 50))}
-        </span>
-        {(page + 1) * 50 < result.total ? (
-          <Link href={href(page + 1)}>Sau →</Link>
-        ) : (
-          <span />
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

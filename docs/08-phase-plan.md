@@ -174,6 +174,13 @@
 
 - [x] Đồng bộ13commit GitHub bằng fast-forward, ghép local và giữ shared invalidation/SaleWork/chấm công. Lint/typecheck/build và1099tests đạt;59file staged/secret-scan0/diff-check đạt.
 - [ ] Xác minh deployment sau push và QA browser production theo quyền thật; không tạo dữ liệu học viên/phiếu thu giả trên hồ sơ thật. Kết quả commit/remote báo trong chat.
+## B2C-TEACHING-MONTHLY-VIEW-1 — 2026-12-16
+
+- [x] Giáo viên xem lịch chấm công cá nhân theo tháng, chọn ngày xem buổi, giờ vào/ra và trạng thái; giữ luồng chấm công hiện tại.
+- [x] Admin giữ màn chi tiết Giờ dạy & Lương, có thêm bảng tổng hợp theo giáo viên và tháng; chỉ số lấy từ bản ghi thực tế, không tự suy vắng/đi trễ.
+- [x] Không đổi schema/quyền; TypeScript, ESLint file sửa, test tập trung và build Webpack đạt.
+- [ ] QA bằng tài khoản thật trên desktop/mobile sau phát hành; full lint/test toàn repo còn lỗi nền ghi trong WORKLOG.
+
 
 ## B2C-CENTER-STUDENT-DATA-1
 

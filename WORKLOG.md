@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TEACHING-MONTHLY-VIEW-1 — code local xong, chờ review — Codex — 2026-12-16. Giáo viên có lịch chấm công tháng và chi tiết ngày; admin có Bảng tổng hợp bên cạnh màn chi tiết cũ. Không đổi DB. Typecheck, lint file sửa, 10 ca liên quan và build Webpack đạt. Full lint 31 lỗi/2 warning ngoài task; full Vitest 1448/1454, 6 lỗi ngoài task. Chưa QA đăng nhập thật hoặc phát hành.
+
 > B2C-CLASS-TUITION-STRIPS-1 — đang phát hành theo yêu cầu user — Codex — 2026-12-14. Tab Học phí trong chi tiết lớp B2C đổi từ bảng ngang khó đọc sang một khối mỗi học viên, mỗi đợt một dải ngang, nhãn đợt và ba số tiền nổi rõ; nợ âm hiển thị "Thu dư" dương. Không đổi dữ liệu/quyền. Typecheck, ESLint file sửa, 28 test liên quan và build Webpack đạt; chưa QA browser đăng nhập sau deploy.
 
 > B2B-LOP01-TAUGHT-COUNT-1 — đang phát hành theo yêu cầu user — Codex — 2026-12-14. Cloud READ ONLY: 11 buổi completed, buổi 1–10 có điểm danh nhưng scheduled, 27–28 báo nghỉ, 29–35 chưa điểm danh. Trang admin LOP-01 lấy mốc 19 và tăng mỗi buổi mới từ 29 khi có mặt/đi muộn hoặc completed; không thay đổi bản ghi lịch sử. Typecheck, ESLint phần sửa, 2 test tập trung và build Webpack đạt. Full lint 31 lỗi/2 warning nền; full test 1447/1453, 6 lỗi B2C ngoài scope. Chưa QA giao diện đăng nhập sau deployment.
@@ -1000,6 +1002,8 @@
 
 - B2B-VCB-SESSION-OFF-1-RELEASE-QA: sau push theo yêu cầu user, kiểm deployment và QA độc lập lịch LOP-01 buổi 20–24 hiện Nghỉ; giáo viên báo nghỉ không cần điểm danh, lịch sử/export/thống kê đúng. Cloud migration và 5 buổi đã chỉnh; không áp lại. Bản cũ có thể hiện Đã hủy cho cancelled.
 
+- B2C-TEACHING-MONTHLY-VIEW-1-QA: review giao diện bằng tài khoản giáo viên và admin trên desktop/mobile; đối chiếu tháng có bản ghi và tháng rỗng. Khi phát hành, kiểm lại quyền xem lương của giáo viên. Không tạo bản ghi chấm công thật để thử.
+
 - B2C-HOMEWORK-PDF-1-REVIEW: review/phát hành khi user yêu cầu; sau deployment QA độc lập admin tạo/liên kết tài khoản, giáo viên giao PDF/deadline, học viên xem/nộp/nộp lại/tải lịch sử và bị chặn quá hạn. DB đã áp, không chạy lại migration hoặc tự cấp tài khoản thật để thử; giữ ba file dirty ngoài scope và ghi baseline toàn repo dưới đây.
 
 - B2C-TUITION-EDITABLE-TOTAL-1-REVIEW: sau phát hành theo yêu cầu user, QA độc lập cả admin/teacher: sửa bốn số, mở lại tổng nhập tay, Tính lại và tạo đợt mới từ số điền sẵn. DB đã áp, không chạy lại migration hoặc sửa dữ liệu thật để thử. Cổng toàn repo còn lỗi baseline ghi dưới.
@@ -1682,6 +1686,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 - User xác nhận mốc hiện tại 19 buổi dù ô đang hiện 11; yêu cầu các đợt điểm danh sau tăng tiếp.
 - Đọc cloud trong transaction READ ONLY: 11 buổi completed; buổi 1–10 scheduled có điểm danh; 27–28 báo nghỉ; 29–35 chưa điểm danh. Không sửa dữ liệu cloud.
 - Code giới hạn ở bộ đếm trang admin LOP-01 và test; mốc 19 qua buổi 28, từ buổi 29 tăng theo điểm danh có mặt/đi muộn hoặc completed, không đếm trùng khi báo cáo hoàn tất.
+### [2026-12-16] Codex — B2C-TEACHING-MONTHLY-VIEW-1
+- Thêm lịch chấm công cá nhân theo tháng cho giáo viên, xem chi tiết từng ngày; admin chuyển giữa chi tiết buổi dạy hiện có và bảng tổng hợp giáo viên theo tháng.
+- Tổng hợp chỉ đếm buổi đã có bản ghi, giờ khi đủ check-in/out; ngày trống không suy thành vắng, không suy giờ đi trễ. Đọc mọi trang kết quả RPC để không thiếu buổi khi tháng có hơn 50 bản ghi; giữ quyền xem tiền công hiện có.
+- Không migration hoặc chỉnh dữ liệu cloud. Typecheck, ESLint file sửa, 10 ca liên quan, build Webpack đạt. Full lint còn 31 lỗi/2 warning ở file khác; full Vitest 1448/1454 với 6 lỗi ở hai file test khác. Chưa kiểm giao diện đăng nhập thật hoặc phát hành.
+
 - Typecheck, ESLint phần sửa, 2 test tập trung và build Webpack đạt. Full lint 31 lỗi/2 warning nền; full test 1447/1453, 6 lỗi B2C ngoài scope. User yêu cầu push ngày 14/12; chưa QA giao diện production.
 
 

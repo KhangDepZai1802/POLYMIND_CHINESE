@@ -32,6 +32,7 @@ export const checkpointSchema = z.object({
 });
 export type TeachingRow = {
   id: string;
+  teacher_id: string;
   class_name: string;
   teacher_name: string;
   starts_at: string;
