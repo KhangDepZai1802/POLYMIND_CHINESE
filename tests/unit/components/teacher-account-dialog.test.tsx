@@ -103,7 +103,7 @@ describe("teacher account dialog", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Tài khoản" }));
     await screen.findByText("Hồ sơ chưa liên kết tài khoản giáo viên.");
-    expect(screen.getByRole("link", { name: /Mở Phân quyền/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Mở Tài khoản/ })).toHaveAttribute(
       "href",
       "/admin/b2c/permissions",
     );

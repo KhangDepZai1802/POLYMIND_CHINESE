@@ -109,6 +109,7 @@ export async function createB2CAccountAction(
     },
   });
   revalidatePath("/admin/b2c/accounts");
+  revalidatePath("/admin/b2c/permissions");
   revalidatePath("/admin/b2c/teachers");
   revalidatePath("/admin/system");
   return {

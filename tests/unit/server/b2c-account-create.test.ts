@@ -82,14 +82,21 @@ describe("B2C account creation", () => {
     }));
   });
 
-  it("shows the page only to super admins and rejects unsupported roles or a teacher without a rate", () => {
+  it("keeps one Account menu for managers while rejecting unsupported account roles or a teacher without a rate", () => {
     expect(
-      getB2CNavigation("super_admin").some(
-        (item) => item.href === "/admin/b2c/accounts",
+      getB2CNavigation("super_admin").filter(
+        (item) =>
+          item.href === "/admin/b2c/permissions" && item.label === "Tài khoản",
+      ),
+    ).toHaveLength(1);
+    expect(
+      getB2CNavigation("academic_manager").some(
+        (item) =>
+          item.href === "/admin/b2c/permissions" && item.label === "Tài khoản",
       ),
     ).toBe(true);
     expect(
-      getB2CNavigation("academic_manager").some(
+      getB2CNavigation("super_admin").some(
         (item) => item.href === "/admin/b2c/accounts",
       ),
     ).toBe(false);

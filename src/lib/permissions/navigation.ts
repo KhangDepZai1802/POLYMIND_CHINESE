@@ -150,7 +150,6 @@ export const B2C_NAVIGATION: NavItem[] = [
   { label: "Lớp học", href: "/admin/b2c", icon: School },
   { label: "Học viên", href: "/admin/b2c/students", icon: Users },
   { label: "Giáo viên", href: "/admin/b2c/teachers", icon: GraduationCap },
-  { label: "Tài khoản", href: "/admin/b2c/accounts", icon: ShieldCheck, roles: ["super_admin"] },
   { label: "Thời khóa biểu GV", href: "/admin/b2c/timetable", icon: CalendarDays },
   { label: "Giờ dạy & Lương", href: "/admin/b2c/teaching", icon: CalendarDays },
   { label: "Phụ huynh", href: "/admin/b2c/parents", icon: UserCircle },
@@ -164,7 +163,7 @@ export const B2C_NAVIGATION: NavItem[] = [
     icon: History,
     roles: ["super_admin"],
   },
-  { label: "Phân quyền", href: "/admin/b2c/permissions", icon: ShieldCheck },
+  { label: "Tài khoản", href: "/admin/b2c/permissions", icon: ShieldCheck },
 ];
 
 export function getB2CNavigation(role: UserRole): NavItem[] {

@@ -33,7 +33,7 @@ Giáo viên được cấp quyền riêng manage_admissions có menu Tuyển sin
 
 ## Tạo tài khoản B2C (2026-12-16)
 
-Super admin tạo tài khoản giáo viên kèm hồ sơ giáo viên B2C hoặc tạo super_admin mới tại mục Tài khoản B2C. Nhập họ tên, tên đăng nhập, mật khẩu ban đầu, hình thức Full-time/Part-time; giáo viên cần thêm đơn giá giờ. Super admin mới có toàn bộ quyền hệ thống, gồm B2B, theo xác nhận của user. Chức năng tạo đặt trong B2C; không thay đổi giao diện hay nghiệp vụ B2B.
+Super admin tạo tài khoản giáo viên kèm hồ sơ giáo viên B2C hoặc tạo super_admin mới tại mục Tài khoản B2C. Nhập họ tên, tên đăng nhập, mật khẩu ban đầu, hình thức Full-time/Part-time; giáo viên cần thêm đơn giá giờ. Super admin mới có toàn bộ quyền hệ thống, gồm B2B, theo xác nhận của user. Menu B2C chỉ có một mục **Tài khoản** ở cuối, gộp màn phân quyền giáo viên và tạo/danh sách tài khoản; phần tạo và danh sách chỉ super_admin thấy, giáo vụ vẫn dùng phân quyền như trước. Chức năng tạo đặt trong B2C; không thay đổi giao diện hay nghiệp vụ B2B.
 
 ## Học phí theo đợt học (2026-11-26)
 

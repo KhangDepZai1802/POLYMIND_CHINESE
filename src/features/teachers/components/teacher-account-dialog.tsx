@@ -99,7 +99,7 @@ export function TeacherAccountDialog({
             <p>Hồ sơ chưa liên kết tài khoản giáo viên.</p>
             <Button variant="outline" asChild>
               <Link href="/admin/b2c/permissions">
-                Mở Phân quyền để liên kết
+                Mở Tài khoản để liên kết
               </Link>
             </Button>
           </div>
