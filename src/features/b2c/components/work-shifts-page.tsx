@@ -212,21 +212,22 @@ export async function WorkShiftsPage({
       >
         <Input
           type="month"
+          data-teaching-picker={mine ? "" : undefined}
           name="month"
           aria-label="Tháng chấm công"
           defaultValue={month}
           className={
             mine
-              ? "bg-card min-h-11 w-full max-w-full min-w-0 rounded-xl"
+              ? "bg-card h-10 rounded-xl px-2.5 py-0"
               : "w-auto min-w-44"
           }
         />
         <Button
           type="submit"
           variant="outline"
-          className={mine ? "min-h-11 rounded-xl" : undefined}
+          className={mine ? "h-10 shrink-0 gap-1.5 rounded-xl px-2.5 text-xs sm:px-3 sm:text-sm" : undefined}
         >
-          {mine && <CalendarDays aria-hidden="true" className="size-4" />}
+          {mine && <CalendarDays aria-hidden="true" className="hidden size-4 sm:block" />}
           Xem tháng
         </Button>
       </form>

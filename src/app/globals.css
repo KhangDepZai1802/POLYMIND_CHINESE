@@ -272,6 +272,24 @@ html[data-flashcard-focus="true"] [data-dashboard-main] {
 }
 
 @layer base {
+  /* Keep WebKit's localized picker text inside the assigned grid column. */
+  input[data-teaching-picker] {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow: hidden;
+  }
+
+  input[data-teaching-picker]::-webkit-date-and-time-value {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

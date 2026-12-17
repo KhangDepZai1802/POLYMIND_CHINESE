@@ -154,10 +154,10 @@ export async function B2CTeachingPage({
             </Link>
           </nav>
         </header>
-        <form method="get" className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:max-w-md">
+        <form method="get" className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:max-w-md">
           <input type="hidden" name="view" value="legacy" />
-          <Input key={month} type="month" name="month" aria-label="Tháng chấm công" defaultValue={month} className="bg-card min-h-11 min-w-0 rounded-xl" />
-          <Button type="submit" variant="outline" className="min-h-11 rounded-xl border-blue-300 px-2.5 text-blue-700 sm:px-4 dark:text-blue-300">
+          <Input key={month} type="month" data-teaching-picker="" name="month" aria-label="Tháng chấm công" defaultValue={month} className="bg-card h-10 rounded-xl px-2.5 py-0" />
+          <Button type="submit" variant="outline" className="h-10 shrink-0 gap-1.5 rounded-xl border-blue-300 px-2.5 text-xs text-blue-700 sm:px-3 sm:text-sm dark:text-blue-300">
             <CalendarDays aria-hidden="true" className="hidden size-4 sm:block" />
             Xem tháng
           </Button>

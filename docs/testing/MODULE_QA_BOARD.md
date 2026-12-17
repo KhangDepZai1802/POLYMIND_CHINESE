@@ -448,3 +448,4 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 - Kiểm thử chọn tuần với 5 ngày làm, xem tổng 20 giờ, lưu 4 ngày và thử lại đúng ngày bị lỗi. Server vẫn kiểm tra từng ca theo quyền, thời hạn và khung giờ đã đăng ký.
 - QA trên điện thoại: chuyển giữa ba hình thức, đối chiếu Ca hôm nay khi chọn một tháng khác, chụp ảnh mới và kiểm tra nút Check-out.
 - Kiểm thử thứ tự lịch ca đã đăng ký xác nhận ngày 16/12 xuất hiện trước 19/12.
+- QA Safari iPhone: ô chọn tháng và nút Xem tháng cùng chiều cao, ô Ngày làm và Ca làm nằm gọn trong hai cột, bấm vào ngày vẫn mở bộ chọn gốc.

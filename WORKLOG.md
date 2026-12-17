@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-SHIFT-FIELDS-MOBILE — đã sửa code, chờ QA Safari iPhone — Codex — 2026-12-17. Căn các ô chọn tháng, ngày và ca trên màn hình nhỏ.
+
 > B2C-SHIFT-LIST-ORDER — đã sửa code — Codex — 2026-12-17. Hiển thị ca theo thứ tự đầu tháng trước.
 
 > B2C-SHIFT-REGISTRATION-UI — đã sửa code, chờ QA trên điện thoại — Codex — 2026-12-17. Giao diện đăng ký ca và xem trước lịch nhiều ngày.
@@ -1008,6 +1010,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-SHIFT-FIELDS-MOBILE-QA: mở Đăng ký ca và Công của tôi trên iPhone để kiểm tra độ cao, khoảng hở và thao tác chọn ngày/tháng.
+
 - B2C-SHIFT-REGISTRATION-UI-QA: thử đăng ký theo tuần, thứ tự từ đầu tháng đến cuối tháng, ca hôm nay khi xem tháng khác, ảnh mới và trạng thái nút Check-out trên điện thoại.
 
 - B2C-TEACHER-SHIFT-HISTORY-1-QA: đối chiếu ca đã check-in ở Đăng ký ca với cùng ngày trong Công của tôi; xác nhận số phút trễ và ảnh.
@@ -1508,6 +1512,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-SHIFT-FIELDS-MOBILE: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
+
 - B2C-SHIFT-LIST-ORDER: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
 
 - B2C-SHIFT-REGISTRATION-UI: full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
@@ -1707,6 +1713,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-SHIFT-FIELDS-MOBILE
+
+- Đồng nhất chiều cao và thu gọn nút, giới hạn chiều rộng ô chọn tháng/ngày/giờ gốc của WebKit trong lưới. Tên ca mẫu ngắn hơn, giờ ca hiển thị ở dòng bên dưới.
+- Build Webpack, typecheck và 9/9 test tập trung đạt. Chưa QA trên iPhone thật.
 
 ### [2026-12-17] Codex — B2C-SHIFT-LIST-ORDER
 

@@ -156,7 +156,7 @@ export function WorkShiftRegistration({
             </Button>
           ))}
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 items-end gap-2.5">
           <div className="min-w-0 space-y-1.5">
             <Label htmlFor="shift-date">
               {mode === "single"
@@ -168,9 +168,10 @@ export function WorkShiftRegistration({
             <Input
               id="shift-date"
               type="date"
+              data-teaching-picker=""
               min={initialDate}
               max={limit}
-              className="min-h-11 min-w-0"
+              className="px-2.5 py-0"
               required
               value={date}
               onChange={(e) => {
@@ -185,7 +186,7 @@ export function WorkShiftRegistration({
               <select
                 id="shift-preset"
                 value={preset}
-                className="border-input bg-background h-11 w-full rounded-md border px-2 text-sm"
+                className="border-input bg-background block h-10 w-full min-w-0 rounded-md border px-2 text-base md:text-sm"
                 onChange={(e) => {
                   const value = e.target.value;
                   setPreset(value);
@@ -199,8 +200,8 @@ export function WorkShiftRegistration({
                   }
                 }}
               >
-                <option value="morning">Ca sáng (08:00 – 12:00)</option>
-                <option value="afternoon">Ca chiều (14:00 – 18:00)</option>
+                <option value="morning">Ca sáng</option>
+                <option value="afternoon">Ca chiều</option>
                 <option value="custom">Chọn giờ khác</option>
               </select>
             </div>
@@ -210,9 +211,10 @@ export function WorkShiftRegistration({
               <Input
                 id="shift-end-date"
                 type="date"
+                data-teaching-picker=""
                 min={date}
                 max={limit}
-                className="min-h-11 min-w-0"
+                className="px-2.5 py-0"
                 required
                 readOnly={mode === "week"}
                 value={
@@ -255,12 +257,14 @@ export function WorkShiftRegistration({
           </div>
         )}
         {(mode !== "single" || preset === "custom") && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 items-end gap-2.5">
             <div className="min-w-0 space-y-1.5">
               <Label htmlFor="shift-start">Giờ bắt đầu</Label>
               <Input
                 id="shift-start"
                 type="time"
+                data-teaching-picker=""
+                className="px-2.5 py-0"
                 required
                 value={start}
                 onChange={(e) => {
@@ -274,6 +278,8 @@ export function WorkShiftRegistration({
               <Input
                 id="shift-end"
                 type="time"
+                data-teaching-picker=""
+                className="px-2.5 py-0"
                 required
                 value={end}
                 onChange={(e) => {
@@ -341,15 +347,17 @@ export function WorkShiftRegistration({
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-            <Clock aria-hidden="true" className="size-4" /> Tối đa 12 giờ mỗi
-            ca.
+            <Clock aria-hidden="true" className="size-4" />
+            {mode === "single" && preset !== "custom"
+              ? `${start} – ${end}`
+              : "Tối đa 12 giờ mỗi ca."}
           </p>
           <Button
             type="submit"
             disabled={
               busy || !plannedDates.length || !(hours > 0 && hours <= 12)
             }
-            className="min-h-11"
+            className="h-10 gap-1.5 px-2.5 text-xs sm:px-3 sm:text-sm"
           >
             <Plus aria-hidden="true" className="size-4" />
             {busy
