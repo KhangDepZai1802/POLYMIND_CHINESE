@@ -1869,3 +1869,11 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [x] API nhận snapshot SaleWork cho `co-le` và `co-thy`, API key trong header, upsert theo người + ngày và không cộng dồn.
 - [x] RLS, RPC service-role-only, pgTAP và unit test.
 - [ ] Áp migration cloud và cấu hình secret production (blocked: linked Supabase tenant/user not found ngày 2026-10-21).
+
+## B2C-WORK-SHIFTS-1 — 2026-12-16
+
+- [x] Giáo viên tự đăng ký ca B2C, không duyệt, chấm ảnh/GPS theo ca và tính giờ thực tế.
+- [x] Admin xem tổng hợp ca tháng, chi tiết ảnh/GPS và bổ sung đơn giá; lịch sử buổi dạy cũ vẫn xem được.
+- [x] Thu hồi quyền RPC chấm công buổi học cũ; B2B và điểm danh học viên giữ độc lập.
+- [x] Áp migration production `20261216000002` cùng migration tài khoản B2C `20261216000001`; history 160/latest `20261216000002`, scoped dry-run lại báo up-to-date.
+- [ ] Chạy pgTAP khi có DB local, QA tài khoản giáo viên/admin và xác minh giao diện sau phát hành.

@@ -151,7 +151,7 @@ export const B2C_NAVIGATION: NavItem[] = [
   { label: "Học viên", href: "/admin/b2c/students", icon: Users },
   { label: "Giáo viên", href: "/admin/b2c/teachers", icon: GraduationCap },
   { label: "Thời khóa biểu GV", href: "/admin/b2c/timetable", icon: CalendarDays },
-  { label: "Giờ dạy & Lương", href: "/admin/b2c/teaching", icon: CalendarDays },
+  { label: "Ca làm & Chấm công", href: "/admin/b2c/teaching", icon: CalendarDays },
   { label: "Phụ huynh", href: "/admin/b2c/parents", icon: UserCircle },
   { label: "Kết quả chứng chỉ", href: "/admin/b2c/certificates", icon: Award },
   { label: "Khảo sát phụ huynh", href: "/admin/b2c/nps", icon: ClipboardList },

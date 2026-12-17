@@ -9,7 +9,6 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate, formatTime, todayISO } from "@/lib/dates";
 import { requireManager, requireTeaching } from "@/lib/auth/session";
 import type { TeachingPage, TeachingRow } from "@/features/b2c/teaching-schema";
-import { TeachingSessionDialog } from "@/features/b2c/components/teaching-dialog";
 import { TeachingCheckpoint } from "@/features/b2c/components/teaching-checkpoint";
 import { getMyB2CPermissionsAction } from "../server/permission-actions";
 import { permissionRpc } from "../server/permission-rpc";
@@ -56,7 +55,7 @@ export async function B2CTeachingPage({
   });
   if (error) throw Error("Không tải được giờ dạy.");
   const result = data as unknown as TeachingPage;
-  const summaryView = !mine && params.view === "summary";
+  const summaryView = !mine && params.view === "legacy-summary";
   let monthRows: TeachingRow[] = result.rows;
   if (mine || summaryView) {
     const pages = Math.ceil(result.total / 50);
@@ -130,32 +129,28 @@ export async function B2CTeachingPage({
   }
   const base = mine ? "/teacher/b2c-teaching" : "/admin/b2c/teaching";
   const href = (next: number) =>
-    `${base}?${new URLSearchParams({ month, page: String(next) })}`;
+    `${base}?${new URLSearchParams({ month, page: String(next), view: summaryView ? "legacy-summary" : "legacy" })}`;
   return (
     <div className="w-full max-w-full min-w-0" data-teaching-page>
       <PageHeader
-        title={mine ? "Chấm công" : "Giờ dạy & Lương"}
-        description="Đủ ảnh check-in và check-out sẽ ghi nhận giờ dạy theo lịch. Chưa có đơn giá vẫn chấm công được; tiền công chờ quản lý cập nhật đơn giá cho buổi."
-        action={
-          options ? (
-            <TeachingSessionDialog {...options} today={todayISO()} />
-          ) : undefined
-        }
+        title={mine ? "Chấm công" : "Buổi dạy cũ"}
+        description="Dữ liệu buổi dạy trước khi chuyển sang đăng ký ca làm. Chấm công mới thực hiện tại mục Ca làm."
       />
       {!mine && (
         <nav
           className="mb-5 flex flex-wrap gap-2"
           aria-label="Chế độ xem chấm công"
         >
+          <Link href={`/admin/b2c/teaching?month=${month}`} className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted">Ca làm hiện tại</Link>
           <Link
-            href={`/admin/b2c/teaching?month=${month}`}
+            href={`/admin/b2c/teaching?month=${month}&view=legacy`}
             aria-current={!summaryView ? "page" : undefined}
             className={`rounded-lg border px-4 py-2 text-sm font-medium ${!summaryView ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}
           >
             Chi tiết buổi dạy
           </Link>
           <Link
-            href={`/admin/b2c/teaching?month=${month}&view=summary`}
+            href={`/admin/b2c/teaching?month=${month}&view=legacy-summary`}
             aria-current={summaryView ? "page" : undefined}
             className={`rounded-lg border px-4 py-2 text-sm font-medium ${summaryView ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}
           >
@@ -273,7 +268,7 @@ export async function B2CTeachingPage({
         method="get"
         className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex"
       >
-        {summaryView && <input type="hidden" name="view" value="summary" />}
+        {!mine && <input type="hidden" name="view" value={summaryView ? "legacy-summary" : "legacy"} />}
         <Input
           type="month"
           name="month"
@@ -580,10 +575,7 @@ export async function B2CTeachingPage({
                       }
                       className="text-muted-foreground block rounded-lg border p-4 text-center lg:table-cell lg:rounded-none lg:border-0 lg:py-10"
                     >
-                      Chưa có buổi dạy trong tháng này.
-                      {mine
-                        ? " Quản lý cần tạo lịch và phân công cho bạn."
-                        : " Bấm Thêm buổi dạy; có thể bổ sung đơn giá sau."}
+                      Chưa có buổi dạy cũ trong tháng này.
                     </td>
                   </tr>
                 )}

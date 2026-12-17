@@ -658,3 +658,6 @@ Học phí →4thẻ → lọc tìm kiếm/trạng thái/lớp/kỳ ghi danh (th
 ### B2C-PARENT-DESIGN-1
 
 Phụ huynh →4KPI mở popup danh sách theo nhóm, tìm/page20/Xem-Sửa, giữ bảng ngoài → tìm tên/SĐT/Zalo/email/tên-mã con/lớp, lọc trạng thái liên hệ/quan hệ/lớp → sort tên, trang10/25/50. Xem mở chi tiết liên hệ/các con/lớp; Sửa giữ form và liên kết hiện có. Menu xem các con/copy liên hệ thủ công; không gửi tin tự động/xóa hồ sơ/bulk mutation. Checkbox chỉ đánh dấu hồ sơ, có Bỏ chọn.
+## Quy trình chấm công ca B2C từ 2026-12-16
+
+Giáo viên B2C mở Chấm công → chọn ngày và giờ ca → Đăng ký ca. Ca xuất hiện ngay trong Ca hôm nay và danh sách tháng; chưa bắt đầu có thể hủy. Từ 15 phút trước giờ ca, chụp ảnh selfie có dấu giờ/vị trí và check-in; sau đó chụp ảnh khác và check-out trong cùng ngày. Thiếu một mốc thì chưa có giờ công. Admin mở Ca làm & Chấm công B2C để xem tổng hợp giáo viên, giờ thực tế, tiền công, chi tiết ảnh/GPS và cập nhật đơn giá nếu hồ sơ thiếu. Tab Buổi dạy cũ chỉ để đối chiếu lịch sử. Không có bước duyệt ca và không có mẫu đơn đi trễ/về sớm. Điểm danh học viên tại lớp vẫn độc lập.

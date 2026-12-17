@@ -991,3 +991,6 @@ Không migration. Giữ RPC get_b2c_tuition_page hiện có làm nguồn số d�
 ### B2C-PARENT-DESIGN-1
 
 Không migration; reuse get_b2c_parents_page có email và liên kết nhiều con, đọc đủ trang50 dưới session manager/RLS. Metadata lớp lấy bằng code→student→enrollment→class, chỉ studying/on_hold/awaiting_renewal/overdue; không service-role. Lỗi đọc không trả coverage giả.
+## Ca làm B2C tự đăng ký (2026-12-16)
+
+`20261216000002_b2c_work_shifts.sql` tạo bảng riêng `b2c_work_shifts` liên kết hồ sơ giáo viên B2C, khung giờ đăng ký và mốc thực tế. RLS bật, authenticated không có quyền ghi bảng trực tiếp; `register_b2c_work_shift`, `cancel_b2c_work_shift`, `check_b2c_work_shift`, `price_b2c_work_shift`, `read_b2c_work_shifts` là RPC kiểm danh tính/quyền. Đăng ký khóa dòng giáo viên để chống ca chồng nhau; hủy mềm giữ actor và thời điểm. `work_hours` lấy hiệu thời gian check-out/check-in, `salary` lấy hiệu này nhân đơn giá snapshot. Ảnh nằm trong bucket private `b2c-shift-photos`, policy upload chỉ chủ ca, đọc chỉ chủ ca hoặc quản lý khi ảnh đã được ghi nhận; RPC kiểm namespace, MIME/dung lượng và vị trí. Quyền execute của các RPC check-in theo buổi dạy cũ được thu hồi; bảng buổi cũ giữ lịch sử. Bảng tổng hợp tháng lấy từ ca mới; tiền công nhập tay ở báo cáo tài chính vẫn là nguồn riêng.

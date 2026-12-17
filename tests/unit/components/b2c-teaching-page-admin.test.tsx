@@ -104,7 +104,7 @@ it("does not expose payroll deletion on the teacher's own page", async () => {
 it("shows the monthly teacher summary without replacing the existing detail view", async () => {
   render(
     await B2CTeachingPage({
-      params: { month: "2026-10", view: "summary" },
+      params: { month: "2026-10", view: "legacy-summary" },
       mine: false,
     }),
   );
@@ -116,5 +116,5 @@ it("shows the monthly teacher summary without replacing the existing detail view
   ).toHaveTextContent("Cô Lê");
   expect(
     screen.getByRole("link", { name: "Chi tiết buổi dạy" }),
-  ).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-10");
+  ).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-10&view=legacy");
 });

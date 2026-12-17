@@ -31,10 +31,7 @@ import {
   saveB2CTuitionPackageAction,
   recordB2CReceiptAction,
 } from "@/features/b2c/server/tuition-actions";
-import {
-  recordTeachingCheckpoint,
-  prepareWeeklyCheckin,
-} from "@/features/b2c/server/teaching-actions";
+import { recordShiftCheckpoint, registerWorkShift } from "@/features/b2c/server/work-shift-actions";
 import { generateB2CScheduleAction } from "@/features/b2c/server/schedule-actions";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -157,7 +154,7 @@ const cases: [string, () => Promise<unknown>][] = [
   [
     "chấm công",
     () =>
-      recordTeachingCheckpoint({
+      recordShiftCheckpoint({
         id,
         kind: "in",
         photo: `${id}/test/in/photo.jpg`,
@@ -166,7 +163,7 @@ const cases: [string, () => Promise<unknown>][] = [
         accuracy: 12,
       }),
   ],
-  ["mở buổi theo lịch tuần", () => prepareWeeklyCheckin(id)],
+  ["đăng ký ca làm", () => registerWorkShift({ date: "2026-12-17", start: "08:00", end: "12:00" })],
   [
     "sinh lịch",
     () =>

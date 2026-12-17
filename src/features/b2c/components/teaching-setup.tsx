@@ -28,11 +28,10 @@ export function TeachingSetup({
         : meetingId
           ? await prepareMeetingCheckin(meetingId)
           : await priceTeachingSession(form!);
-      if (result.error) toast.error(result.error);
-      else {
+      if ("success" in result && result.success) {
         toast.success(result.success);
         router.refresh();
-      }
+      } else toast.error("error" in result ? result.error : "Không thực hiện được.");
     });
   }
   if (meetingId || classId)

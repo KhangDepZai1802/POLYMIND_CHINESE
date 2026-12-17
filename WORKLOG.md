@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-WORK-SHIFTS-1 — code hoàn thành, DB production đã cập nhật, chờ xác minh giao diện sau deploy — Codex — 2026-12-16. Giáo viên B2C tự đăng ký ca có hiệu lực ngay, chấm selfie/GPS, tính giờ thực tế; admin xem tổng hợp và bổ sung giá. B2B không đổi. Hai migration `20261216000001` và `20261216000002` đã áp đúng scoped dry-run; history 160/latest `20261216000002`, dry-run lại báo up-to-date. Build Webpack, typecheck, ESLint phần sửa và 33/33 test tập trung đạt. pgTAP và QA đăng nhập thật còn chờ; full lint/test có lỗi nền ngoài task. Giữ nguyên các file dirty đã có trước.
+
 > B2C-TEACHING-MONTHLY-VIEW-1 — code local xong, chờ review — Codex — 2026-12-16. Giáo viên có lịch chấm công tháng và chi tiết ngày; admin có Bảng tổng hợp bên cạnh màn chi tiết cũ. Không đổi DB. Typecheck, lint file sửa, 10 ca liên quan và build Webpack đạt. Full lint 31 lỗi/2 warning ngoài task; full Vitest 1448/1454, 6 lỗi ngoài task. Chưa QA đăng nhập thật hoặc phát hành.
 
 > B2C-CLASS-TUITION-STRIPS-1 — đang phát hành theo yêu cầu user — Codex — 2026-12-14. Tab Học phí trong chi tiết lớp B2C đổi từ bảng ngang khó đọc sang một khối mỗi học viên, mỗi đợt một dải ngang, nhãn đợt và ba số tiền nổi rõ; nợ âm hiển thị "Thu dư" dương. Không đổi dữ liệu/quyền. Typecheck, ESLint file sửa, 28 test liên quan và build Webpack đạt; chưa QA browser đăng nhập sau deploy.
@@ -1488,6 +1490,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-WORK-SHIFTS-1 (2026-12-16): DB production đã áp hai migration sau khi user cho phép rõ; không còn blocker migration. Docker daemon và Postgres local không chạy nên pgTAP mới chưa thực thi; chưa QA đăng nhập thật hoặc xác nhận deployment. Full lint còn lỗi nền ngoài task; full Vitest còn 6 lỗi nền trong `b2c-attendance-mobile`/`b2c-homework` sau khi test liên quan được cập nhật.
+
 - B2B-VCB-SESSION-OFF-1: frontend chưa phát hành; browser skill khởi tạo timeout nên chưa QA authenticated/thiết bị thật. Full lint31lỗi/2warning baseline ngoài task. Build cuối đạt; full tests1443/1450,7 lỗi B2C/ôn câu sai ngoài task, chi tiết entry bên dưới. Không đồng nhất dữ liệu cloud đã sửa với giao diện đã deploy.
 
 - B2B-VCB-SESSION-STATUS-DIAG-1 (2026-12-03): chẩn đoán cloud đã đủ bằng chứng, không có bản sửa ứng dụng. Typecheck và diff-check đạt; full lint còn 31 lỗi/2 warning ngoài scope như baseline. Đã khởi chạy full Vitest nhưng dừng trước khi hoàn tất, không có kết quả toàn bộ. Build Webpack thất bại ENOSPC (ổ C trống 0 byte); đã chỉ dọn cache sinh tự động `.next/cache/webpack` sau kiểm đường dẫn trong workspace, thu hồi khoảng 1,18 GB; chưa build lại. Không công bố các cổng xanh hoặc sửa source ngoài task.
@@ -1675,6 +1679,12 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-16] Codex — B2C-WORK-SHIFTS-1
+- Giáo viên B2C đăng ký ca cùng ngày/tối đa 35 ngày tới, không duyệt, không trùng ca, hủy mềm trước giờ; chấm ảnh selfie + GPS, tính giờ/tiền theo mốc thực tế. Admin có tổng hợp tháng và chi tiết ảnh/GPS/đơn giá; lịch sử buổi dạy cũ chỉ đọc, RPC check-in theo lịch cũ đóng. B2B và điểm danh học viên giữ độc lập.
+- Source: `work-shifts-page`, `work-shift-registration`, `work-shift-actions`, route teacher/admin, ảnh checkpoint dùng lại; migration `20261216000002` và integration test mới; docs 01/02/03/08. File dirty ngoài task vẫn giữ nguyên.
+- Đã kiểm: typecheck, ESLint file task, 33/33 test tập trung và build Webpack trên source cuối đều đạt. Full suite trước cập nhật test: 1449/1458 tests, 9 lỗi và một suite load lỗi; sau cập nhật test liên quan, 6 lỗi nền còn ở attendance mobile/homework. Docker/Postgres local không sẵn cho pgTAP.
+- User đã cho phép áp DB production. Scoped dry-run chỉ liệt kê `20261216000001` và `20261216000002`; push thành công, history 160/latest `20261216000002`, bảng `b2c_work_shifts` tồn tại, `authenticated` không có INSERT trực tiếp, dry-run lại báo up-to-date. Chưa QA tài khoản thật hoặc xác nhận deployment frontend.
 
 ### [2026-12-14] Codex — B2C-CLASS-TUITION-STRIPS-1
 - User phản ánh bảng học phí trong chi tiết lớp khó hiểu, muốn dạng dải dài. Mỗi dòng cũ là một đợt, nên cùng học viên có thể lặp tên.

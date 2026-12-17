@@ -19,6 +19,10 @@ vi.mock("@/features/b2c/server/teaching-actions", () => ({
   recordTeachingCheckpoint: mocks.record,
   reverseGeocodeCheckpoint: mocks.reverseGeocode,
 }));
+vi.mock("@/features/b2c/server/work-shift-actions", () => ({
+  shiftPhotoTicket: mocks.ticket,
+  recordShiftCheckpoint: mocks.record,
+}));
 
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
@@ -74,6 +78,15 @@ beforeEach(() => {
 });
 
 describe("ảnh chấm công B2C", () => {
+  it("ca làm dùng camera trước để chụp selfie và ghi mốc theo ca", async () => {
+    render(<TeachingCheckpoint id="shift" kind="in" shift />);
+    const input = screen.getByLabelText("Ảnh check-in");
+    expect(input).toHaveAttribute("capture", "user");
+    fireEvent.change(input, { target: { files: [new File(["photo"], "photo.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Check-in" })).not.toBeDisabled());
+    fireEvent.click(screen.getByRole("button", { name: "Check-in" }));
+    await waitFor(() => expect(mocks.record).toHaveBeenCalled());
+  });
   it("gắn nút chụp ảnh đúng form khi cùng buổi xuất hiện ở hôm nay và danh sách tháng", async () => {
     render(
       <>

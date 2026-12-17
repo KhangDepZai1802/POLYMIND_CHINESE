@@ -13,6 +13,7 @@ import {
   recordTeachingCheckpoint,
   reverseGeocodeCheckpoint,
 } from "@/features/b2c/server/teaching-actions";
+import { shiftPhotoTicket, recordShiftCheckpoint } from "@/features/b2c/server/work-shift-actions";
 
 type CheckpointLocation = {
   latitude: number;
@@ -102,10 +103,12 @@ export function TeachingCheckpoint({
   id,
   kind,
   previousPhotoUrl,
+  shift = false,
 }: {
   id: string;
   kind: "in" | "out";
   previousPhotoUrl?: string;
+  shift?: boolean;
 }) {
   // A session can appear in both today's section and the monthly list.
   const photoInputId = useId();
@@ -162,7 +165,7 @@ export function TeachingCheckpoint({
       if (!path) {
         if (!location)
           throw Error("Thiếu vị trí chấm công. Vui lòng chụp lại ảnh.");
-        const ticket = await teachingPhotoTicket(
+        const ticket = await (shift ? shiftPhotoTicket : teachingPhotoTicket)(
           id,
           kind,
           file.type,
@@ -170,7 +173,7 @@ export function TeachingCheckpoint({
         );
         if ("error" in ticket) throw Error(ticket.error);
         const result = await createClient()
-          .storage.from("b2c-check-photos")
+          .storage.from(shift ? "b2c-shift-photos" : "b2c-check-photos")
           .uploadToSignedUrl(ticket.path, ticket.token, file, {
             contentType: file.type,
           });
@@ -181,7 +184,7 @@ export function TeachingCheckpoint({
       }
       if (!location)
         throw Error("Thiếu vị trí chấm công. Vui lòng chọn lại ảnh.");
-      const r = await recordTeachingCheckpoint({
+      const r = await (shift ? recordShiftCheckpoint : recordTeachingCheckpoint)({
         id,
         kind,
         photo: path,
@@ -253,7 +256,7 @@ export function TeachingCheckpoint({
           className="sr-only"
           type="file"
           accept="image/*"
-          capture="environment"
+          capture={shift ? "user" : "environment"}
           disabled={busy || preparing}
           onChange={(e) => {
             const selected = e.target.files?.[0] ?? null;
