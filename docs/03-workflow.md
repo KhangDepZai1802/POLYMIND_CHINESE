@@ -665,3 +665,5 @@ Giáo viên B2C mở Chấm công → chọn ngày và giờ ca → Đăng ký c
 Trong Chấm công, giáo viên chuyển giữa **Đăng ký ca** và **Công của tôi**. Lịch Công của tôi hiển thị ca đã đăng ký và lịch sử buổi dạy của giáo viên. Ca hiện ngay khi đăng ký, với trạng thái cập nhật sau mỗi lần check-in hoặc check-out. Check-in sau giờ bắt đầu ca hiển thị số phút trễ, kể cả khi ca chưa check-out. Chọn ngày và mở từng ca hoặc buổi dạy để xem giờ vào/ra, ảnh và vị trí đã ghi nhận.
 
 Trong Đăng ký ca, chọn một ngày, các thứ trong một tuần, hoặc một khoảng nhiều ngày. Với nhiều ca, hệ thống cho xem trước danh sách và tổng giờ dự kiến. Nếu chỉ lưu được một phần, thông báo chỉ rõ ngày lỗi và nút thử lại gửi lại các ngày đó. Chọn ca sáng, ca chiều hoặc tự nhập giờ. Sau check-in, chụp ảnh mới và cho phép lấy vị trí để bật nút Check-out trong cùng ngày của ca.
+
+Lịch ca đã đăng ký hiển thị từ đầu tháng đến cuối tháng, theo giờ bắt đầu ca.

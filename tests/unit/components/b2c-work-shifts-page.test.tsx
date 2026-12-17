@@ -34,8 +34,12 @@ beforeEach(() => {
       check_in_latitude: 10.7, check_in_longitude: 106.6,
       check_out_latitude: 10.7, check_out_longitude: 106.6,
       work_hours: 3.95, salary: 395000, hourly_rate: 100000,
+    }, {
+      id: "shift-2", teacher_id: "teacher-1", teacher_name: "Cô Mai",
+      starts_at: "2026-12-19T01:00:00Z", ends_at: "2026-12-19T05:00:00Z",
+      check_in_at: null, check_out_at: null, work_hours: 0, hourly_rate: 100000,
     }],
-    summary: [{ teacher_id: "teacher-1", teacher_name: "Cô Mai", shifts: 1, completed: 1, hours: 3.95, salary: 395000 }],
+    summary: [{ teacher_id: "teacher-1", teacher_name: "Cô Mai", shifts: 2, completed: 1, hours: 3.95, salary: 395000 }],
   });
   mocks.signed.mockResolvedValue({ data: [
     { path: "shift-1/in.jpg", signedUrl: "https://example.test/in" },
@@ -55,6 +59,9 @@ it("admin sees shift payroll by actual check-in/out and a separate legacy link",
 it("teacher sees self registration without the admin summary", async () => {
   render(await WorkShiftsPage({ params: { month: "2026-12" }, mine: true }));
   expect(screen.getByRole("form", { name: "Đăng ký ca làm" })).toBeVisible();
+  expect(screen.getByText("16/12").compareDocumentPosition(screen.getByText("19/12"))).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
   expect(screen.getByRole("link", { name: "Công của tôi" })).toHaveAttribute(
     "href",
     "/teacher/b2c-teaching?month=2026-12&view=legacy",

@@ -388,7 +388,7 @@ export async function WorkShiftsPage({
               : "grid gap-3 md:grid-cols-2 xl:grid-cols-3"
           }
         >
-          {(mine ? [...result.rows].reverse() : result.rows).map((row) => {
+          {result.rows.map((row) => {
             const Container = mine ? "details" : "article";
             return (
               <Container
