@@ -1877,3 +1877,5 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [x] Thu hồi quyền RPC chấm công buổi học cũ; B2B và điểm danh học viên giữ độc lập.
 - [x] Áp migration production `20261216000002` cùng migration tài khoản B2C `20261216000001`; history 160/latest `20261216000002`, scoped dry-run lại báo up-to-date.
 - [ ] Chạy pgTAP khi có DB local, QA tài khoản giáo viên/admin và xác minh giao diện sau phát hành.
+- [x] Khôi phục lịch Công của tôi cho giáo viên, cho phép đổi tháng và quay về Đăng ký ca.
+- [ ] QA thực tế hai mục Chấm công bằng tài khoản giáo viên.

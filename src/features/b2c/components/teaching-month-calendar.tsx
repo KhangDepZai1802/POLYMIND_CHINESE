@@ -76,20 +76,20 @@ export function TeachingMonthCalendar({
         >
           <Link
             className="hover:bg-muted flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm"
-            href={`/teacher/b2c-teaching?month=${previous}`}
+            href={`/teacher/b2c-teaching?month=${previous}&view=legacy`}
             aria-label="Tháng trước"
           >
             ‹
           </Link>
           <Link
             className="hover:bg-muted flex min-h-11 items-center justify-center rounded-md border px-3 text-sm"
-            href="/teacher/b2c-teaching"
+            href="/teacher/b2c-teaching?view=legacy"
           >
             Tháng này
           </Link>
           <Link
             className="hover:bg-muted flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm"
-            href={`/teacher/b2c-teaching?month=${next}`}
+            href={`/teacher/b2c-teaching?month=${next}&view=legacy`}
             aria-label="Tháng sau"
           >
             ›

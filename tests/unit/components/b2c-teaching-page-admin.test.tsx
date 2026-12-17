@@ -118,3 +118,24 @@ it("shows the monthly teacher summary without replacing the existing detail view
     screen.getByRole("link", { name: "Chi tiết buổi dạy" }),
   ).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-10&view=legacy");
 });
+
+it("keeps the teacher's personal history selected while changing months", async () => {
+  render(await B2CTeachingPage({
+    params: { month: "2026-10", view: "legacy" },
+    mine: true,
+  }));
+  expect(screen.getByRole("heading", { name: "Công của tôi · 10/2026" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Tháng trước" })).toHaveAttribute(
+    "href",
+    "/teacher/b2c-teaching?month=2026-09&view=legacy",
+  );
+  expect(screen.getByRole("link", { name: "Đăng ký ca" })).toHaveAttribute(
+    "href",
+    "/teacher/b2c-teaching?month=2026-10",
+  );
+  expect(mocks.rpc).toHaveBeenCalledWith("get_b2c_teaching_page", {
+    p_month: "2026-10-01",
+    p_page: 0,
+    p_mine: true,
+  });
+});

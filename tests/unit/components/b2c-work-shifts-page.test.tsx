@@ -55,6 +55,11 @@ it("admin sees shift payroll by actual check-in/out and a separate legacy link",
 it("teacher sees self registration without the admin summary", async () => {
   render(await WorkShiftsPage({ params: { month: "2026-12" }, mine: true }));
   expect(screen.getByRole("form", { name: "Đăng ký ca làm" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Công của tôi" })).toHaveAttribute(
+    "href",
+    "/teacher/b2c-teaching?month=2026-12&view=legacy",
+  );
+  expect(screen.getAllByText("3,95 giờ").length).toBeGreaterThan(0);
   expect(screen.queryByRole("heading", { name: "Tổng hợp theo giáo viên" })).not.toBeInTheDocument();
   expect(mocks.read).toHaveBeenCalledWith("read_b2c_work_shifts", { p_month: "2026-12-01", p_mine: true });
 });

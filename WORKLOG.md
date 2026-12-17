@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TEACHER-WORK-HISTORY-1 — đã sửa code, chờ QA tài khoản giáo viên — Codex — 2026-12-17. Khôi phục lịch công cá nhân bên cạnh đăng ký ca.
+
 > B2C-WORK-SHIFTS-1 — code hoàn thành, DB production đã cập nhật, chờ xác minh giao diện sau deploy — Codex — 2026-12-16. Giáo viên B2C tự đăng ký ca có hiệu lực ngay, chấm selfie/GPS, tính giờ thực tế; admin xem tổng hợp và bổ sung giá. B2B không đổi. Hai migration `20261216000001` và `20261216000002` đã áp đúng scoped dry-run; history 160/latest `20261216000002`, dry-run lại báo up-to-date. Build Webpack, typecheck, ESLint phần sửa và 33/33 test tập trung đạt. pgTAP và QA đăng nhập thật còn chờ; full lint/test có lỗi nền ngoài task. Giữ nguyên các file dirty đã có trước.
 
 > B2C-TEACHING-MONTHLY-VIEW-1 — code local xong, chờ review — Codex — 2026-12-16. Giáo viên có lịch chấm công tháng và chi tiết ngày; admin có Bảng tổng hợp bên cạnh màn chi tiết cũ. Không đổi DB. Typecheck, lint file sửa, 10 ca liên quan và build Webpack đạt. Full lint 31 lỗi/2 warning ngoài task; full Vitest 1448/1454, 6 lỗi ngoài task. Chưa QA đăng nhập thật hoặc phát hành.
@@ -998,6 +1000,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-TEACHER-WORK-HISTORY-1-QA: mở Chấm công bằng tài khoản giáo viên, đổi tháng trong Công của tôi, chọn ngày có bản ghi và quay về Đăng ký ca để đối chiếu danh sách ca tháng.
+
 - B2C-CLASS-TUITION-STRIPS-1-QA: sau push/deployment QA tab Học phí chi tiết lớp ở desktop/mobile; cùng học viên nhiều đợt phải tách rõ và thu dư không hiện nợ âm.
 
 - B2B-LOP01-TAUGHT-COUNT-1-QA: sau khi push, kiểm deployment và trang admin LOP-01 hiện 19; sau điểm danh buổi 29 hiện 20 và không tăng thêm khi gửi báo cáo. Không có dữ liệu cloud cần sửa.
@@ -1490,6 +1494,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-TEACHER-WORK-HISTORY-1: full lint còn lỗi kiểu `Function` trong `class-workspace-read.ts:73`; full Vitest đạt 1460/1466, 6 lỗi trong các bộ kiểm thử điểm danh mobile và bài tập. Build Webpack, typecheck và 8/8 test chấm công tập trung đạt. Chưa QA qua tài khoản thật.
+
 - B2C-WORK-SHIFTS-1 (2026-12-16): DB production đã áp hai migration sau khi user cho phép rõ; không còn blocker migration. Docker daemon và Postgres local không chạy nên pgTAP mới chưa thực thi; chưa QA đăng nhập thật hoặc xác nhận deployment. Full lint còn lỗi nền ngoài task; full Vitest còn 6 lỗi nền trong `b2c-attendance-mobile`/`b2c-homework` sau khi test liên quan được cập nhật.
 
 - B2B-VCB-SESSION-OFF-1: frontend chưa phát hành; browser skill khởi tạo timeout nên chưa QA authenticated/thiết bị thật. Full lint31lỗi/2warning baseline ngoài task. Build cuối đạt; full tests1443/1450,7 lỗi B2C/ôn câu sai ngoài task, chi tiết entry bên dưới. Không đồng nhất dữ liệu cloud đã sửa với giao diện đã deploy.
@@ -1679,6 +1685,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-TEACHER-WORK-HISTORY-1
+
+- Khôi phục lịch tháng Công của tôi và giữ bộ lọc tháng khi chuyển giữa hai mục Chấm công. Lịch buổi dạy xem lại ở chế độ chỉ đọc, ca đã đăng ký có danh sách và giờ công theo tháng.
+- Build Webpack, typecheck và 8/8 test tập trung đạt. Xem BLOCKERS cho kiểm tra toàn repo.
 
 ### [2026-12-16] Codex — B2C-WORK-SHIFTS-1
 - Giáo viên B2C đăng ký ca cùng ngày/tối đa 35 ngày tới, không duyệt, không trùng ca, hủy mềm trước giờ; chấm ảnh selfie + GPS, tính giờ/tiền theo mốc thực tế. Admin có tổng hợp tháng và chi tiết ảnh/GPS/đơn giá; lịch sử buổi dạy cũ chỉ đọc, RPC check-in theo lịch cũ đóng. B2B và điểm danh học viên giữ độc lập.

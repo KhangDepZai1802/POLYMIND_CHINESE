@@ -129,25 +129,21 @@ export async function WorkShiftsPage({
             : "Ca giáo viên tự đăng ký có hiệu lực ngay. Giờ công tính từ check-in đến check-out."
         }
       />
-      {!mine && (
-        <nav
-          className="flex flex-wrap gap-2"
-          aria-label="Chế độ xem chấm công B2C"
+      <nav className="flex flex-wrap gap-2" aria-label="Chế độ xem chấm công B2C">
+        <Link
+          href={`${base}?month=${month}`}
+          aria-current="page"
+          className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
         >
-          <Link
-            href={`${base}?month=${month}`}
-            className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
-          >
-            Ca làm
-          </Link>
-          <Link
-            href={`${base}?month=${month}&view=legacy`}
-            className="rounded-lg border px-4 py-2 text-sm font-medium"
-          >
-            Buổi dạy cũ
-          </Link>
-        </nav>
-      )}
+          {mine ? "Đăng ký ca" : "Ca làm"}
+        </Link>
+        <Link
+          href={`${base}?month=${month}&view=legacy`}
+          className="rounded-lg border px-4 py-2 text-sm font-medium"
+        >
+          {mine ? "Công của tôi" : "Buổi dạy cũ"}
+        </Link>
+      </nav>
       <form method="get" className="flex flex-wrap items-center gap-2">
         <Input
           type="month"

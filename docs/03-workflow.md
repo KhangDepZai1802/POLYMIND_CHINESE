@@ -661,3 +661,5 @@ Phụ huynh →4KPI mở popup danh sách theo nhóm, tìm/page20/Xem-Sửa, gi�
 ## Quy trình chấm công ca B2C từ 2026-12-16
 
 Giáo viên B2C mở Chấm công → chọn ngày và giờ ca → Đăng ký ca. Ca xuất hiện ngay trong Ca hôm nay và danh sách tháng; chưa bắt đầu có thể hủy. Từ 15 phút trước giờ ca, chụp ảnh selfie có dấu giờ/vị trí và check-in; sau đó chụp ảnh khác và check-out trong cùng ngày. Thiếu một mốc thì chưa có giờ công. Admin mở Ca làm & Chấm công B2C để xem tổng hợp giáo viên, giờ thực tế, tiền công, chi tiết ảnh/GPS và cập nhật đơn giá nếu hồ sơ thiếu. Tab Buổi dạy cũ chỉ để đối chiếu lịch sử. Không có bước duyệt ca và không có mẫu đơn đi trễ/về sớm. Điểm danh học viên tại lớp vẫn độc lập.
+
+Trong Chấm công, giáo viên chuyển giữa **Đăng ký ca** và **Công của tôi**. Danh sách tháng trong Đăng ký ca hiển thị ca tự đăng ký và giờ công thực tế. Công của tôi hiển thị lịch tháng và chi tiết chấm công buổi dạy đã ghi nhận trước khi chuyển sang đăng ký ca.

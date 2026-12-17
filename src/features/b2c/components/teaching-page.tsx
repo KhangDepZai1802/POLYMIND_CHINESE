@@ -29,8 +29,10 @@ export async function B2CTeachingPage({
   const canDelete = !mine && actor.role === "super_admin";
   const permissions = mine ? await getMyB2CPermissionsAction() : null;
   const canPay = !permissions || permissions.includes("view_pay");
-  const canCheck = !permissions || permissions.includes("check_teaching");
-  if (mine && !canPay && !canCheck)
+  const hasCheckPermission = !permissions || permissions.includes("check_teaching");
+  const personalHistory = mine && params.view === "legacy";
+  const canCheck = hasCheckPermission && !personalHistory;
+  if (mine && !canPay && !hasCheckPermission)
     return (
       <>
         <PageHeader title="Chấm công" />
@@ -136,6 +138,19 @@ export async function B2CTeachingPage({
         title={mine ? "Chấm công" : "Buổi dạy cũ"}
         description="Dữ liệu buổi dạy trước khi chuyển sang đăng ký ca làm. Chấm công mới thực hiện tại mục Ca làm."
       />
+      {personalHistory && (
+        <nav
+          className="mb-5 flex flex-wrap gap-2"
+          aria-label="Chế độ xem chấm công B2C"
+        >
+          <Link href={`${base}?month=${month}`} className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted">
+            Đăng ký ca
+          </Link>
+          <Link href={`${base}?month=${month}&view=legacy`} aria-current="page" className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium">
+            Công của tôi
+          </Link>
+        </nav>
+      )}
       {!mine && (
         <nav
           className="mb-5 flex flex-wrap gap-2"
@@ -268,7 +283,7 @@ export async function B2CTeachingPage({
         method="get"
         className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex"
       >
-        {!mine && <input type="hidden" name="view" value={summaryView ? "legacy-summary" : "legacy"} />}
+        {(!mine || personalHistory) && <input type="hidden" name="view" value={summaryView ? "legacy-summary" : "legacy"} />}
         <Input
           type="month"
           name="month"

@@ -428,3 +428,7 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 - Codex Status: Fixed — chờ xác minh độc lập.
 - Production `/admin/b2c/nps` lỗi Server Components: RPC lỗi SQL42803 tại GROUP BY phụ huynh. Migration `20261103000001` đã áp cloud và exact-history khớp; request mặc định authenticated thành công, 59/59 pgTAP rollback đạt. Không đổi dữ liệu thật.
 - QA: mở trang bằng tài khoản quản lý, kiểm tra danh sách khảo sát hiện bình thường; không gửi phản hồi thật để thử.
+## B2C-TEACHER-WORK-HISTORY-1 — 2026-12-17
+
+- Codex đã sửa điều hướng giữa Đăng ký ca và Công của tôi. Đổi tháng giữ chế độ xem. Lịch buổi dạy chỉ đọc.
+- Kiểm tra tự động tập trung đạt 8/8. Chờ QA độc lập trên tài khoản giáo viên.
