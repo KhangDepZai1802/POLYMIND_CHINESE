@@ -442,3 +442,8 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 
 - Kiểm thử ca 08:00–12:00, check-in lúc 08:24:43 và chưa check-out. Ca hiện trong lịch cùng nhãn Trễ 24 phút. Mở ca xem giờ vào và ảnh; lịch sử buổi dạy vẫn xem được.
 - Chờ QA tài khoản giáo viên trên môi trường phát hành.
+
+### Đăng ký ca theo tuần hoặc nhiều ngày
+
+- Kiểm thử chọn tuần với 5 ngày làm, xem tổng 20 giờ, lưu 4 ngày và thử lại đúng ngày bị lỗi. Server vẫn kiểm tra từng ca theo quyền, thời hạn và khung giờ đã đăng ký.
+- QA trên điện thoại: chuyển giữa ba hình thức, đối chiếu Ca hôm nay khi chọn một tháng khác, chụp ảnh mới và kiểm tra nút Check-out.

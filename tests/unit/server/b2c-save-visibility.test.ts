@@ -31,7 +31,7 @@ import {
   saveB2CTuitionPackageAction,
   recordB2CReceiptAction,
 } from "@/features/b2c/server/tuition-actions";
-import { recordShiftCheckpoint, registerWorkShift } from "@/features/b2c/server/work-shift-actions";
+import { recordShiftCheckpoint, registerWorkShift, registerWorkShifts } from "@/features/b2c/server/work-shift-actions";
 import { generateB2CScheduleAction } from "@/features/b2c/server/schedule-actions";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -187,6 +187,27 @@ beforeEach(() => {
     error: null,
   });
   mocks.permissionRpc.mockResolvedValue(id);
+});
+
+it("reports saved and rejected dates separately when registering multiple shifts", async () => {
+  mocks.permissionRpc
+    .mockResolvedValueOnce(id)
+    .mockRejectedValueOnce(new Error("Ca bị trùng."));
+
+  expect(await registerWorkShifts({
+    dates: ["2026-12-22", "2026-12-21", "2026-12-21"],
+    start: "08:00",
+    end: "12:00",
+  })).toEqual({
+    saved: 1,
+    failed: [{ date: "2026-12-22", reason: "Ca bị trùng." }],
+  });
+  expect(mocks.permissionRpc).toHaveBeenNthCalledWith(1, "register_b2c_work_shift", {
+    p_starts_at: "2026-12-21T01:00:00.000Z",
+    p_ends_at: "2026-12-21T05:00:00.000Z",
+  });
+  expect(mocks.permissionRpc).toHaveBeenCalledTimes(2);
+  expect(mocks.revalidate).toHaveBeenCalledWith("/teacher", "layout");
 });
 
 describe("giáo viên lưu thì admin đọc lại dữ liệu mới", () => {

@@ -206,8 +206,8 @@ export function TeachingCheckpoint({
     }
   }
   return (
-    <div className="w-full max-w-sm min-w-0 space-y-2 break-words">
-      <Label htmlFor={photoInputId}>
+    <div className={`w-full min-w-0 space-y-2 break-words ${shift ? "" : "max-w-sm"}`}>
+      <Label htmlFor={photoInputId} className={shift ? "sr-only" : undefined}>
         Ảnh {kind === "in" ? "check-in" : "check-out"}
       </Label>
       {previousPhotoUrl && (
@@ -242,11 +242,11 @@ export function TeachingCheckpoint({
           className="h-auto max-h-80 w-full rounded-lg border object-contain"
         />
       )}
-      <div className="relative flex flex-wrap items-center gap-2">
+      <div className={`relative items-center gap-2 ${shift ? "grid grid-cols-2" : "flex flex-wrap"}`}>
         <Label
           htmlFor={photoInputId}
           aria-disabled={busy || preparing}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-3 text-sm font-medium aria-disabled:pointer-events-none aria-disabled:opacity-50 max-sm:flex-1"
+          className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium aria-disabled:pointer-events-none aria-disabled:opacity-50 max-sm:flex-1 ${shift ? "border border-primary/40 text-primary hover:bg-muted" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
         >
           <Camera className="size-4" aria-hidden />
           Chụp ảnh
@@ -273,6 +273,11 @@ export function TeachingCheckpoint({
           {busy ? "Đang ghi nhận…" : kind === "in" ? "Check-in" : "Check-out"}
         </Button>
       </div>
+      {shift && !file && !preparing && !error && (
+        <p className="text-muted-foreground text-xs">
+          Chụp ảnh mới và cho phép truy cập vị trí để {kind === "in" ? "check-in" : "check-out"}.
+        </p>
+      )}
       {preparing && (
         <p className="text-primary text-sm font-medium" role="status">
           Đang thêm thời gian và địa điểm lên ảnh…

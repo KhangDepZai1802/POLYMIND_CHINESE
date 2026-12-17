@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-SHIFT-REGISTRATION-UI — đã sửa code, chờ QA trên điện thoại — Codex — 2026-12-17. Giao diện đăng ký ca và xem trước lịch nhiều ngày.
+
 > B2C-TEACHER-SHIFT-HISTORY-1 — đã sửa code, chờ QA tài khoản giáo viên — Codex — 2026-12-17. Hiển thị ca làm và số phút check-in trễ trong Công của tôi.
 
 > B2C-TEACHER-WORK-HISTORY-UI — đã sửa giao diện, chờ QA trên điện thoại — Codex — 2026-12-17. Tổng quan tháng, lịch và chi tiết theo ngày trên cùng màn.
@@ -1004,6 +1006,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-SHIFT-REGISTRATION-UI-QA: thử đăng ký theo tuần, ca hôm nay khi xem tháng khác, ảnh mới và trạng thái nút Check-out trên điện thoại.
+
 - B2C-TEACHER-SHIFT-HISTORY-1-QA: đối chiếu ca đã check-in ở Đăng ký ca với cùng ngày trong Công của tôi; xác nhận số phút trễ và ảnh.
 
 - B2C-TEACHER-WORK-HISTORY-UI-QA: kiểm tra lịch và mở chi tiết buổi dạy bằng tài khoản giáo viên trên điện thoại, gồm kiểm tra ảnh và vị trí nếu có.
@@ -1502,6 +1506,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-SHIFT-REGISTRATION-UI: full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
+
 - B2C-TEACHER-SHIFT-HISTORY-1: full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1461/1467 với 6 lỗi nền trong điểm danh mobile và bài tập. Chưa QA trên tài khoản giáo viên thật.
 
 - B2C-TEACHER-WORK-HISTORY-UI: full lint vẫn có lỗi kiểu `Function` trong `class-workspace-read.ts:73`. Full Vitest đạt 1460/1466, cùng 6 lỗi nền trong điểm danh mobile và bài tập. Chưa QA giao diện bằng tài khoản giáo viên thật.
@@ -1697,6 +1703,12 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-SHIFT-REGISTRATION-UI
+
+- Bố cục mới cho Đăng ký ca, Ca hôm nay và Lịch ca đã đăng ký. Form có ca mẫu, giờ tùy chọn, một ngày, theo tuần và nhiều ngày.
+- Đăng ký nhiều ca dùng RPC hiện có theo từng ngày và giữ các ca đã lưu nếu ngày khác bị từ chối. Form cho thử lại ngày lỗi. Quy tắc 35 ngày, 12 giờ mỗi ca và ảnh/GPS vẫn áp dụng.
+- Build Webpack, 31/31 test tập trung, typecheck và lint file sửa đạt. Chờ QA tài khoản thực tế.
 
 ### [2026-12-17] Codex — B2C-TEACHER-SHIFT-HISTORY-1
 

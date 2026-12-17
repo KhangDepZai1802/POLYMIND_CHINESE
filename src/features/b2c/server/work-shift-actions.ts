@@ -12,6 +12,13 @@ const shiftInput = z.object({
   end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
 });
 
+function saveWorkShift({ date, start, end }: z.infer<typeof shiftInput>) {
+  return permissionRpc("register_b2c_work_shift", {
+    p_starts_at: new Date(`${date}T${start}:00+07:00`).toISOString(),
+    p_ends_at: new Date(`${date}T${end}:00+07:00`).toISOString(),
+  });
+}
+
 export async function registerWorkShift(input: unknown) {
   await requireTeaching();
   const parsed = shiftInput.safeParse(input);
@@ -19,15 +26,43 @@ export async function registerWorkShift(input: unknown) {
   const { date, start, end } = parsed.data;
   if (end <= start) return { error: "Giờ kết thúc phải sau giờ bắt đầu." };
   try {
-    await permissionRpc("register_b2c_work_shift", {
-      p_starts_at: new Date(`${date}T${start}:00+07:00`).toISOString(),
-      p_ends_at: new Date(`${date}T${end}:00+07:00`).toISOString(),
-    });
+    await saveWorkShift({ date, start, end });
     revalidateB2CViews();
     return { success: "Đã đăng ký ca làm." };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Không đăng ký được ca." };
   }
+}
+
+export async function registerWorkShifts(input: unknown) {
+  await requireTeaching();
+  const parsed = z
+    .object({
+      dates: z.array(z.iso.date()).min(1).max(36),
+      start: shiftInput.shape.start,
+      end: shiftInput.shape.end,
+    })
+    .safeParse(input);
+  if (!parsed.success || parsed.data.end <= parsed.data.start)
+    return { saved: 0, failed: [], error: "Chọn ngày và giờ ca hợp lệ." };
+
+  const { dates, start, end } = parsed.data;
+  const failed: { date: string; reason: string }[] = [];
+  let saved = 0;
+  for (const date of [...new Set(dates)].sort()) {
+    try {
+      await saveWorkShift({ date, start, end });
+      saved++;
+    } catch (error) {
+      failed.push({
+        date,
+        reason:
+          error instanceof Error ? error.message : "Không đăng ký được ca.",
+      });
+    }
+  }
+  if (saved) revalidateB2CViews();
+  return { saved, failed };
 }
 
 export async function cancelWorkShift(id: string) {
