@@ -455,3 +455,6 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 ### Chấm công B2C dạng danh sách và Excel
 
 - Chọn giáo viên, chuyển qua lại giữa thẻ và bảng. Xuất Excel theo tháng, kiểm tra số liệu ở hai sheet và xác nhận giáo viên không có quyền tải báo cáo quản trị.
+### Quyền quản lý ca của Cô Thy và Cô Lê
+
+- Production đã xác nhận đúng hai tài khoản có quyền đọc ca toàn trung tâm và danh sách giáo viên. Sau phát hành, kiểm menu, sửa/xóa và tải Excel. Kiểm tra giáo viên thường bị từ chối.

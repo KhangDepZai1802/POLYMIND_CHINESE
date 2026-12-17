@@ -86,6 +86,18 @@ it("renders and signs only the shifts for the selected teacher", async () => {
   expect(mocks.signed).not.toHaveBeenCalled();
 });
 
+it("opens the management screen only for a delegated teacher", async () => {
+  mocks.read.mockResolvedValueOnce(false);
+  await expect(WorkShiftsPage({ params: {}, mine: false, delegated: true })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  mocks.read
+    .mockResolvedValueOnce(true)
+    .mockResolvedValueOnce({ rows: [], summary: [] })
+    .mockResolvedValueOnce([{ id: "teacher-2", full_name: "Cô Thy" }]);
+  render(await WorkShiftsPage({ params: {}, mine: false, delegated: true }));
+  expect(screen.getByRole("button", { name: "add" })).toBeVisible();
+  expect(mocks.read).toHaveBeenCalledWith("list_b2c_work_shift_teachers");
+});
+
 it("teacher sees self registration without the admin summary", async () => {
   render(await WorkShiftsPage({ params: { month: "2026-12" }, mine: true }));
   expect(screen.getByRole("form", { name: "Đăng ký ca làm" })).toBeVisible();

@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-SHIFT-DELEGATES — quyền đã áp production, giao diện chờ phát hành — Codex — 2026-12-17. Quản lý ca riêng cho Cô Thy và Cô Lê.
+
 > B2C-SHIFT-LIST-EXCEL — đã sửa code, chờ QA admin — Codex — 2026-12-17. Hai chế độ xem chi tiết và xuất Excel theo tháng.
 
 > B2C-ADMIN-SHIFT-MANAGEMENT — migration đã áp production, chờ QA tài khoản admin — Codex — 2026-12-17. Quản lý ca làm từ bảng tổng hợp theo giáo viên.
@@ -1014,6 +1016,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-SHIFT-DELEGATES-QA: sau phát hành giao diện, kiểm menu và thao tác quản lý ca của hai tài khoản, đối chiếu một giáo viên thường.
+
 - B2C-SHIFT-LIST-EXCEL-QA: dùng tài khoản admin chuyển thẻ/danh sách và tải Excel một tháng có ca.
 
 - B2C-ADMIN-SHIFT-MANAGEMENT-QA: dùng tài khoản admin kiểm tra bảng tổng hợp, luồng thêm/sửa/xóa và bổ sung. Migration đã áp production qua kết nối DB đã cấu hình.
@@ -1520,6 +1524,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-SHIFT-DELEGATES: giao diện menu chưa phát hành. Full lint còn lỗi nền `class-workspace-read.ts:73`; Full Vitest đạt 1471/1477, cùng 6 lỗi nền ở điểm danh mobile và bài tập.
+
 - B2C-SHIFT-LIST-EXCEL: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1469/1475 với 6 lỗi nền trong điểm danh mobile và bài tập.
 
 - B2C-ADMIN-SHIFT-MANAGEMENT: migration `20261217000001` đã có trong lịch sử production. Scoped dry-run báo up to date; các mục lịch sử cũ nằm ngoài phạm vi phát hành. Chưa QA bằng tài khoản admin thật. Full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1466/1472 với 6 lỗi nền trong điểm danh mobile và bài tập.
@@ -1725,6 +1731,12 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-SHIFT-DELEGATES
+
+- Thêm quyền riêng theo ID tài khoản cho Cô Thy và Cô Lê, mở quản lý ca trên route giáo viên. RPC kiểm tra lại quyền khi xem ca/ảnh, thêm/sửa/xóa, đặt đơn giá và xuất Excel.
+- Scoped dry-run chỉ có migration `20261217000002`, đã áp production. Lịch sử chứa phiên bản này và dry-run sau áp báo up to date. Kiểm tra đọc với danh tính hai tài khoản qua SQL đạt, với đúng hai bản ghi cấp quyền. Giao diện chưa phát hành.
+- Build Webpack, typecheck, 45 bài kiểm thử tập trung và kiểm thử thêm/đọc/đặt giá/xóa ca trên PostgreSQL nhúng đạt.
 
 ### [2026-12-17] Codex — B2C-SHIFT-LIST-EXCEL
 

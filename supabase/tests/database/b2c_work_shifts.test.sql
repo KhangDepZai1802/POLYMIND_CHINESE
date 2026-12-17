@@ -51,6 +51,19 @@ do $$ declare v_id uuid; v_start timestamptz; begin
 end $$;
 
 reset role;
+
+insert into public.b2c_work_shift_delegates(user_id) values ('8c100000-0000-4000-8000-000000000001');
+select set_config('request.jwt.claims','{"sub":"8c100000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+set local role authenticated;
+do $$ declare v_id uuid; v_start timestamptz := (current_date + 1 + time '10:00') at time zone 'Asia/Ho_Chi_Minh'; begin
+  assert public.can_manage_b2c_work_shifts(), 'Explicit delegate may manage work shifts';
+  assert jsonb_array_length(public.list_b2c_work_shift_teachers()) >= 2, 'Delegate can choose another teacher';
+  v_id := public.save_b2c_admin_work_shift(null,'8c100000-0000-4000-8000-000000000022',v_start,v_start + interval '2 hours');
+  assert public.read_b2c_work_shifts((v_start at time zone 'Asia/Ho_Chi_Minh')::date,false)->'rows' @> jsonb_build_array(jsonb_build_object('id',v_id)), 'Delegate sees all shifts';
+  perform public.price_b2c_work_shift(v_id, 123000);
+  perform public.archive_b2c_admin_work_shift(v_id, 'TEST Delegate action');
+end $$;
+reset role;
 select set_config('request.jwt.claims','{"sub":"8c100000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 set local role authenticated;
 do $$

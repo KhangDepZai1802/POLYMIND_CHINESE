@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { formatInTimeZone } from "date-fns-tz";
 import {
   CalendarCheck,
@@ -21,6 +22,7 @@ import {
   type WorkShift,
 } from "../server/work-shift-queries";
 import { getMyB2CPermissionsAction } from "../server/permission-actions";
+import { permissionRpc } from "../server/permission-rpc";
 import { TeachingCheckpoint } from "./teaching-checkpoint";
 import { TeachingPhotoPreview } from "./teaching-photo-preview";
 import { AdminWorkShiftDialog } from "./admin-work-shift-dialog";
@@ -102,12 +104,17 @@ function AdminShiftActions({
 export async function WorkShiftsPage({
   params,
   mine,
+  delegated = false,
 }: {
   params: Record<string, string | string[] | undefined>;
   mine: boolean;
+  delegated?: boolean;
 }) {
-  const actor = mine ? await requireTeaching() : await requireManager();
-  const canManageShifts = !mine && actor.role === "super_admin";
+  const actor = mine || delegated ? await requireTeaching() : await requireManager();
+  if (delegated && !(await permissionRpc<boolean>("can_manage_b2c_work_shifts").catch(() => false))) {
+    notFound();
+  }
+  const canManageShifts = !mine && (delegated || actor.role === "super_admin");
   const listView = !mine && params.layout === "list";
   const permissions = mine ? await getMyB2CPermissionsAction() : null;
   const canCheck = !mine || Boolean(permissions?.includes("check_teaching"));
@@ -131,7 +138,9 @@ export async function WorkShiftsPage({
     mine && canCheck && month !== currentMonth
       ? readWorkShifts(currentMonth, true)
       : null,
-    canManageShifts
+    delegated
+      ? permissionRpc<{ id: string; full_name: string }[]>("list_b2c_work_shift_teachers").then((data) => ({ data, error: null }))
+      : canManageShifts
       ? createClient().then((client) =>
           client.from("b2c_teachers").select("id,full_name").order("full_name"),
         )
@@ -170,7 +179,7 @@ export async function WorkShiftsPage({
   const pendingPrice = result.rows.filter(
     (row) => row.check_out_at && row.hourly_rate == null,
   ).length;
-  const base = mine ? "/teacher/b2c-teaching" : "/admin/b2c/teaching";
+  const base = mine ? "/teacher/b2c-teaching" : delegated ? "/teacher/b2c-work-shifts" : "/admin/b2c/teaching";
   const monthHref = `${base}?month=${month}${listView ? "&layout=list" : ""}`;
   const now = await serverNow();
   const attendance = mine ? null : summarizeShiftAttendance(result.rows, now);

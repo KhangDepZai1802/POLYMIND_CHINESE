@@ -196,9 +196,13 @@ export function getNavigation(role: UserRole): NavItem[] {
  */
 export function getNavigationGroups(
   role: UserRole,
-  options: { hasAssignedClasses?: boolean; canManageAdmissions?: boolean; canManageCenterTuition?: boolean; canManageB2CParents?: boolean; canManageStudentData?: boolean; canCreateTeacherAccounts?: boolean } = {},
+  options: { hasAssignedClasses?: boolean; canManageAdmissions?: boolean; canManageCenterTuition?: boolean; canManageB2CParents?: boolean; canManageStudentData?: boolean; canCreateTeacherAccounts?: boolean; canManageWorkShifts?: boolean } = {},
 ): NavGroup[] {
   const teacherItems = NAVIGATION.teacher.map((item) => ({ ...item }));
+  if (options.canManageWorkShifts) {
+    const attendanceIndex = teacherItems.findIndex((item) => item.href === "/teacher/b2c-teaching");
+    teacherItems.splice(attendanceIndex + 1, 0, { label: "Quản lý ca làm & Chấm công", href: "/teacher/b2c-work-shifts", icon: CalendarDays });
+  }
   if (options.canManageAdmissions)
     teacherItems.push({ label: "Tuyển sinh", href: "/teacher/admissions", icon: TrendingUp });
   if (options.canCreateTeacherAccounts) {

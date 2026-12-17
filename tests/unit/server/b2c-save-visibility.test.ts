@@ -221,7 +221,7 @@ it("passes manual hours and the reason to the admin RPC in Vietnam time", async 
     actual: { in: "08:24", out: "12:00", reason: " Quên chấm công " },
   });
   expect(result).toEqual({ success: "Đã thêm ca làm." });
-  expect(mocks.auth).toHaveBeenCalledWith("super_admin");
+  expect(mocks.auth).toHaveBeenCalledWith("super_admin", "teacher");
   expect(mocks.permissionRpc).toHaveBeenCalledWith("save_b2c_admin_work_shift", {
     p_id: null,
     p_teacher_id: id,

@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import {
-  requireManager,
   requireRole,
   requireTeaching,
 } from "@/lib/auth/session";
@@ -17,7 +16,7 @@ const shiftInput = z.object({
 });
 
 export async function saveAdminWorkShift(input: unknown) {
-  await requireRole("super_admin");
+  await requireRole("super_admin", "teacher");
   const parsed = shiftInput
     .extend({
       id: z.uuid().nullable(),
@@ -62,7 +61,7 @@ export async function saveAdminWorkShift(input: unknown) {
 }
 
 export async function archiveAdminWorkShift(input: unknown) {
-  await requireRole("super_admin");
+  await requireRole("super_admin", "teacher");
   const parsed = z
     .object({ id: z.uuid(), reason: z.string().trim().min(1).max(1000) })
     .safeParse(input);
@@ -147,7 +146,7 @@ export async function cancelWorkShift(id: string) {
 }
 
 export async function priceWorkShift(id: string, rate: string) {
-  await requireManager();
+  await requireRole("super_admin", "academic_manager", "teacher");
   const parsed = z
     .object({
       id: z.uuid(),

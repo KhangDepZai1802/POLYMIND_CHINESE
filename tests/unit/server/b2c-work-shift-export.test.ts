@@ -11,9 +11,16 @@ const url = "https://polymind.vn/api/export/b2c-work-shifts?month=2026-12";
 
 it("restricts Excel export to managers", async () => {
   mocks.read.mockClear();
+  mocks.read.mockResolvedValue(false);
   mocks.actor.mockResolvedValue({ role: "teacher" });
   expect((await GET(new Request(url))).status).toBe(403);
-  expect(mocks.read).not.toHaveBeenCalled();
+  expect(mocks.read).toHaveBeenCalledExactlyOnceWith("can_manage_b2c_work_shifts");
+});
+
+it("allows a teacher with the scoped work shift grant to export", async () => {
+  mocks.actor.mockResolvedValue({ role: "teacher" });
+  mocks.read.mockResolvedValueOnce(true).mockResolvedValueOnce({ rows: [], summary: [] });
+  expect((await GET(new Request(url))).status).toBe(200);
 });
 
 it("downloads a workbook with numeric totals and shift details for the selected month", async () => {

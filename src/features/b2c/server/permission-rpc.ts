@@ -7,6 +7,8 @@ type PermissionRpc =
   | "register_b2c_work_shift"
   | "save_b2c_admin_work_shift"
   | "archive_b2c_admin_work_shift"
+  | "can_manage_b2c_work_shifts"
+  | "list_b2c_work_shift_teachers"
   | "cancel_b2c_work_shift"
   | "price_b2c_work_shift"
   | "check_b2c_work_shift"

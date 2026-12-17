@@ -54,6 +54,9 @@ export default async function DashboardLayout({
   const canCreateTeacherAccounts = user.role === "teacher"
     ? await permissionRpc<boolean>("can_create_b2c_teacher_accounts").catch(() => false)
     : false;
+  const canManageWorkShifts = user.role === "teacher"
+    ? await permissionRpc<boolean>("can_manage_b2c_work_shifts").catch(() => false)
+    : false;
 
   return (
     <ConfirmationProvider>
@@ -77,6 +80,7 @@ export default async function DashboardLayout({
             canManageB2CParents={canManageB2CParents}
             canManageStudentData={canManageStudentData}
             canCreateTeacherAccounts={canCreateTeacherAccounts}
+            canManageWorkShifts={canManageWorkShifts}
           />
         </div>
 
@@ -98,6 +102,7 @@ export default async function DashboardLayout({
             canManageB2CParents={canManageB2CParents}
             canManageStudentData={canManageStudentData}
             canCreateTeacherAccounts={canCreateTeacherAccounts}
+            canManageWorkShifts={canManageWorkShifts}
               />
               {isManagerRole(user.role) && <ModuleSwitcher role={user.role} />}
               <Logo height={28} priority />

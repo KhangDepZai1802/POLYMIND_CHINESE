@@ -2,10 +2,15 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { MANAGER_ROLES } from "@/types/roles";
 import { createWorkShiftXlsx } from "@/features/b2c/server/work-shift-export";
 import { readWorkShifts } from "@/features/b2c/server/work-shift-queries";
+import { permissionRpc } from "@/features/b2c/server/permission-rpc";
 
 export async function GET(request: Request) {
   const user = await getCurrentUser();
-  if (!user || !MANAGER_ROLES.some((role) => role === user.role)) {
+  const allowed = user && (
+    MANAGER_ROLES.some((role) => role === user.role) ||
+    (user.role === "teacher" && await permissionRpc<boolean>("can_manage_b2c_work_shifts").catch(() => false))
+  );
+  if (!allowed) {
     return new Response("Bạn không có quyền xuất bảng chấm công.", {
       status: user ? 403 : 401,
     });
