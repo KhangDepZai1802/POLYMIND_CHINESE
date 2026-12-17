@@ -59,11 +59,11 @@ beforeEach(() => {
   ] });
 });
 
-it("admin sees shift payroll by actual check-in/out and a separate legacy link", async () => {
+it("admin sees shift payroll by actual check-in/out without the legacy tab", async () => {
   render(await WorkShiftsPage({ params: { month: "2026-12" }, mine: false }));
   expect(screen.getByRole("heading", { name: "Tổng hợp theo giáo viên" })).toBeVisible();
   expect(screen.getAllByText("3,95 giờ").length).toBeGreaterThan(0);
-  expect(screen.getByRole("link", { name: "Buổi dạy cũ" })).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-12&view=legacy");
+  expect(screen.queryByRole("link", { name: "Buổi dạy cũ" })).not.toBeInTheDocument();
   expect(screen.getAllByText("Cô Mai").length).toBeGreaterThan(0);
   expect(screen.getByRole("link", { name: "Chi tiết Cô Mai" })).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-12&teacher=teacher-1#shift-details");
   expect(screen.queryByRole("heading", { name: /Chi tiết ca làm/ })).not.toBeInTheDocument();

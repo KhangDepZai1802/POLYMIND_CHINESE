@@ -197,30 +197,10 @@ export async function WorkShiftsPage({
           </nav>
         </header>
       ) : (
-        <>
-          <PageHeader
-            title="Ca làm & Chấm công B2C"
-            description="Ca giáo viên tự đăng ký có hiệu lực ngay. Giờ công tính từ check-in đến check-out."
-          />
-          <nav
-            className="flex flex-wrap gap-2"
-            aria-label="Chế độ xem chấm công B2C"
-          >
-            <Link
-              href={`${base}?month=${month}`}
-              aria-current="page"
-              className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
-            >
-              Ca làm
-            </Link>
-            <Link
-              href={`${base}?month=${month}&view=legacy`}
-              className="rounded-lg border px-4 py-2 text-sm font-medium"
-            >
-              Buổi dạy cũ
-            </Link>
-          </nav>
-        </>
+        <PageHeader
+          title="Ca làm & Chấm công B2C"
+          description="Ca giáo viên tự đăng ký có hiệu lực ngay. Giờ công tính từ check-in đến check-out."
+        />
       )}
       <form
         method="get"
