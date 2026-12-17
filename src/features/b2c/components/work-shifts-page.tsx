@@ -3,10 +3,9 @@ import { formatInTimeZone } from "date-fns-tz";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createClient } from "@/lib/supabase/server";
 import { requireManager, requireTeaching } from "@/lib/auth/session";
 import { formatCurrency, formatTime, todayISO } from "@/lib/dates";
-import { permissionRpc } from "../server/permission-rpc";
+import { readWorkShifts, signWorkShiftPhotos } from "../server/work-shift-queries";
 import { getMyB2CPermissionsAction } from "../server/permission-actions";
 import { TeachingCheckpoint } from "./teaching-checkpoint";
 import { TeachingPhotoPreview } from "./teaching-photo-preview";
@@ -16,33 +15,6 @@ import {
   PriceWorkShift,
 } from "./work-shift-registration";
 
-type Shift = {
-  id: string;
-  teacher_id: string;
-  teacher_name: string;
-  starts_at: string;
-  ends_at: string;
-  check_in_at: string | null;
-  check_out_at: string | null;
-  check_in_photo: string | null;
-  check_out_photo: string | null;
-  check_in_latitude: number | null;
-  check_in_longitude: number | null;
-  check_out_latitude: number | null;
-  check_out_longitude: number | null;
-  work_hours: number;
-  salary?: number;
-  hourly_rate?: number | null;
-};
-type Summary = {
-  teacher_id: string;
-  teacher_name: string;
-  shifts: number;
-  completed: number;
-  hours: number;
-  salary?: number;
-};
-type Result = { rows: Shift[]; summary: Summary[] };
 const zone = "Asia/Ho_Chi_Minh";
 const localDay = (value: string) => formatInTimeZone(value, zone, "yyyy-MM-dd");
 const displayDay = (value: string) =>
@@ -77,31 +49,12 @@ export async function WorkShiftsPage({
     /^\d{4}-(0[1-9]|1[0-2])$/.test(params.month)
       ? params.month
       : todayISO().slice(0, 7);
-  const result = await permissionRpc<Result>("read_b2c_work_shifts", {
-    p_month: `${month}-01`,
-    p_mine: mine,
-  });
+  const result = await readWorkShifts(month, mine);
   const today = todayISO();
   const todayRows = result.rows.filter(
     (row) => localDay(row.starts_at) === today,
   );
-  const paths = result.rows.flatMap((row) =>
-    [row.check_in_photo, row.check_out_photo].filter((path): path is string =>
-      Boolean(path),
-    ),
-  );
-  const signed = paths.length
-    ? await (
-        await createClient()
-      ).storage
-        .from("b2c-shift-photos")
-        .createSignedUrls(paths, 300)
-    : null;
-  const urls = new Map(
-    (signed?.data ?? [])
-      .filter((x) => x.signedUrl)
-      .map((x) => [x.path, x.signedUrl]),
-  );
+  const urls = await signWorkShiftPhotos(result.rows);
   const totalHours = result.summary.reduce(
     (sum, item) => sum + Number(item.hours),
     0,

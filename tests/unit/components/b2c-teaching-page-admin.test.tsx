@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { B2CTeachingPage } from "@/features/b2c/components/teaching-page";
 const mocks = vi.hoisted(() => ({
   role: "super_admin",
   rpc: vi.fn(),
   signed: vi.fn(),
+  readWorkShifts: vi.fn(),
 }));
 vi.mock("@/lib/auth/session", () => ({
   requireManager: async () => ({ role: mocks.role }),
@@ -14,7 +15,7 @@ vi.mock("@/features/b2c/server/permission-actions", () => ({
   getMyB2CPermissionsAction: async () => ["view_pay"],
 }));
 vi.mock("@/features/b2c/server/permission-rpc", () => ({
-  permissionRpc: vi.fn(),
+  permissionRpc: mocks.readWorkShifts,
 }));
 vi.mock("@/features/b2c/components/teaching-dialog", () => ({
   TeachingSessionDialog: () => <button>Thêm buổi dạy</button>,
@@ -47,6 +48,7 @@ vi.mock("@/lib/supabase/server", () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.role = "super_admin";
+  mocks.readWorkShifts.mockResolvedValue({ rows: [], summary: [] });
   mocks.rpc.mockResolvedValue({
     error: null,
     data: {
@@ -138,4 +140,40 @@ it("keeps the teacher's personal history selected while changing months", async 
     p_page: 0,
     p_mine: true,
   });
+});
+
+it("shows a registered shift on the calendar and flags its late check-in before check-out", async () => {
+  mocks.readWorkShifts.mockResolvedValue({
+    rows: [{
+      id: "shift-one",
+      starts_at: "2026-10-17T01:00:00Z",
+      ends_at: "2026-10-17T05:00:00Z",
+      check_in_at: "2026-10-17T01:24:43Z",
+      check_out_at: null,
+      check_in_photo: "shift-one/in.jpg",
+      work_hours: 0,
+    }],
+    summary: [],
+  });
+  mocks.signed.mockImplementation(async (paths: string[]) => ({
+    data: paths.map((path) => ({ path, signedUrl: `https://example.test/${path}` })),
+  }));
+  render(await B2CTeachingPage({
+    params: { month: "2026-10", view: "legacy" },
+    mine: true,
+  }));
+
+  expect(mocks.readWorkShifts).toHaveBeenCalledWith("read_b2c_work_shifts", {
+    p_month: "2026-10-01",
+    p_mine: true,
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Ngày 17\/10.*1 ca.*check-in trễ/ }));
+  expect(screen.getByText("Trễ 24 phút")).toBeVisible();
+  expect(screen.getByText("Chưa check-out")).toBeVisible();
+  fireEvent.click(screen.getByText("Ca làm"));
+  expect(screen.getByText("08:24")).toBeVisible();
+  expect(screen.getByRole("img", { name: "ảnh Check-in · Ca làm" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: /Ngày 21\/10.*1 buổi dạy/ }));
+  expect(screen.getByText("Starter Hero")).toBeVisible();
+  expect(screen.queryByText("Trễ 24 phút")).not.toBeInTheDocument();
 });

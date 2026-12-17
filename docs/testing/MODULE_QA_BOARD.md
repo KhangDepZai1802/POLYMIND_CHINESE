@@ -437,3 +437,8 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 
 - Kiểm tra trên điện thoại bằng tài khoản giáo viên: chuyển tháng, chọn ngày, mở buổi dạy, kiểm tra ảnh và vị trí nếu có, rồi quay về Đăng ký ca.
 - Kiểm thử UI kiểm tra chi tiết giờ vào chỉ hiện sau khi mở buổi và ngày trống có thông báo riêng.
+
+### Đồng bộ ca làm vào Công của tôi
+
+- Kiểm thử ca 08:00–12:00, check-in lúc 08:24:43 và chưa check-out. Ca hiện trong lịch cùng nhãn Trễ 24 phút. Mở ca xem giờ vào và ảnh; lịch sử buổi dạy vẫn xem được.
+- Chờ QA tài khoản giáo viên trên môi trường phát hành.

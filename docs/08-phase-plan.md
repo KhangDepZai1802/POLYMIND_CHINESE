@@ -1879,4 +1879,5 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [ ] Chạy pgTAP khi có DB local, QA tài khoản giáo viên/admin và xác minh giao diện sau phát hành.
 - [x] Khôi phục lịch Công của tôi cho giáo viên, cho phép đổi tháng và quay về Đăng ký ca.
 - [x] Gom tổng quan, lịch và các buổi của ngày đang chọn vào màn Công của tôi. Mở chi tiết từng buổi từ danh sách.
+- [x] Hiển thị ca làm cùng lịch sử buổi dạy trong Công của tôi và đánh dấu check-in trễ theo giờ bắt đầu ca.
 - [ ] QA thực tế hai mục Chấm công bằng tài khoản giáo viên.

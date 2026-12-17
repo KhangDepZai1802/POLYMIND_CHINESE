@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TEACHER-SHIFT-HISTORY-1 — đã sửa code, chờ QA tài khoản giáo viên — Codex — 2026-12-17. Hiển thị ca làm và số phút check-in trễ trong Công của tôi.
+
 > B2C-TEACHER-WORK-HISTORY-UI — đã sửa giao diện, chờ QA trên điện thoại — Codex — 2026-12-17. Tổng quan tháng, lịch và chi tiết theo ngày trên cùng màn.
 
 > B2C-TEACHER-WORK-HISTORY-1 — đã sửa code, chờ QA tài khoản giáo viên — Codex — 2026-12-17. Khôi phục lịch công cá nhân bên cạnh đăng ký ca.
@@ -1002,6 +1004,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-TEACHER-SHIFT-HISTORY-1-QA: đối chiếu ca đã check-in ở Đăng ký ca với cùng ngày trong Công của tôi; xác nhận số phút trễ và ảnh.
+
 - B2C-TEACHER-WORK-HISTORY-UI-QA: kiểm tra lịch và mở chi tiết buổi dạy bằng tài khoản giáo viên trên điện thoại, gồm kiểm tra ảnh và vị trí nếu có.
 
 - B2C-TEACHER-WORK-HISTORY-1-QA: mở Chấm công bằng tài khoản giáo viên, đổi tháng trong Công của tôi, chọn ngày có bản ghi và quay về Đăng ký ca để đối chiếu danh sách ca tháng.
@@ -1498,6 +1502,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-TEACHER-SHIFT-HISTORY-1: full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1461/1467 với 6 lỗi nền trong điểm danh mobile và bài tập. Chưa QA trên tài khoản giáo viên thật.
+
 - B2C-TEACHER-WORK-HISTORY-UI: full lint vẫn có lỗi kiểu `Function` trong `class-workspace-read.ts:73`. Full Vitest đạt 1460/1466, cùng 6 lỗi nền trong điểm danh mobile và bài tập. Chưa QA giao diện bằng tài khoản giáo viên thật.
 
 - B2C-TEACHER-WORK-HISTORY-1: full lint còn lỗi kiểu `Function` trong `class-workspace-read.ts:73`; full Vitest đạt 1460/1466, 6 lỗi trong các bộ kiểm thử điểm danh mobile và bài tập. Build Webpack, typecheck và 8/8 test chấm công tập trung đạt. Chưa QA qua tài khoản thật.
@@ -1691,6 +1697,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-TEACHER-SHIFT-HISTORY-1
+
+- Dùng RPC ca làm hiện có trong Công của tôi để đọc ca đăng ký và các mốc chấm công, đối chiếu với lịch sử buổi dạy. Nhãn trễ lấy giờ check-in trừ giờ bắt đầu ca, hiển thị ngay cả khi chưa check-out.
+- Build Webpack, typecheck và 10/10 test tập trung đạt, gồm ca 08:00 check-in 08:24:43.
 
 ### [2026-12-17] Codex — B2C-TEACHER-WORK-HISTORY-UI
 

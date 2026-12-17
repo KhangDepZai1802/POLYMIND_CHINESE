@@ -13,6 +13,7 @@ import type { TeachingPage, TeachingRow } from "@/features/b2c/teaching-schema";
 import { TeachingCheckpoint } from "@/features/b2c/components/teaching-checkpoint";
 import { getMyB2CPermissionsAction } from "../server/permission-actions";
 import { permissionRpc } from "../server/permission-rpc";
+import { readWorkShifts, signWorkShiftPhotos } from "../server/work-shift-queries";
 import { TeachingSetup } from "./teaching-setup";
 import { CheckinWindow } from "./checkin-window";
 import { TeachingPhotoPreview } from "./teaching-photo-preview";
@@ -110,6 +111,29 @@ export async function B2CTeachingPage({
       .map((x) => [x.path, x.signedUrl]),
   );
   if (personalHistory) {
+    const { rows: shifts } = await readWorkShifts(month, true);
+    const shiftPhotoUrls = await signWorkShiftPhotos(shifts);
+    const calendarRows = [
+      ...monthRows,
+      ...shifts.map((shift) => ({
+        id: `shift:${shift.id}`,
+        kind: "shift" as const,
+        class_name: "Ca làm",
+        starts_at: shift.starts_at,
+        ends_at: shift.ends_at,
+        check_in_at: shift.check_in_at,
+        check_out_at: shift.check_out_at,
+        check_in_photo: shift.check_in_photo,
+        check_out_photo: shift.check_out_photo,
+        check_in_latitude: shift.check_in_latitude,
+        check_in_longitude: shift.check_in_longitude,
+        check_out_latitude: shift.check_out_latitude,
+        check_out_longitude: shift.check_out_longitude,
+        teaching_hours: shift.work_hours,
+        hourly_rate: shift.hourly_rate ?? null,
+        salary: shift.salary ?? null,
+      })),
+    ].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
     return (
       <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 pb-6" data-teaching-page>
         <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-100 to-sky-50 p-4 sm:p-6 dark:from-blue-950 dark:to-sky-950">
@@ -141,10 +165,11 @@ export async function B2CTeachingPage({
         <TeachingMonthCalendar
           key={month}
           month={month}
-          rows={monthRows}
+          rows={calendarRows}
           canPay={canPay}
           today={todayISO()}
           photoUrls={Object.fromEntries(urls)}
+          shiftPhotoUrls={Object.fromEntries(shiftPhotoUrls)}
         />
       </div>
     );
