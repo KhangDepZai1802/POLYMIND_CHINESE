@@ -9,6 +9,7 @@ export type WorkShift = {
   ends_at: string;
   check_in_at: string | null;
   check_out_at: string | null;
+  manual_checkpoints?: boolean;
   check_in_photo: string | null;
   check_out_photo: string | null;
   check_in_latitude: number | null;

@@ -667,3 +667,5 @@ Trong Chấm công, giáo viên chuyển giữa **Đăng ký ca** và **Công c�
 Trong Đăng ký ca, chọn một ngày, các thứ trong một tuần, hoặc một khoảng nhiều ngày. Với nhiều ca, hệ thống cho xem trước danh sách và tổng giờ dự kiến. Nếu chỉ lưu được một phần, thông báo chỉ rõ ngày lỗi và nút thử lại gửi lại các ngày đó. Chọn ca sáng, ca chiều hoặc tự nhập giờ. Sau check-in, chụp ảnh mới và cho phép lấy vị trí để bật nút Check-out trong cùng ngày của ca.
 
 Lịch ca đã đăng ký hiển thị từ đầu tháng đến cuối tháng, theo giờ bắt đầu ca.
+
+Trong Ca làm & Chấm công B2C, bảng tổng hợp chỉ hiện mỗi giáo viên một dòng. Chọn **Chi tiết** để xem các ca của giáo viên đó. Quản trị viên có thể thêm ca, sửa khung giờ và xóa ca khỏi lịch và tổng công. Khi thêm ca bị thiếu, có thể nhập giờ vào/ra thực tế và lý do để tính công. Ca này mang nhãn **Admin bổ sung**. Sửa ca đã check-in chỉ chỉnh giờ trong cùng ngày. Xóa ca cần lý do và giữ bản ghi, ảnh, lịch sử thao tác.

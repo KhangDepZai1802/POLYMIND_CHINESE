@@ -5,6 +5,8 @@ import type { Json } from "@/types/database";
 // Forward migration RPCs, typed here until the next full database type generation.
 type PermissionRpc =
   | "register_b2c_work_shift"
+  | "save_b2c_admin_work_shift"
+  | "archive_b2c_admin_work_shift"
   | "cancel_b2c_work_shift"
   | "price_b2c_work_shift"
   | "check_b2c_work_shift"

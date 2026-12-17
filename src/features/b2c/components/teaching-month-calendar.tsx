@@ -30,6 +30,7 @@ const arrowStyle = "hover:bg-muted bg-card flex size-11 items-center justify-cen
 
 type CalendarRow = Omit<TeachingRow, "teacher_id" | "teacher_name" | "check_in_accuracy" | "check_out_accuracy"> & {
   kind?: "shift";
+  manualCheckpoints?: boolean;
 };
 
 function entryCount(rows: CalendarRow[]) {
@@ -181,6 +182,7 @@ export function TeachingMonthCalendar({
                         {row.check_in_at && row.check_out_at ? "Đủ check-in/out" : row.check_in_at ? "Chưa check-out" : "Chưa check-in"}
                       </span>
                       {late && <span className="rounded-full bg-orange-100 px-2 py-1 text-[11px] font-semibold text-orange-900 sm:text-xs dark:bg-orange-950 dark:text-orange-200">{late}</span>}
+                      {row.manualCheckpoints && <span className="text-muted-foreground text-xs">Admin bổ sung</span>}
                     </span>
                     <ChevronRight aria-hidden="true" className="text-muted-foreground col-start-3 row-start-1 row-span-2 size-4 group-open:rotate-90 sm:col-start-4 sm:row-span-1" />
                   </summary>

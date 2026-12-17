@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-ADMIN-SHIFT-MANAGEMENT — đã sửa code, đang chờ liên kết Supabase và phát hành — Codex — 2026-12-17. Quản lý ca làm từ bảng tổng hợp theo giáo viên.
+
 > B2C-SHIFT-FIELDS-MOBILE — đã sửa code, chờ QA Safari iPhone — Codex — 2026-12-17. Căn các ô chọn tháng, ngày và ca trên màn hình nhỏ.
 
 > B2C-SHIFT-LIST-ORDER — đã sửa code — Codex — 2026-12-17. Hiển thị ca theo thứ tự đầu tháng trước.
@@ -1010,6 +1012,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-ADMIN-SHIFT-MANAGEMENT-RELEASE: chạy scoped dry-run sau khi workspace được liên kết đúng project Supabase, áp migration quản lý ca rồi QA bảng tổng hợp và luồng thêm/sửa/xóa/bổ sung.
+
 - B2C-SHIFT-FIELDS-MOBILE-QA: mở Đăng ký ca và Công của tôi trên iPhone để kiểm tra độ cao, khoảng hở và thao tác chọn ngày/tháng.
 
 - B2C-SHIFT-REGISTRATION-UI-QA: thử đăng ký theo tuần, thứ tự từ đầu tháng đến cuối tháng, ca hôm nay khi xem tháng khác, ảnh mới và trạng thái nút Check-out trên điện thoại.
@@ -1512,6 +1516,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-ADMIN-SHIFT-MANAGEMENT: dry-run báo `Cannot find project ref`; workspace chưa liên kết Supabase nên migration `20261217000001` chưa áp cloud. Docker daemon không chạy; các kiểm tra SQL ca làm đã chạy trên PostgreSQL nhúng với schema phụ trợ. Full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1466/1472 với 6 lỗi nền trong điểm danh mobile và bài tập.
+
 - B2C-SHIFT-FIELDS-MOBILE: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
 
 - B2C-SHIFT-LIST-ORDER: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
@@ -1713,6 +1719,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-ADMIN-SHIFT-MANAGEMENT
+
+- Mỗi dòng giáo viên có nút Chi tiết. Ảnh chỉ được ký cho ca của giáo viên được chọn. Quyền quản trị viên thêm, sửa lịch và xóa mềm có audit; tùy chọn bổ sung ca đã làm ghi giờ vào/ra và lý do.
+- Build Webpack, typecheck, lint file sửa, 34/34 test tập trung và kiểm tra SQL trên PostgreSQL nhúng đạt. Chưa áp cloud hoặc QA tài khoản thật.
 
 ### [2026-12-17] Codex — B2C-SHIFT-FIELDS-MOBILE
 

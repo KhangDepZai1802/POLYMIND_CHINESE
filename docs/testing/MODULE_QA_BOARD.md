@@ -449,3 +449,6 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 - QA trên điện thoại: chuyển giữa ba hình thức, đối chiếu Ca hôm nay khi chọn một tháng khác, chụp ảnh mới và kiểm tra nút Check-out.
 - Kiểm thử thứ tự lịch ca đã đăng ký xác nhận ngày 16/12 xuất hiện trước 19/12.
 - QA Safari iPhone: ô chọn tháng và nút Xem tháng cùng chiều cao, ô Ngày làm và Ca làm nằm gọn trong hai cột, bấm vào ngày vẫn mở bộ chọn gốc.
+### Quản trị ca làm theo giáo viên
+
+- Kiểm tra bảng chỉ tải chi tiết và ảnh sau khi chọn giáo viên. Tạo ca quá khứ với giờ thực tế, sửa lịch, thử ca trùng và xóa mềm có lý do. Kiểm tra tổng công và quyền giáo viên bị từ chối khi gọi RPC quản trị.

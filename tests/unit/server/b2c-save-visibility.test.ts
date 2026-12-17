@@ -11,6 +11,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate }));
 vi.mock("@/lib/auth/session", () => ({
   requireTeaching: mocks.auth,
   requireManager: mocks.auth,
+  requireRole: mocks.auth,
 }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ rpc: mocks.rpc }),
@@ -31,7 +32,7 @@ import {
   saveB2CTuitionPackageAction,
   recordB2CReceiptAction,
 } from "@/features/b2c/server/tuition-actions";
-import { recordShiftCheckpoint, registerWorkShift, registerWorkShifts } from "@/features/b2c/server/work-shift-actions";
+import { archiveAdminWorkShift, recordShiftCheckpoint, registerWorkShift, registerWorkShifts, saveAdminWorkShift } from "@/features/b2c/server/work-shift-actions";
 import { generateB2CScheduleAction } from "@/features/b2c/server/schedule-actions";
 
 const id = "11111111-1111-4111-8111-111111111111";
@@ -208,6 +209,34 @@ it("reports saved and rejected dates separately when registering multiple shifts
   });
   expect(mocks.permissionRpc).toHaveBeenCalledTimes(2);
   expect(mocks.revalidate).toHaveBeenCalledWith("/teacher", "layout");
+});
+
+it("passes manual hours and the reason to the admin RPC in Vietnam time", async () => {
+  const result = await saveAdminWorkShift({
+    id: null,
+    teacherId: id,
+    date: "2026-12-17",
+    start: "08:00",
+    end: "12:00",
+    actual: { in: "08:24", out: "12:00", reason: " Quên chấm công " },
+  });
+  expect(result).toEqual({ success: "Đã thêm ca làm." });
+  expect(mocks.auth).toHaveBeenCalledWith("super_admin");
+  expect(mocks.permissionRpc).toHaveBeenCalledWith("save_b2c_admin_work_shift", {
+    p_id: null,
+    p_teacher_id: id,
+    p_starts_at: "2026-12-17T01:00:00.000Z",
+    p_ends_at: "2026-12-17T05:00:00.000Z",
+    p_check_in_at: "2026-12-17T01:24:00.000Z",
+    p_check_out_at: "2026-12-17T05:00:00.000Z",
+    p_reason: "Quên chấm công",
+  });
+  expect(mocks.revalidate).toHaveBeenCalledWith("/teacher", "layout");
+});
+
+it("requires a reason before archiving an admin shift", async () => {
+  expect(await archiveAdminWorkShift({ id, reason: "  " })).toHaveProperty("error");
+  expect(mocks.permissionRpc).not.toHaveBeenCalled();
 });
 
 describe("giáo viên lưu thì admin đọc lại dữ liệu mới", () => {

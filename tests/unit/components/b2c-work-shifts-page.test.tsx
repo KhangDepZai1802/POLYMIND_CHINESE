@@ -13,13 +13,22 @@ vi.mock("@/features/b2c/server/permission-actions", () => ({
 }));
 vi.mock("@/features/b2c/server/permission-rpc", () => ({ permissionRpc: mocks.read }));
 vi.mock("@/features/b2c/components/teaching-checkpoint", () => ({ TeachingCheckpoint: () => <button>Chụp và chấm ca</button> }));
+vi.mock("@/features/b2c/components/admin-work-shift-dialog", () => ({
+  AdminWorkShiftDialog: ({ mode }: { mode: string }) => <button>{mode}</button>,
+}));
 vi.mock("@/features/b2c/components/work-shift-registration", () => ({
   WorkShiftRegistration: () => <form aria-label="Đăng ký ca làm" />,
   CancelWorkShift: () => <button>Hủy ca</button>,
   PriceWorkShift: () => <form aria-label="Bổ sung đơn giá" />,
 }));
 vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ storage: { from: () => ({ createSignedUrls: mocks.signed }) } }),
+  createClient: async () => ({
+    from: () => ({ select: () => ({ order: async () => ({
+      data: [{ id: "teacher-1", full_name: "Cô Mai" }, { id: "teacher-2", full_name: "Cô Thy" }],
+      error: null,
+    }) }) }),
+    storage: { from: () => ({ createSignedUrls: mocks.signed }) },
+  }),
 }));
 
 beforeEach(() => {
@@ -39,7 +48,10 @@ beforeEach(() => {
       starts_at: "2026-12-19T01:00:00Z", ends_at: "2026-12-19T05:00:00Z",
       check_in_at: null, check_out_at: null, work_hours: 0, hourly_rate: 100000,
     }],
-    summary: [{ teacher_id: "teacher-1", teacher_name: "Cô Mai", shifts: 2, completed: 1, hours: 3.95, salary: 395000 }],
+    summary: [
+      { teacher_id: "teacher-1", teacher_name: "Cô Mai", shifts: 2, completed: 1, hours: 3.95, salary: 395000 },
+      { teacher_id: "teacher-2", teacher_name: "Cô Thy", shifts: 1, completed: 0, hours: 0 },
+    ],
   });
   mocks.signed.mockResolvedValue({ data: [
     { path: "shift-1/in.jpg", signedUrl: "https://example.test/in" },
@@ -53,7 +65,17 @@ it("admin sees shift payroll by actual check-in/out and a separate legacy link",
   expect(screen.getAllByText("3,95 giờ").length).toBeGreaterThan(0);
   expect(screen.getByRole("link", { name: "Buổi dạy cũ" })).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-12&view=legacy");
   expect(screen.getAllByText("Cô Mai").length).toBeGreaterThan(0);
+  expect(screen.getByRole("link", { name: "Chi tiết Cô Mai" })).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-12&teacher=teacher-1#shift-details");
+  expect(screen.queryByRole("heading", { name: /Chi tiết ca làm/ })).not.toBeInTheDocument();
+  expect(mocks.signed).not.toHaveBeenCalled();
   expect(mocks.read).toHaveBeenCalledWith("read_b2c_work_shifts", { p_month: "2026-12-01", p_mine: false });
+});
+
+it("renders and signs only the shifts for the selected teacher", async () => {
+  render(await WorkShiftsPage({ params: { month: "2026-12", teacher: "teacher-2" }, mine: false }));
+  expect(screen.getByRole("heading", { name: "Chi tiết ca làm · Cô Thy" })).toBeVisible();
+  expect(screen.queryByText(/16\/12\/2026/)).not.toBeInTheDocument();
+  expect(mocks.signed).not.toHaveBeenCalled();
 });
 
 it("teacher sees self registration without the admin summary", async () => {

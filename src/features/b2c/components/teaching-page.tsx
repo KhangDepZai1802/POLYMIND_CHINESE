@@ -123,6 +123,7 @@ export async function B2CTeachingPage({
         ends_at: shift.ends_at,
         check_in_at: shift.check_in_at,
         check_out_at: shift.check_out_at,
+        manualCheckpoints: shift.manual_checkpoints,
         check_in_photo: shift.check_in_photo,
         check_out_photo: shift.check_out_photo,
         check_in_latitude: shift.check_in_latitude,
