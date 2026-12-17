@@ -669,3 +669,4 @@ Trong Đăng ký ca, chọn một ngày, các thứ trong một tuần, hoặc m
 Lịch ca đã đăng ký hiển thị từ đầu tháng đến cuối tháng, theo giờ bắt đầu ca.
 
 Trong Ca làm & Chấm công B2C, bảng tổng hợp chỉ hiện mỗi giáo viên một dòng. Chọn **Chi tiết** để xem các ca của giáo viên đó. Quản trị viên có thể thêm ca, sửa khung giờ và xóa ca khỏi lịch và tổng công. Khi thêm ca bị thiếu, có thể nhập giờ vào/ra thực tế và lý do để tính công. Ca này mang nhãn **Admin bổ sung**. Sửa ca đã check-in chỉ chỉnh giờ trong cùng ngày. Xóa ca cần lý do và giữ bản ghi, ảnh, lịch sử thao tác.
+Trong bảng Ca làm & Chấm công B2C, chọn **Chi tiết** theo giáo viên rồi chuyển giữa **Dạng thẻ** và **Danh sách**. **Xuất Excel** tải bảng tổng hợp và chi tiết của toàn bộ giáo viên trong tháng đang chọn. Ngày có công đếm ngày có ca đủ hai mốc, thiếu check-in/check-out chỉ đếm ca đã qua giờ kết thúc.

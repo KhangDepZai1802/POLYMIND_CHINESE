@@ -1883,4 +1883,5 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [x] Sắp lại màn đăng ký ca, cho phép chọn một ngày, theo tuần hoặc nhiều ngày với danh sách xem trước.
 - [x] Hiển thị lịch ca đã đăng ký theo thứ tự ngày và giờ bắt đầu tăng dần.
 - [x] Bảng admin mở chi tiết theo từng giáo viên. Quản trị viên thêm, sửa, xóa mềm ca và bổ sung giờ thực tế có audit.
+- [x] Admin chuyển chi tiết ca giữa thẻ và danh sách, xuất Excel tổng hợp và chi tiết theo tháng.
 - [ ] QA thực tế hai mục Chấm công bằng tài khoản giáo viên.

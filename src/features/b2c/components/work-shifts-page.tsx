@@ -17,6 +17,8 @@ import { formatCurrency, formatTime, todayISO } from "@/lib/dates";
 import {
   readWorkShifts,
   signWorkShiftPhotos,
+  summarizeShiftAttendance,
+  type WorkShift,
 } from "../server/work-shift-queries";
 import { getMyB2CPermissionsAction } from "../server/permission-actions";
 import { TeachingCheckpoint } from "./teaching-checkpoint";
@@ -65,6 +67,38 @@ async function serverNow() {
   return Date.now();
 }
 
+function AdminShiftActions({
+  row,
+  allowed,
+}: {
+  row: WorkShift;
+  allowed: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      {row.hourly_rate == null && <PriceWorkShift id={row.id} />}
+      {allowed && (
+        <div className="flex flex-wrap gap-2">
+          {(["edit", "delete"] as const).map((mode) => (
+            <AdminWorkShiftDialog
+              key={mode}
+              mode={mode}
+              shift={{
+                id: row.id,
+                teacherId: row.teacher_id,
+                date: localDay(row.starts_at),
+                start: formatTime(row.starts_at),
+                end: formatTime(row.ends_at),
+                checkedIn: Boolean(row.check_in_at),
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export async function WorkShiftsPage({
   params,
   mine,
@@ -74,6 +108,7 @@ export async function WorkShiftsPage({
 }) {
   const actor = mine ? await requireTeaching() : await requireManager();
   const canManageShifts = !mine && actor.role === "super_admin";
+  const listView = !mine && params.layout === "list";
   const permissions = mine ? await getMyB2CPermissionsAction() : null;
   const canCheck = !mine || Boolean(permissions?.includes("check_teaching"));
   const canPay = !mine || Boolean(permissions?.includes("view_pay"));
@@ -118,7 +153,7 @@ export async function WorkShiftsPage({
     (row) => localDay(row.starts_at) === today,
   );
   const urls = await signWorkShiftPhotos(
-    currentMonthResult ? [...detailRows, ...todayRows] : detailRows,
+    listView ? [] : currentMonthResult ? [...detailRows, ...todayRows] : detailRows,
   );
   const totalHours = result.summary.reduce(
     (sum, item) => sum + Number(item.hours),
@@ -136,8 +171,9 @@ export async function WorkShiftsPage({
     (row) => row.check_out_at && row.hourly_rate == null,
   ).length;
   const base = mine ? "/teacher/b2c-teaching" : "/admin/b2c/teaching";
-  const monthHref = `${base}?month=${month}`;
+  const monthHref = `${base}?month=${month}${listView ? "&layout=list" : ""}`;
   const now = await serverNow();
+  const attendance = mine ? null : summarizeShiftAttendance(result.rows, now);
   const monthlySummary = (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
       {[
@@ -213,6 +249,7 @@ export async function WorkShiftsPage({
         {selectedTeacherName && (
           <input type="hidden" name="teacher" value={selectedTeacherId} />
         )}
+        {listView && <input type="hidden" name="layout" value="list" />}
         <Input
           type="month"
           data-teaching-picker={mine ? "" : undefined}
@@ -345,14 +382,23 @@ export async function WorkShiftsPage({
             <h2 id="shift-summary" className="text-lg font-semibold">
               Tổng hợp theo giáo viên
             </h2>
-            {canManageShifts && teachers.length > 0 && (
-              <AdminWorkShiftDialog
-                mode="add"
-                teachers={teachers}
-                teacherId={selectedTeacherName ? selectedTeacherId : undefined}
-                date={month === currentMonth ? today : month + "-01"}
-              />
-            )}
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/export/b2c-work-shifts?month=${month}`}>
+                  Xuất Excel
+                </a>
+              </Button>
+              {canManageShifts && teachers.length > 0 && (
+                <AdminWorkShiftDialog
+                  mode="add"
+                  teachers={teachers}
+                  teacherId={
+                    selectedTeacherName ? selectedTeacherId : undefined
+                  }
+                  date={month === currentMonth ? today : month + "-01"}
+                />
+              )}
+            </div>
           </div>
           <div className="overflow-x-auto rounded-xl border">
             <table className="w-full min-w-[620px] text-left text-sm">
@@ -363,6 +409,10 @@ export async function WorkShiftsPage({
                     "Số ca",
                     "Hoàn tất",
                     "Giờ thực tế",
+                    "Ngày có công",
+                    "Đi trễ",
+                    "Thiếu check-in",
+                    "Thiếu check-out",
                     "Tiền công",
                     "Ca làm",
                   ].map((label) => (
@@ -382,6 +432,18 @@ export async function WorkShiftsPage({
                     <td className="px-4 py-3">{item.completed}</td>
                     <td className="px-4 py-3">
                       {number(Number(item.hours))} giờ
+                    </td>
+                    <td className="px-4 py-3">
+                      {attendance?.get(item.teacher_id)?.days.size ?? 0}
+                    </td>
+                    <td className="px-4 py-3">
+                      {attendance?.get(item.teacher_id)?.late ?? 0}
+                    </td>
+                    <td className="px-4 py-3">
+                      {attendance?.get(item.teacher_id)?.missedIn ?? 0}
+                    </td>
+                    <td className="px-4 py-3">
+                      {attendance?.get(item.teacher_id)?.missedOut ?? 0}
                     </td>
                     <td className="px-4 py-3">
                       {formatCurrency(Number(item.salary ?? 0))}
@@ -419,182 +481,258 @@ export async function WorkShiftsPage({
           id={mine ? undefined : "shift-details"}
           className="scroll-mt-20 space-y-3"
         >
-          <h2 className="flex items-center gap-2 text-lg font-bold">
-            {mine && (
-              <CalendarDays
-                aria-hidden="true"
-                className="size-5 text-blue-600"
-              />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-lg font-bold">
+              {mine && (
+                <CalendarDays
+                  aria-hidden="true"
+                  className="size-5 text-blue-600"
+                />
+              )}
+              {mine
+                ? "Lịch ca đã đăng ký"
+                : `Chi tiết ca làm · ${selectedTeacherName}`}
+            </h2>
+            {!mine && (
+              <nav className="flex gap-2" aria-label="Cách hiển thị ca làm">
+                {(["cards", "list"] as const).map((layout) => (
+                  <Button
+                    key={layout}
+                    asChild
+                    variant={
+                      listView === (layout === "list") ? "default" : "outline"
+                    }
+                    size="sm"
+                  >
+                    <Link
+                      href={`${base}?month=${month}&teacher=${selectedTeacherId}&layout=${layout}#shift-details`}
+                      aria-current={
+                        listView === (layout === "list") ? "page" : undefined
+                      }
+                    >
+                      {layout === "cards" ? "Dạng thẻ" : "Danh sách"}
+                    </Link>
+                  </Button>
+                ))}
+              </nav>
             )}
-            {mine
-              ? "Lịch ca đã đăng ký"
-              : `Chi tiết ca làm · ${selectedTeacherName}`}
-          </h2>
-          <div
-            className={
-              mine
-                ? "bg-card overflow-hidden rounded-2xl border shadow-sm"
-                : "grid gap-3 md:grid-cols-2 xl:grid-cols-3"
-            }
-          >
-            {detailRows.map((row) => {
-              const Container = mine ? "details" : "article";
-              return (
-                <Container
-                  key={row.id}
-                  className={
-                    mine
-                      ? "group min-w-0 border-b last:border-b-0"
-                      : "bg-card min-w-0 rounded-xl border p-4"
-                  }
-                >
-                  {mine && (
-                    <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,8rem)_minmax(0,8rem)_auto] [&::-webkit-details-marker]:hidden">
-                      <span className="rounded-xl bg-blue-50 px-2.5 py-2 text-center text-xs leading-tight font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                        <span className="block">
-                          {
-                            weekdays[
-                              new Date(
-                                localDay(row.starts_at) + "T00:00:00Z",
-                              ).getUTCDay()
-                            ]
-                          }
-                        </span>
-                        {displayDay(row.starts_at).slice(0, 5)}
-                      </span>
-                      <span className="min-w-0 text-sm font-semibold">
-                        {formatTime(row.starts_at)} – {formatTime(row.ends_at)}
-                        <span className="text-muted-foreground block text-xs font-normal">
-                          {shiftName(row.starts_at, row.ends_at)}
-                        </span>
-                      </span>
-                      <div className="col-span-2 col-start-1 row-start-2 grid grid-cols-2 gap-2 sm:col-span-2 sm:col-start-3 sm:row-start-1">
-                        <ShiftCheckpointStatus
-                          label="Check-in"
-                          time={row.check_in_at}
-                        />
-                        <ShiftCheckpointStatus
-                          label="Check-out"
-                          time={row.check_out_at}
-                        />
-                      </div>
-                      <ChevronRight
-                        aria-hidden="true"
-                        className="text-muted-foreground col-start-3 row-start-1 size-4 group-open:rotate-90 sm:col-start-5"
-                      />
-                    </summary>
-                  )}
-                  <div className={`space-y-2 ${mine ? "border-t p-3" : ""}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold">
-                          {displayDay(row.starts_at)} ·{" "}
-                          {formatTime(row.starts_at)}–{formatTime(row.ends_at)}
-                        </p>
-                        {!mine && (
-                          <p className="text-muted-foreground text-sm">
-                            {row.teacher_name}
+          </div>
+          {listView && detailRows.length > 0 && (
+            <div className="overflow-x-auto rounded-xl border">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead className="bg-muted">
+                  <tr>
+                    {[
+                      "Ngày",
+                      "Ca làm",
+                      "Check-in",
+                      "Check-out",
+                      "Giờ thực tế",
+                      "Tiền công",
+                      "Thao tác",
+                    ].map((label) => (
+                      <th key={label} scope="col" className="px-3 py-2">
+                        {label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {detailRows.map((row) => (
+                    <tr key={row.id} className="border-t align-top">
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {displayDay(row.starts_at)}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {formatTime(row.starts_at)}–{formatTime(row.ends_at)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {formatTime(row.check_in_at)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {formatTime(row.check_out_at)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {number(row.work_hours)} giờ
+                        {row.manual_checkpoints && (
+                          <p className="text-muted-foreground text-xs">
+                            Admin bổ sung
                           </p>
                         )}
-                      </div>
-                      {mine &&
-                        canCheck &&
-                        !row.check_in_at &&
-                        new Date(row.starts_at).getTime() > now && (
-                          <CancelWorkShift id={row.id} />
-                        )}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      <div>
-                        <p className="text-muted-foreground">Vào</p>
-                        <p>
-                          {row.check_in_at ? formatTime(row.check_in_at) : "—"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Ra</p>
-                        <p>
-                          {row.check_out_at
-                            ? formatTime(row.check_out_at)
-                            : "—"}
-                        </p>
-                      </div>
-                    </div>
-                    <p className="text-sm">
-                      {row.check_out_at
-                        ? `${number(Number(row.work_hours))} giờ thực tế`
-                        : row.check_in_at
-                          ? "Đang trong ca"
-                          : "Chưa chấm công"}
-                      {canPay && row.check_out_at
-                        ? ` · ${row.hourly_rate == null ? "Chưa có đơn giá" : formatCurrency(Number(row.salary ?? 0))}`
-                        : ""}
-                      {row.manual_checkpoints && " · Admin bổ sung"}
-                    </p>
-                    {!mine && row.hourly_rate == null && (
-                      <PriceWorkShift id={row.id} />
-                    )}
-                    {canManageShifts && (
-                      <div className="flex flex-wrap gap-2">
-                        {(["edit", "delete"] as const).map((mode) => (
-                          <AdminWorkShiftDialog
-                            key={mode}
-                            mode={mode}
-                            shift={{
-                              id: row.id,
-                              teacherId: row.teacher_id,
-                              date: localDay(row.starts_at),
-                              start: formatTime(row.starts_at),
-                              end: formatTime(row.ends_at),
-                              checkedIn: Boolean(row.check_in_at),
-                            }}
+                      </td>
+                      <td className="px-3 py-2">
+                        {row.hourly_rate == null
+                          ? "—"
+                          : formatCurrency(Number(row.salary ?? 0))}
+                      </td>
+                      <td className="px-3 py-2">
+                        <AdminShiftActions
+                          row={row}
+                          allowed={canManageShifts}
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!listView && (
+            <div
+              className={
+                mine
+                  ? "bg-card overflow-hidden rounded-2xl border shadow-sm"
+                  : "grid gap-3 md:grid-cols-2 xl:grid-cols-3"
+              }
+            >
+              {detailRows.map((row) => {
+                const Container = mine ? "details" : "article";
+                return (
+                  <Container
+                    key={row.id}
+                    className={
+                      mine
+                        ? "group min-w-0 border-b last:border-b-0"
+                        : "bg-card min-w-0 rounded-xl border p-4"
+                    }
+                  >
+                    {mine && (
+                      <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,8rem)_minmax(0,8rem)_auto] [&::-webkit-details-marker]:hidden">
+                        <span className="rounded-xl bg-blue-50 px-2.5 py-2 text-center text-xs leading-tight font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                          <span className="block">
+                            {
+                              weekdays[
+                                new Date(
+                                  localDay(row.starts_at) + "T00:00:00Z",
+                                ).getUTCDay()
+                              ]
+                            }
+                          </span>
+                          {displayDay(row.starts_at).slice(0, 5)}
+                        </span>
+                        <span className="min-w-0 text-sm font-semibold">
+                          {formatTime(row.starts_at)} –{" "}
+                          {formatTime(row.ends_at)}
+                          <span className="text-muted-foreground block text-xs font-normal">
+                            {shiftName(row.starts_at, row.ends_at)}
+                          </span>
+                        </span>
+                        <div className="col-span-2 col-start-1 row-start-2 grid grid-cols-2 gap-2 sm:col-span-2 sm:col-start-3 sm:row-start-1">
+                          <ShiftCheckpointStatus
+                            label="Check-in"
+                            time={row.check_in_at}
                           />
-                        ))}
-                      </div>
+                          <ShiftCheckpointStatus
+                            label="Check-out"
+                            time={row.check_out_at}
+                          />
+                        </div>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="text-muted-foreground col-start-3 row-start-1 size-4 group-open:rotate-90 sm:col-start-5"
+                        />
+                      </summary>
                     )}
-                    <div className="flex flex-wrap gap-2">
-                      {(["in", "out"] as const).map((kind) => {
-                        const path =
-                          kind === "in"
-                            ? row.check_in_photo
-                            : row.check_out_photo;
-                        const url = path ? urls.get(path) : undefined;
-                        const lat =
-                          kind === "in"
-                            ? row.check_in_latitude
-                            : row.check_out_latitude;
-                        const lng =
-                          kind === "in"
-                            ? row.check_in_longitude
-                            : row.check_out_longitude;
-                        return (
-                          <div key={kind} className="space-y-1">
-                            {url && (
-                              <TeachingPhotoPreview
-                                url={url}
-                                label={`Ảnh ${kind === "in" ? "check-in" : "check-out"} · ${row.teacher_name}`}
-                              />
-                            )}
-                            {lat != null && lng != null && (
-                              <a
-                                className="text-primary block text-xs underline"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                href={`https://www.google.com/maps?q=${lat},${lng}`}
-                              >
-                                GPS {Number(lat).toFixed(5)},{" "}
-                                {Number(lng).toFixed(5)}
-                              </a>
-                            )}
-                          </div>
-                        );
-                      })}
+                    <div className={`space-y-2 ${mine ? "border-t p-3" : ""}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-semibold">
+                            {displayDay(row.starts_at)} ·{" "}
+                            {formatTime(row.starts_at)}–
+                            {formatTime(row.ends_at)}
+                          </p>
+                          {!mine && (
+                            <p className="text-muted-foreground text-sm">
+                              {row.teacher_name}
+                            </p>
+                          )}
+                        </div>
+                        {mine &&
+                          canCheck &&
+                          !row.check_in_at &&
+                          new Date(row.starts_at).getTime() > now && (
+                            <CancelWorkShift id={row.id} />
+                          )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div>
+                          <p className="text-muted-foreground">Vào</p>
+                          <p>
+                            {row.check_in_at
+                              ? formatTime(row.check_in_at)
+                              : "—"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-muted-foreground">Ra</p>
+                          <p>
+                            {row.check_out_at
+                              ? formatTime(row.check_out_at)
+                              : "—"}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-sm">
+                        {row.check_out_at
+                          ? `${number(Number(row.work_hours))} giờ thực tế`
+                          : row.check_in_at
+                            ? "Đang trong ca"
+                            : "Chưa chấm công"}
+                        {canPay && row.check_out_at
+                          ? ` · ${row.hourly_rate == null ? "Chưa có đơn giá" : formatCurrency(Number(row.salary ?? 0))}`
+                          : ""}
+                        {row.manual_checkpoints && " · Admin bổ sung"}
+                      </p>
+                      {!mine && (
+                        <AdminShiftActions
+                          row={row}
+                          allowed={canManageShifts}
+                        />
+                      )}
+                      <div className="flex flex-wrap gap-2">
+                        {(["in", "out"] as const).map((kind) => {
+                          const path =
+                            kind === "in"
+                              ? row.check_in_photo
+                              : row.check_out_photo;
+                          const url = path ? urls.get(path) : undefined;
+                          const lat =
+                            kind === "in"
+                              ? row.check_in_latitude
+                              : row.check_out_latitude;
+                          const lng =
+                            kind === "in"
+                              ? row.check_in_longitude
+                              : row.check_out_longitude;
+                          return (
+                            <div key={kind} className="space-y-1">
+                              {url && (
+                                <TeachingPhotoPreview
+                                  url={url}
+                                  label={`Ảnh ${kind === "in" ? "check-in" : "check-out"} · ${row.teacher_name}`}
+                                />
+                              )}
+                              {lat != null && lng != null && (
+                                <a
+                                  className="text-primary block text-xs underline"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  href={`https://www.google.com/maps?q=${lat},${lng}`}
+                                >
+                                  GPS {Number(lat).toFixed(5)},{" "}
+                                  {Number(lng).toFixed(5)}
+                                </a>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                </Container>
-              );
-            })}
-          </div>
+                  </Container>
+                );
+              })}
+            </div>
+          )}
           {!detailRows.length && (
             <p className="text-muted-foreground rounded-xl border p-5">
               Chưa có ca trong tháng này.

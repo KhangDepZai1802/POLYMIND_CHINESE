@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-SHIFT-LIST-EXCEL — đã sửa code, chờ QA admin — Codex — 2026-12-17. Hai chế độ xem chi tiết và xuất Excel theo tháng.
+
 > B2C-ADMIN-SHIFT-MANAGEMENT — migration đã áp production, chờ QA tài khoản admin — Codex — 2026-12-17. Quản lý ca làm từ bảng tổng hợp theo giáo viên.
 
 > B2C-SHIFT-FIELDS-MOBILE — đã sửa code, chờ QA Safari iPhone — Codex — 2026-12-17. Căn các ô chọn tháng, ngày và ca trên màn hình nhỏ.
@@ -1012,6 +1014,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-SHIFT-LIST-EXCEL-QA: dùng tài khoản admin chuyển thẻ/danh sách và tải Excel một tháng có ca.
+
 - B2C-ADMIN-SHIFT-MANAGEMENT-QA: dùng tài khoản admin kiểm tra bảng tổng hợp, luồng thêm/sửa/xóa và bổ sung. Migration đã áp production qua kết nối DB đã cấu hình.
 
 - B2C-SHIFT-FIELDS-MOBILE-QA: mở Đăng ký ca và Công của tôi trên iPhone để kiểm tra độ cao, khoảng hở và thao tác chọn ngày/tháng.
@@ -1516,6 +1520,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-SHIFT-LIST-EXCEL: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1469/1475 với 6 lỗi nền trong điểm danh mobile và bài tập.
+
 - B2C-ADMIN-SHIFT-MANAGEMENT: migration `20261217000001` đã có trong lịch sử production. Scoped dry-run báo up to date; các mục lịch sử cũ nằm ngoài phạm vi phát hành. Chưa QA bằng tài khoản admin thật. Full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1466/1472 với 6 lỗi nền trong điểm danh mobile và bài tập.
 
 - B2C-SHIFT-FIELDS-MOBILE: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
@@ -1719,6 +1725,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-SHIFT-LIST-EXCEL
+
+- Giữ thẻ chi tiết ca và thêm bảng theo từng giáo viên. Bảng tổng hợp có ngày công, đi trễ và thiếu checkpoint. Excel theo tháng có hai sheet và kiểm tra quyền quản lý.
+- Build Webpack, typecheck và 6/6 test tập trung đạt, gồm đọc lại workbook và chặn giáo viên truy cập API xuất.
 
 ### [2026-12-17] Codex — B2C-ADMIN-SHIFT-MANAGEMENT
 

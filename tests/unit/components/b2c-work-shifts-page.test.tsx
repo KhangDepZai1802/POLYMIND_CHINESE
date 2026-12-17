@@ -62,6 +62,7 @@ beforeEach(() => {
 it("admin sees shift payroll by actual check-in/out without the legacy tab", async () => {
   render(await WorkShiftsPage({ params: { month: "2026-12" }, mine: false }));
   expect(screen.getByRole("heading", { name: "Tổng hợp theo giáo viên" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Xuất Excel" })).toHaveAttribute("href", "/api/export/b2c-work-shifts?month=2026-12");
   expect(screen.getAllByText("3,95 giờ").length).toBeGreaterThan(0);
   expect(screen.queryByRole("link", { name: "Buổi dạy cũ" })).not.toBeInTheDocument();
   expect(screen.getAllByText("Cô Mai").length).toBeGreaterThan(0);
@@ -69,6 +70,13 @@ it("admin sees shift payroll by actual check-in/out without the legacy tab", asy
   expect(screen.queryByRole("heading", { name: /Chi tiết ca làm/ })).not.toBeInTheDocument();
   expect(mocks.signed).not.toHaveBeenCalled();
   expect(mocks.read).toHaveBeenCalledWith("read_b2c_work_shifts", { p_month: "2026-12-01", p_mine: false });
+});
+
+it("switches a teacher's shifts between cards and a table", async () => {
+  render(await WorkShiftsPage({ params: { month: "2026-12", teacher: "teacher-1", layout: "list" }, mine: false }));
+  expect(screen.getByRole("columnheader", { name: "Check-out" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Danh sách" })).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", { name: "Dạng thẻ" })).toHaveAttribute("href", "/admin/b2c/teaching?month=2026-12&teacher=teacher-1&layout=cards#shift-details");
 });
 
 it("renders and signs only the shifts for the selected teacher", async () => {

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { dateKeyInVN } from "@/lib/dates";
 import { permissionRpc } from "./permission-rpc";
 
 export type WorkShift = {
@@ -20,7 +21,7 @@ export type WorkShift = {
   salary?: number;
   hourly_rate?: number | null;
 };
-type WorkShiftSummary = {
+export type WorkShiftSummary = {
   teacher_id: string;
   teacher_name: string;
   shifts: number;
@@ -29,6 +30,34 @@ type WorkShiftSummary = {
   salary?: number;
 };
 type WorkShifts = { rows: WorkShift[]; summary: WorkShiftSummary[] };
+
+export function summarizeShiftAttendance(rows: WorkShift[], now: number) {
+  const attendance = new Map<
+    string,
+    { days: Set<string>; late: number; missedIn: number; missedOut: number }
+  >();
+  for (const row of rows) {
+    const stats = attendance.get(row.teacher_id) ?? {
+      days: new Set<string>(),
+      late: 0,
+      missedIn: 0,
+      missedOut: 0,
+    };
+    if (row.check_in_at && row.check_out_at)
+      stats.days.add(dateKeyInVN(row.starts_at));
+    if (
+      row.check_in_at &&
+      Date.parse(row.check_in_at) > Date.parse(row.starts_at)
+    )
+      stats.late++;
+    if (Date.parse(row.ends_at) <= now) {
+      if (!row.check_in_at) stats.missedIn++;
+      else if (!row.check_out_at) stats.missedOut++;
+    }
+    attendance.set(row.teacher_id, stats);
+  }
+  return attendance;
+}
 
 export function readWorkShifts(month: string, mine: boolean) {
   return permissionRpc<WorkShifts>("read_b2c_work_shifts", {
@@ -46,6 +75,12 @@ export async function signWorkShiftPhotos(rows: WorkShift[]) {
   if (!paths.length) return new Map<string, string>();
 
   const client = await createClient();
-  const { data } = await client.storage.from("b2c-shift-photos").createSignedUrls(paths, 300);
-  return new Map((data ?? []).filter((item) => item.signedUrl).map((item) => [item.path, item.signedUrl]));
+  const { data } = await client.storage
+    .from("b2c-shift-photos")
+    .createSignedUrls(paths, 300);
+  return new Map(
+    (data ?? [])
+      .filter((item) => item.signedUrl)
+      .map((item) => [item.path, item.signedUrl]),
+  );
 }

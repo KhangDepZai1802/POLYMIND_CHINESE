@@ -88,8 +88,9 @@ export function AdminWorkShiftDialog({
       setOpen(false);
       setManual(false);
       if (!removing) {
+        const layout = new URLSearchParams(window.location.search).get("layout");
         router.push(
-          `?month=${targetDate.slice(0, 7)}&teacher=${targetTeacher}#shift-details`,
+          `?month=${targetDate.slice(0, 7)}&teacher=${targetTeacher}${layout === "list" ? "&layout=list" : ""}#shift-details`,
         );
       }
       router.refresh();

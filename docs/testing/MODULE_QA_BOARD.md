@@ -452,3 +452,6 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 ### Quản trị ca làm theo giáo viên
 
 - Kiểm tra bảng chỉ tải chi tiết và ảnh sau khi chọn giáo viên. Tạo ca quá khứ với giờ thực tế, sửa lịch, thử ca trùng và xóa mềm có lý do. Kiểm tra tổng công và quyền giáo viên bị từ chối khi gọi RPC quản trị.
+### Chấm công B2C dạng danh sách và Excel
+
+- Chọn giáo viên, chuyển qua lại giữa thẻ và bảng. Xuất Excel theo tháng, kiểm tra số liệu ở hai sheet và xác nhận giáo viên không có quyền tải báo cáo quản trị.
