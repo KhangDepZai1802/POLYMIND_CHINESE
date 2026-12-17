@@ -1878,4 +1878,5 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [x] Áp migration production `20261216000002` cùng migration tài khoản B2C `20261216000001`; history 160/latest `20261216000002`, scoped dry-run lại báo up-to-date.
 - [ ] Chạy pgTAP khi có DB local, QA tài khoản giáo viên/admin và xác minh giao diện sau phát hành.
 - [x] Khôi phục lịch Công của tôi cho giáo viên, cho phép đổi tháng và quay về Đăng ký ca.
+- [x] Gom tổng quan, lịch và các buổi của ngày đang chọn vào màn Công của tôi. Mở chi tiết từng buổi từ danh sách.
 - [ ] QA thực tế hai mục Chấm công bằng tài khoản giáo viên.

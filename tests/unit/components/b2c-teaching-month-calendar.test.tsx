@@ -26,6 +26,8 @@ it("shows the teacher's own day and its recorded check-in without guessing absen
   expect(
     screen.getByText("Chưa check-out", { selector: "span" }),
   ).toBeVisible();
+  expect(screen.getByText("16:05")).not.toBeVisible();
+  fireEvent.click(screen.getByText("Lớp Sơ cấp"));
   expect(screen.getByText("16:05")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: /Ngày 17\/12/ }));
   expect(

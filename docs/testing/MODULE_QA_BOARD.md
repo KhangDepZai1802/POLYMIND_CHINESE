@@ -432,3 +432,8 @@ Bug:3thẻ tiền chỉ là div, click không mở danh sách. Codex Status: Fix
 
 - Codex đã sửa điều hướng giữa Đăng ký ca và Công của tôi. Đổi tháng giữ chế độ xem. Lịch buổi dạy chỉ đọc.
 - Kiểm tra tự động tập trung đạt 8/8. Chờ QA độc lập trên tài khoản giáo viên.
+
+### Bố cục Công của tôi
+
+- Kiểm tra trên điện thoại bằng tài khoản giáo viên: chuyển tháng, chọn ngày, mở buổi dạy, kiểm tra ảnh và vị trí nếu có, rồi quay về Đăng ký ca.
+- Kiểm thử UI kiểm tra chi tiết giờ vào chỉ hiện sau khi mở buổi và ngày trống có thông báo riêng.

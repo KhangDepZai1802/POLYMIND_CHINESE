@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { CalendarCheck, CalendarDays, Clock } from "lucide-react";
 import { formatInTimeZone } from "date-fns-tz";
 import { PageHeader } from "@/components/shared/page-header";
 import { Input } from "@/components/ui/input";
@@ -95,7 +96,7 @@ export async function B2CTeachingPage({
           }[]
         >("read_b2c_checkin_meetings")
       : [];
-  const paths = result.rows.flatMap((s) =>
+  const paths = (personalHistory ? monthRows : result.rows).flatMap((s) =>
     [s.check_in_photo, s.check_out_photo].filter((p): p is string =>
       Boolean(p),
     ),
@@ -108,6 +109,46 @@ export async function B2CTeachingPage({
       .filter((x) => x.signedUrl)
       .map((x) => [x.path, x.signedUrl]),
   );
+  if (personalHistory) {
+    return (
+      <div className="mx-auto w-full max-w-4xl min-w-0 space-y-4 pb-6" data-teaching-page>
+        <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-100 to-sky-50 p-4 sm:p-6 dark:from-blue-950 dark:to-sky-950">
+          <div className="relative z-10 pr-16 sm:pr-28">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">Chấm công</h1>
+            <p className="text-muted-foreground mt-1 text-sm sm:text-base">Ghi nhận thời gian dạy và công ca làm</p>
+          </div>
+          <div aria-hidden="true" className="absolute top-5 right-4 rotate-6 text-blue-500 sm:top-6 sm:right-8">
+            <CalendarCheck className="size-14 rounded-xl bg-white/85 p-2 shadow-sm sm:size-20 dark:bg-blue-900" />
+            <Clock className="absolute -right-2 -bottom-2 size-7 rounded-full bg-white p-0.5 ring-2 ring-blue-200 sm:size-9 dark:bg-blue-950 dark:ring-blue-800" />
+          </div>
+          <nav className="relative z-10 mt-4 grid max-w-sm grid-cols-2 gap-2" aria-label="Chế độ xem chấm công B2C">
+            <Link href={`/teacher/b2c-teaching?month=${month}`} className="bg-card hover:bg-muted flex min-h-11 items-center justify-center rounded-xl border px-2 text-center text-sm font-semibold">
+              Đăng ký ca
+            </Link>
+            <Link href={`/teacher/b2c-teaching?month=${month}&view=legacy`} aria-current="page" className="flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-2 text-center text-sm font-semibold text-white">
+              Công của tôi
+            </Link>
+          </nav>
+        </header>
+        <form method="get" className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:max-w-md">
+          <input type="hidden" name="view" value="legacy" />
+          <Input key={month} type="month" name="month" aria-label="Tháng chấm công" defaultValue={month} className="bg-card min-h-11 min-w-0 rounded-xl" />
+          <Button type="submit" variant="outline" className="min-h-11 rounded-xl border-blue-300 px-2.5 text-blue-700 sm:px-4 dark:text-blue-300">
+            <CalendarDays aria-hidden="true" className="hidden size-4 sm:block" />
+            Xem tháng
+          </Button>
+        </form>
+        <TeachingMonthCalendar
+          key={month}
+          month={month}
+          rows={monthRows}
+          canPay={canPay}
+          today={todayISO()}
+          photoUrls={Object.fromEntries(urls)}
+        />
+      </div>
+    );
+  }
   let options: {
     classes: { id: string; name: string }[];
     teachers: { id: string; full_name: string }[];
@@ -138,19 +179,6 @@ export async function B2CTeachingPage({
         title={mine ? "Chấm công" : "Buổi dạy cũ"}
         description="Dữ liệu buổi dạy trước khi chuyển sang đăng ký ca làm. Chấm công mới thực hiện tại mục Ca làm."
       />
-      {personalHistory && (
-        <nav
-          className="mb-5 flex flex-wrap gap-2"
-          aria-label="Chế độ xem chấm công B2C"
-        >
-          <Link href={`${base}?month=${month}`} className="rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted">
-            Đăng ký ca
-          </Link>
-          <Link href={`${base}?month=${month}&view=legacy`} aria-current="page" className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium">
-            Công của tôi
-          </Link>
-        </nav>
-      )}
       {!mine && (
         <nav
           className="mb-5 flex flex-wrap gap-2"
@@ -283,7 +311,7 @@ export async function B2CTeachingPage({
         method="get"
         className="mb-4 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex"
       >
-        {(!mine || personalHistory) && <input type="hidden" name="view" value={summaryView ? "legacy-summary" : "legacy"} />}
+        {!mine && <input type="hidden" name="view" value={summaryView ? "legacy-summary" : "legacy"} />}
         <Input
           type="month"
           name="month"

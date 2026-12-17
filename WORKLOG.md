@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TEACHER-WORK-HISTORY-UI — đã sửa giao diện, chờ QA trên điện thoại — Codex — 2026-12-17. Tổng quan tháng, lịch và chi tiết theo ngày trên cùng màn.
+
 > B2C-TEACHER-WORK-HISTORY-1 — đã sửa code, chờ QA tài khoản giáo viên — Codex — 2026-12-17. Khôi phục lịch công cá nhân bên cạnh đăng ký ca.
 
 > B2C-WORK-SHIFTS-1 — code hoàn thành, DB production đã cập nhật, chờ xác minh giao diện sau deploy — Codex — 2026-12-16. Giáo viên B2C tự đăng ký ca có hiệu lực ngay, chấm selfie/GPS, tính giờ thực tế; admin xem tổng hợp và bổ sung giá. B2B không đổi. Hai migration `20261216000001` và `20261216000002` đã áp đúng scoped dry-run; history 160/latest `20261216000002`, dry-run lại báo up-to-date. Build Webpack, typecheck, ESLint phần sửa và 33/33 test tập trung đạt. pgTAP và QA đăng nhập thật còn chờ; full lint/test có lỗi nền ngoài task. Giữ nguyên các file dirty đã có trước.
@@ -1000,6 +1002,8 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
+- B2C-TEACHER-WORK-HISTORY-UI-QA: kiểm tra lịch và mở chi tiết buổi dạy bằng tài khoản giáo viên trên điện thoại, gồm kiểm tra ảnh và vị trí nếu có.
+
 - B2C-TEACHER-WORK-HISTORY-1-QA: mở Chấm công bằng tài khoản giáo viên, đổi tháng trong Công của tôi, chọn ngày có bản ghi và quay về Đăng ký ca để đối chiếu danh sách ca tháng.
 
 - B2C-CLASS-TUITION-STRIPS-1-QA: sau push/deployment QA tab Học phí chi tiết lớp ở desktop/mobile; cùng học viên nhiều đợt phải tách rõ và thu dư không hiện nợ âm.
@@ -1494,6 +1498,8 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
+- B2C-TEACHER-WORK-HISTORY-UI: full lint vẫn có lỗi kiểu `Function` trong `class-workspace-read.ts:73`. Full Vitest đạt 1460/1466, cùng 6 lỗi nền trong điểm danh mobile và bài tập. Chưa QA giao diện bằng tài khoản giáo viên thật.
+
 - B2C-TEACHER-WORK-HISTORY-1: full lint còn lỗi kiểu `Function` trong `class-workspace-read.ts:73`; full Vitest đạt 1460/1466, 6 lỗi trong các bộ kiểm thử điểm danh mobile và bài tập. Build Webpack, typecheck và 8/8 test chấm công tập trung đạt. Chưa QA qua tài khoản thật.
 
 - B2C-WORK-SHIFTS-1 (2026-12-16): DB production đã áp hai migration sau khi user cho phép rõ; không còn blocker migration. Docker daemon và Postgres local không chạy nên pgTAP mới chưa thực thi; chưa QA đăng nhập thật hoặc xác nhận deployment. Full lint còn lỗi nền ngoài task; full Vitest còn 6 lỗi nền trong `b2c-attendance-mobile`/`b2c-homework` sau khi test liên quan được cập nhật.
@@ -1685,6 +1691,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-17] Codex — B2C-TEACHER-WORK-HISTORY-UI
+
+- Sắp lại tiêu đề, bộ chọn tháng, tổng quan và lịch. Chi tiết giờ vào/ra, ảnh và vị trí mở từ từng buổi dạy của ngày đã chọn.
+- Build Webpack, typecheck, lint phần sửa và 8/8 test chấm công đạt. Chưa xác minh giao diện bằng tài khoản thật.
 
 ### [2026-12-17] Codex — B2C-TEACHER-WORK-HISTORY-1
 
