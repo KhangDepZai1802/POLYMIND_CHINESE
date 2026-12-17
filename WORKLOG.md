@@ -38,7 +38,7 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
-> B2C-ADMIN-SHIFT-MANAGEMENT — đã sửa code, đang chờ liên kết Supabase và phát hành — Codex — 2026-12-17. Quản lý ca làm từ bảng tổng hợp theo giáo viên.
+> B2C-ADMIN-SHIFT-MANAGEMENT — migration đã áp production, chờ QA tài khoản admin — Codex — 2026-12-17. Quản lý ca làm từ bảng tổng hợp theo giáo viên.
 
 > B2C-SHIFT-FIELDS-MOBILE — đã sửa code, chờ QA Safari iPhone — Codex — 2026-12-17. Căn các ô chọn tháng, ngày và ca trên màn hình nhỏ.
 
@@ -1012,7 +1012,7 @@
 
 ## ➡️ VIỆC TIẾP THEO
 
-- B2C-ADMIN-SHIFT-MANAGEMENT-RELEASE: chạy scoped dry-run sau khi workspace được liên kết đúng project Supabase, áp migration quản lý ca rồi QA bảng tổng hợp và luồng thêm/sửa/xóa/bổ sung.
+- B2C-ADMIN-SHIFT-MANAGEMENT-QA: dùng tài khoản admin kiểm tra bảng tổng hợp, luồng thêm/sửa/xóa và bổ sung. Migration đã áp production qua kết nối DB đã cấu hình.
 
 - B2C-SHIFT-FIELDS-MOBILE-QA: mở Đăng ký ca và Công của tôi trên iPhone để kiểm tra độ cao, khoảng hở và thao tác chọn ngày/tháng.
 
@@ -1516,7 +1516,7 @@ Chạy: `npx supabase start` → `npx supabase db reset` → nạp `supabase/see
 
 ## ⛔ BLOCKERS
 
-- B2C-ADMIN-SHIFT-MANAGEMENT: dry-run báo `Cannot find project ref`; workspace chưa liên kết Supabase nên migration `20261217000001` chưa áp cloud. Docker daemon không chạy; các kiểm tra SQL ca làm đã chạy trên PostgreSQL nhúng với schema phụ trợ. Full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1466/1472 với 6 lỗi nền trong điểm danh mobile và bài tập.
+- B2C-ADMIN-SHIFT-MANAGEMENT: migration `20261217000001` đã có trong lịch sử production. Scoped dry-run báo up to date; các mục lịch sử cũ nằm ngoài phạm vi phát hành. Chưa QA bằng tài khoản admin thật. Full lint còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1466/1472 với 6 lỗi nền trong điểm danh mobile và bài tập.
 
 - B2C-SHIFT-FIELDS-MOBILE: lint toàn repo còn lỗi nền `class-workspace-read.ts:73`. Full Vitest đạt 1463/1469 với 6 lỗi nền trong điểm danh mobile và bài tập.
 
