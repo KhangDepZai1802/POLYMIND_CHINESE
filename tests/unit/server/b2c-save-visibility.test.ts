@@ -201,7 +201,7 @@ it("reports saved and rejected dates separately when registering multiple shifts
     end: "12:00",
   })).toEqual({
     saved: 1,
-    failed: [{ date: "2026-12-22", reason: "Ca bị trùng." }],
+    failed: [{ date: "2026-12-22", start: "08:00", end: "12:00", reason: "Ca bị trùng." }],
   });
   expect(mocks.permissionRpc).toHaveBeenNthCalledWith(1, "register_b2c_work_shift", {
     p_starts_at: "2026-12-21T01:00:00.000Z",
@@ -209,6 +209,24 @@ it("reports saved and rejected dates separately when registering multiple shifts
   });
   expect(mocks.permissionRpc).toHaveBeenCalledTimes(2);
   expect(mocks.revalidate).toHaveBeenCalledWith("/teacher", "layout");
+});
+
+it("registers a different time on each day in one request", async () => {
+  expect(await registerWorkShifts({
+    shifts: [
+      { date: "2026-12-27", start: "08:00", end: "12:00" },
+      { date: "2026-12-24", start: "17:00", end: "21:00" },
+      { date: "2026-12-27", start: "17:00", end: "21:00" },
+    ],
+  })).toEqual({ saved: 3, failed: [] });
+  expect(mocks.permissionRpc).toHaveBeenNthCalledWith(1, "register_b2c_work_shift", {
+    p_starts_at: "2026-12-24T10:00:00.000Z",
+    p_ends_at: "2026-12-24T14:00:00.000Z",
+  });
+  expect(mocks.permissionRpc).toHaveBeenNthCalledWith(3, "register_b2c_work_shift", {
+    p_starts_at: "2026-12-27T10:00:00.000Z",
+    p_ends_at: "2026-12-27T14:00:00.000Z",
+  });
 });
 
 it("passes manual hours and the reason to the admin RPC in Vietnam time", async () => {

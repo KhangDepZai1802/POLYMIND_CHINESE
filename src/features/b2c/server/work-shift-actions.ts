@@ -1,10 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import {
-  requireRole,
-  requireTeaching,
-} from "@/lib/auth/session";
+import { requireRole, requireTeaching } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { permissionRpc } from "./permission-rpc";
 import { revalidateB2CViews } from "./revalidate-views";
@@ -102,28 +99,52 @@ export async function registerWorkShift(input: unknown) {
   }
 }
 
+/**
+ * Đăng ký nhiều ca một lần. Nhận `{ shifts: [{ date, start, end }] }` (mỗi ca
+ * một ngày/giờ riêng) hoặc dạng cũ `{ dates, start, end }`. Ca lỗi không chặn
+ * các ca còn lại.
+ */
 export async function registerWorkShifts(input: unknown) {
   await requireTeaching();
   const parsed = z
-    .object({
-      dates: z.array(z.iso.date()).min(1).max(36),
-      start: shiftInput.shape.start,
-      end: shiftInput.shape.end,
-    })
+    .union([
+      z.object({ shifts: z.array(shiftInput).min(1).max(100) }),
+      z.object({
+        dates: z.array(z.iso.date()).min(1).max(36),
+        start: shiftInput.shape.start,
+        end: shiftInput.shape.end,
+      }),
+    ])
     .safeParse(input);
-  if (!parsed.success || parsed.data.end <= parsed.data.start)
+  const list = !parsed.success
+    ? []
+    : "shifts" in parsed.data
+      ? parsed.data.shifts
+      : parsed.data.dates.map((date) => ({
+          date,
+          start: (parsed.data as { start: string }).start,
+          end: (parsed.data as { end: string }).end,
+        }));
+  if (!list.length || list.some(({ start, end }) => end <= start))
     return { saved: 0, failed: [], error: "Chọn ngày và giờ ca hợp lệ." };
 
-  const { dates, start, end } = parsed.data;
-  const failed: { date: string; reason: string }[] = [];
+  const unique = [
+    ...new Map(
+      list.map((shift) => [`${shift.date} ${shift.start} ${shift.end}`, shift]),
+    ),
+  ]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, shift]) => shift);
+  const failed: { date: string; start: string; end: string; reason: string }[] =
+    [];
   let saved = 0;
-  for (const date of [...new Set(dates)].sort()) {
+  for (const shift of unique) {
     try {
-      await saveWorkShift({ date, start, end });
+      await saveWorkShift(shift);
       saved++;
     } catch (error) {
       failed.push({
-        date,
+        ...shift,
         reason:
           error instanceof Error ? error.message : "Không đăng ký được ca.",
       });

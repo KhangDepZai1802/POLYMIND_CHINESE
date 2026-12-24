@@ -1732,6 +1732,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 
 ## 📖 NHẬT KÝ SESSION
 
+### [2026-12-24] Claude — B2C-WORK-SHIFT-PRESETS-1
+- Form đăng ký ca dùng 7 khung giờ có màu (8h-17h, 13h-21h, 8h-12h + 17h-21h, 8h-12h, 13h-17h, 17h-21h, OFF) thay cho Ca sáng/Ca chiều, vẫn có "Chọn giờ khác". Thêm chế độ "Tự do": mỗi dòng một ngày với khung giờ riêng, "Thêm ngày" lấy ngày kế tiếp, OFF bỏ qua ngày. Khung sáng + tối tạo 2 ca.
+- `registerWorkShifts` nhận thêm `{ shifts: [{ date, start, end }] }` (giữ dạng `{ dates, start, end }`), lỗi trả về theo từng ca kèm giờ; "Thử lại" chỉ gửi ca lỗi. Không đổi DB/RPC.
+- Đã kiểm: typecheck, ESLint file sửa, 3 file test liên quan 34/34. Không chạy full suite theo yêu cầu user. Fixed — chờ xác minh độc lập (QA tài khoản giáo viên thật).
+
 ### [2026-12-17] Codex — B2C-SHIFT-DELEGATES
 
 - Thêm quyền riêng theo ID tài khoản cho Cô Thy và Cô Lê, mở quản lý ca trên route giáo viên. RPC kiểm tra lại quyền khi xem ca/ảnh, thêm/sửa/xóa, đặt đơn giá và xuất Excel.

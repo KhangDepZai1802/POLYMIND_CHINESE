@@ -1886,3 +1886,9 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [x] Admin chuyển chi tiết ca giữa thẻ và danh sách, xuất Excel tổng hợp và chi tiết theo tháng.
 - [x] Cấp quyền quản lý ca B2C riêng cho tài khoản Cô Thy và Cô Lê, kèm mục điều hướng giáo viên.
 - [ ] QA thực tế hai mục Chấm công bằng tài khoản giáo viên.
+
+## B2C-WORK-SHIFT-PRESETS-1 — 2026-12-24
+
+- [x] Đăng ký ca theo 7 khung giờ có sẵn ở mọi chế độ; khung sáng + tối tạo 2 ca.
+- [x] Chế độ Tự do: mỗi ngày một khung giờ hoặc giờ riêng, OFF bỏ qua ngày.
+- [ ] QA trên tài khoản giáo viên thật sau phát hành.
