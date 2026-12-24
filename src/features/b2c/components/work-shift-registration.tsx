@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CalendarDays, CalendarPlus, Clock, Plus, Trash2 } from "lucide-react";
+import { CalendarPlus, ChevronDown, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,19 +15,12 @@ import {
   priceWorkShift,
 } from "../server/work-shift-actions";
 
-const weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-const shortWeekdays = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
-const modeOptions = [
-  { value: "single", label: "Một ngày" },
-  { value: "week", label: "Theo tuần" },
-  { value: "range", label: "Nhiều ngày" },
-  { value: "free", label: "Tự do" },
-] as const;
-type Mode = (typeof modeOptions)[number]["value"];
 type Shift = { date: string; start: string; end: string };
+type Pick = { slot: string; start: string; end: string };
 
 /** Khung giờ chọn nhanh. Một khung có thể gồm nhiều ca (sáng + tối). */
 const SLOTS = [
+  { key: "off", label: "OFF", dot: "bg-gray-300", segs: [] },
   {
     key: "8-17",
     label: "8h - 17h",
@@ -67,27 +60,33 @@ const SLOTS = [
     dot: "bg-purple-200",
     segs: [["17:00", "21:00"]],
   },
-  { key: "off", label: "OFF", dot: "bg-gray-300", segs: [] },
 ] as const;
 const CUSTOM = "custom";
+const OFF: Pick = { slot: "off", start: "08:00", end: "12:00" };
+const PAGE_DAYS = 7;
+const MAX_DAYS = 36; // hôm nay + 35 ngày tới, khớp giới hạn của RPC
 
+const weekdayNames = [
+  "Chủ Nhật",
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+];
 const dateFormat = new Intl.DateTimeFormat("vi-VN", {
-  dateStyle: "short",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
   timeZone: "UTC",
 });
-const formatDate = (date: string) =>
-  dateFormat.format(new Date(date + "T00:00:00Z"));
+const toDate = (date: string) => new Date(date + "T00:00:00Z");
 
 function offsetDate(date: string, offset: number) {
-  const value = new Date(date + "T00:00:00Z");
-  if (Number.isNaN(value.getTime())) return date;
+  const value = toDate(date);
   value.setUTCDate(value.getUTCDate() + offset);
   return value.toISOString().slice(0, 10);
-}
-
-function weekdayOf(date: string) {
-  const value = new Date(date + "T00:00:00Z");
-  return Number.isNaN(value.getTime()) ? "" : shortWeekdays[value.getUTCDay()];
 }
 
 function timeMinutes(time: string) {
@@ -98,195 +97,74 @@ function timeMinutes(time: string) {
 const shiftHours = (s: Shift) =>
   (timeMinutes(s.end) - timeMinutes(s.start)) / 60;
 
-/** Các ca (giờ bắt đầu, kết thúc) của một lựa chọn khung giờ. */
-function segments(
-  slot: string,
-  start: string,
-  end: string,
-): [string, string][] {
-  if (slot === CUSTOM) return [[start, end]];
-  const found = SLOTS.find((item) => item.key === slot);
-  return found ? found.segs.map(([s, e]) => [s, e]) : [];
+function shiftsOf(date: string, pick: Pick): Shift[] {
+  if (pick.slot === CUSTOM) return [{ date, start: pick.start, end: pick.end }];
+  const slot = SLOTS.find((item) => item.key === pick.slot);
+  return (slot?.segs ?? []).map(([start, end]) => ({ date, start, end }));
 }
-
-function SlotPicker({
-  id,
-  label,
-  value,
-  allowOff,
-  onChange,
-}: {
-  id: string;
-  label: string;
-  value: string;
-  allowOff: boolean;
-  onChange: (value: string) => void;
-}) {
-  const slot = SLOTS.find((item) => item.key === value);
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="flex items-center gap-2">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "size-5 shrink-0 rounded-full border",
-            slot ? slot.dot : "bg-background border-dashed",
-          )}
-        />
-        <NativeSelect
-          id={id}
-          value={value}
-          className="px-2"
-          onChange={(e) => onChange(e.target.value)}
-        >
-          {SLOTS.filter((item) => allowOff || item.key !== "off").map(
-            (item) => (
-              <option key={item.key} value={item.key}>
-                {item.label}
-              </option>
-            ),
-          )}
-          <option value={CUSTOM}>Chọn giờ khác</option>
-        </NativeSelect>
-      </div>
-    </div>
-  );
-}
-
-type Row = {
-  id: number;
-  date: string;
-  slot: string;
-  start: string;
-  end: string;
-};
 
 export function WorkShiftRegistration({
   initialDate,
 }: {
   initialDate: string;
 }) {
-  const [mode, setMode] = useState<Mode>("single");
-  const [date, setDate] = useState(initialDate);
-  const [endDate, setEndDate] = useState(initialDate);
-  const [days, setDays] = useState([0, 1, 2, 3, 4]);
-  const [start, setStart] = useState("08:00");
-  const [end, setEnd] = useState("12:00");
-  const [slot, setSlot] = useState("8-12");
-  const [rows, setRows] = useState<Row[]>(() => [
-    { id: 0, date: initialDate, slot: "8-12", start: "08:00", end: "12:00" },
-  ]);
-  const lastRowId = useRef(0);
+  const [shown, setShown] = useState(PAGE_DAYS);
+  const [picks, setPicks] = useState<Record<string, Pick>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [retryShifts, setRetryShifts] = useState<Shift[]>([]);
   const router = useRouter();
-  const limit = offsetDate(initialDate, 35);
-  const weekStart = date
-    ? offsetDate(date, -((new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7))
-    : "";
-  const dates: string[] = [];
-  if (date && mode !== "free") {
-    if (mode === "single") dates.push(date);
-    if (mode === "week") {
-      dates.push(...[...days].sort().map((day) => offsetDate(weekStart, day)));
-    }
-    if (mode === "range") {
-      for (
-        let day = date;
-        day <= endDate && day <= limit;
-        day = offsetDate(day, 1)
-      )
-        dates.push(day);
-    }
-  }
-  const inWindow = (day: string) => day >= initialDate && day <= limit;
-  const eligibleDates = dates.filter(inWindow);
-  const shifts: Shift[] =
-    mode === "free"
-      ? rows.flatMap((row) =>
-          row.date
-            ? segments(row.slot, row.start, row.end).map(([s, e]) => ({
-                date: row.date,
-                start: s,
-                end: e,
-              }))
-            : [],
-        )
-      : eligibleDates.flatMap((day) =>
-          segments(slot, start, end).map(([s, e]) => ({
-            date: day,
-            start: s,
-            end: e,
-          })),
-        );
-  const plannedShifts = retryShifts.length ? retryShifts : shifts;
-  const plannedDays = new Set(plannedShifts.map((s) => s.date)).size;
-  const totalHours = plannedShifts.reduce((sum, s) => sum + shiftHours(s), 0);
-  const allValid = plannedShifts.every((s) => {
+
+  const days = Array.from({ length: shown }, (_, i) =>
+    offsetDate(initialDate, i),
+  );
+  const shifts = days.flatMap((day) => shiftsOf(day, picks[day] ?? OFF));
+  const totalHours = shifts.reduce((sum, s) => sum + shiftHours(s), 0);
+  const invalid = shifts.some((s) => {
     const hours = shiftHours(s);
-    return hours > 0 && hours <= 12 && inWindow(s.date);
+    return !(hours > 0 && hours <= 12);
   });
-  const hourLabel = (value: number) =>
-    value.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " giờ";
 
-  function resetFeedback() {
-    setError("");
-    setRetryShifts([]);
-  }
-
-  function updateRow(id: number, patch: Partial<Row>) {
-    setRows((current) =>
-      current.map((row) => (row.id === id ? { ...row, ...patch } : row)),
-    );
-    resetFeedback();
-  }
-
-  function addRow() {
-    setRows((current) => {
-      const last = current.at(-1);
-      lastRowId.current += 1;
-      return [
-        ...current,
-        {
-          id: lastRowId.current,
-          date: last ? offsetDate(last.date, 1) : initialDate,
-          slot: last?.slot ?? "8-12",
-          start: last?.start ?? "08:00",
-          end: last?.end ?? "12:00",
-        },
-      ];
+  function setPick(day: string, patch: Partial<Pick>) {
+    setPicks((current) => ({
+      ...current,
+      [day]: { ...(current[day] ?? OFF), ...patch },
+    }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[day];
+      return next;
     });
-    resetFeedback();
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setError("");
     try {
-      const result = await registerWorkShifts({ shifts: plannedShifts });
+      const result = await registerWorkShifts({ shifts });
       if (result.saved) {
         toast.success(`Đã đăng ký ${result.saved} ca.`);
         router.refresh();
       }
-      setRetryShifts(
-        result.failed.map(({ date, start, end }) => ({ date, start, end })),
-      );
-      if (result.error) setError(result.error);
-      else if (result.failed.length) {
-        setError(
-          result.failed
-            .map(
-              ({ date, start, end, reason }) =>
-                `${formatDate(date)} ${start}–${end}: ${reason}`,
-            )
-            .join("\n"),
-        );
+      if (result.error && !result.failed.length) {
+        toast.error(result.error);
+        return;
       }
+      // Ngày lưu xong trở về OFF; ngày có ca lỗi giữ lựa chọn và hiện lý do.
+      const failedDays: Record<string, string> = {};
+      for (const { date, start, end, reason } of result.failed)
+        failedDays[date] = [failedDays[date], `${start}–${end}: ${reason}`]
+          .filter(Boolean)
+          .join("\n");
+      setErrors(failedDays);
+      setPicks((current) =>
+        Object.fromEntries(
+          Object.entries(current).filter(([day]) => day in failedDays),
+        ),
+      );
+      if (result.failed.length)
+        toast.error(`${result.failed.length} ca chưa đăng ký được.`);
     } catch {
-      setError(
+      toast.error(
         "Không nhận được kết quả đăng ký. Tải lại lịch để kiểm tra các ca đã lưu.",
       );
       router.refresh();
@@ -305,341 +183,135 @@ export function WorkShiftRegistration({
         <CalendarPlus aria-hidden="true" className="size-5 text-blue-600" />{" "}
         Đăng ký ca làm
       </h2>
-      <fieldset
-        disabled={busy}
-        className="min-w-0 space-y-4 p-4"
-        onChange={resetFeedback}
-      >
-        <div
-          role="group"
-          aria-label="Hình thức đăng ký"
-          className="bg-muted grid grid-cols-4 gap-1 rounded-xl p-1"
-        >
-          {modeOptions.map(({ value, label }) => (
-            <Button
-              key={value}
-              type="button"
-              variant={mode === value ? "default" : "ghost"}
-              aria-pressed={mode === value}
-              className="min-h-10 min-w-0 px-1 text-xs sm:text-sm"
-              onClick={() => {
-                setMode(value);
-                resetFeedback();
-              }}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-        {mode === "free" ? (
-          <div className="space-y-3">
-            <p className="text-muted-foreground text-xs">
-              Mỗi dòng một ngày, chọn khung giờ riêng cho từng ngày.
-            </p>
-            <ul className="space-y-3">
-              {rows.map((row, index) => (
-                <li
-                  key={row.id}
-                  className="grid grid-cols-[1fr_1fr_auto] items-end gap-2 rounded-xl border p-2.5"
-                >
-                  <div className="min-w-0 space-y-1.5">
-                    <Label htmlFor={`shift-row-date-${row.id}`}>
-                      Ngày {index + 1}
-                      {row.date && (
-                        <span className="text-muted-foreground font-normal">
-                          {" "}
-                          · {weekdayOf(row.date)}
-                        </span>
-                      )}
-                    </Label>
-                    <Input
-                      id={`shift-row-date-${row.id}`}
-                      type="date"
-                      data-teaching-picker=""
-                      min={initialDate}
-                      max={limit}
-                      className="px-2.5 py-0"
-                      required
-                      value={row.date}
-                      onChange={(e) =>
-                        updateRow(row.id, { date: e.target.value })
-                      }
-                    />
-                  </div>
-                  <SlotPicker
-                    id={`shift-row-slot-${row.id}`}
-                    label="Khung giờ"
-                    value={row.slot}
-                    allowOff
-                    onChange={(value) => updateRow(row.id, { slot: value })}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Xóa ngày ${index + 1}`}
-                    disabled={rows.length === 1}
-                    onClick={() => {
-                      setRows((current) =>
-                        current.filter((item) => item.id !== row.id),
-                      );
-                      resetFeedback();
-                    }}
-                  >
-                    <Trash2 aria-hidden="true" className="size-4" />
-                  </Button>
-                  {row.slot === CUSTOM && (
-                    <div className="col-span-2 grid grid-cols-2 gap-2">
-                      <div className="min-w-0 space-y-1.5">
-                        <Label htmlFor={`shift-row-start-${row.id}`}>
-                          Giờ bắt đầu
-                        </Label>
-                        <Input
-                          id={`shift-row-start-${row.id}`}
-                          type="time"
-                          data-teaching-picker=""
-                          className="px-2.5 py-0"
-                          required
-                          value={row.start}
-                          onChange={(e) =>
-                            updateRow(row.id, { start: e.target.value })
-                          }
-                        />
-                      </div>
-                      <div className="min-w-0 space-y-1.5">
-                        <Label htmlFor={`shift-row-end-${row.id}`}>
-                          Giờ kết thúc
-                        </Label>
-                        <Input
-                          id={`shift-row-end-${row.id}`}
-                          type="time"
-                          data-teaching-picker=""
-                          className="px-2.5 py-0"
-                          required
-                          value={row.end}
-                          onChange={(e) =>
-                            updateRow(row.id, { end: e.target.value })
-                          }
-                        />
-                      </div>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <Button type="button" variant="outline" onClick={addRow}>
-              <Plus aria-hidden="true" className="size-4" /> Thêm ngày
-            </Button>
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 items-end gap-2.5">
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="shift-date">
-                  {mode === "single"
-                    ? "Ngày làm"
-                    : mode === "week"
-                      ? "Chọn ngày trong tuần"
-                      : "Từ ngày"}
-                </Label>
-                <Input
-                  id="shift-date"
-                  type="date"
-                  data-teaching-picker=""
-                  min={initialDate}
-                  max={limit}
-                  className="px-2.5 py-0"
-                  required
-                  value={date}
-                  onChange={(e) => {
-                    setDate(e.target.value);
-                    if (e.target.value > endDate) setEndDate(e.target.value);
-                  }}
-                />
-              </div>
-              {mode === "single" ? (
-                <SlotPicker
-                  id="shift-preset"
-                  label="Ca làm"
-                  value={slot}
-                  allowOff={false}
-                  onChange={setSlot}
-                />
-              ) : (
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="shift-end-date">Đến ngày</Label>
-                  <Input
-                    id="shift-end-date"
-                    type="date"
-                    data-teaching-picker=""
-                    min={date}
-                    max={limit}
-                    className="px-2.5 py-0"
-                    required
-                    readOnly={mode === "week"}
-                    value={
-                      mode === "week"
-                        ? weekStart
-                          ? offsetDate(weekStart, 6)
-                          : ""
-                        : endDate
-                    }
-                    onChange={(e) => setEndDate(e.target.value)}
-                  />
-                </div>
-              )}
-            </div>
-            {mode === "week" && (
-              <div
-                role="group"
-                aria-label="Chọn các ngày làm việc"
-                className="grid grid-cols-7 gap-1"
+      <fieldset disabled={busy} className="min-w-0 space-y-3 p-4">
+        <ul className="space-y-3">
+          {days.map((day) => {
+            const pick = picks[day] ?? OFF;
+            const slot = SLOTS.find((item) => item.key === pick.slot);
+            const off = pick.slot === "off";
+            return (
+              <li
+                key={day}
+                className={cn(
+                  "space-y-3 rounded-2xl border p-3.5",
+                  off
+                    ? "bg-background"
+                    : "border-blue-200 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-950/40",
+                )}
               >
-                {weekdays.map((label, index) => (
-                  <Button
-                    key={label}
-                    type="button"
-                    variant={days.includes(index) ? "default" : "secondary"}
-                    aria-pressed={days.includes(index)}
-                    className="min-h-11 min-w-0 px-0 text-xs sm:text-sm"
-                    onClick={() => {
-                      setDays(
-                        days.includes(index)
-                          ? days.filter((day) => day !== index)
-                          : [...days, index],
-                      );
-                      resetFeedback();
-                    }}
+                <Label htmlFor={`shift-day-${day}`} className="block">
+                  <span className="block font-semibold">
+                    {weekdayNames[toDate(day).getUTCDay()]}
+                  </span>
+                  <span className="text-muted-foreground block text-sm font-medium">
+                    {dateFormat.format(toDate(day))}
+                  </span>
+                </Label>
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 rounded-full border",
+                      slot ? slot.dot : "bg-background border-dashed",
+                    )}
+                  />
+                  <NativeSelect
+                    id={`shift-day-${day}`}
+                    value={pick.slot}
+                    className={cn(
+                      "h-11 appearance-none pr-9 pl-9 text-base font-semibold",
+                      off && "text-muted-foreground",
+                    )}
+                    onChange={(e) => setPick(day, { slot: e.target.value })}
                   >
-                    {label}
-                  </Button>
-                ))}
-              </div>
-            )}
-            {mode !== "single" && (
-              <SlotPicker
-                id="shift-preset"
-                label="Ca làm"
-                value={slot}
-                allowOff={false}
-                onChange={setSlot}
-              />
-            )}
-            {slot === CUSTOM && (
-              <div className="grid grid-cols-2 items-end gap-2.5">
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="shift-start">Giờ bắt đầu</Label>
-                  <Input
-                    id="shift-start"
-                    type="time"
-                    data-teaching-picker=""
-                    className="px-2.5 py-0"
-                    required
-                    value={start}
-                    onChange={(e) => setStart(e.target.value)}
+                    {SLOTS.map((item) => (
+                      <option key={item.key} value={item.key}>
+                        {item.label}
+                      </option>
+                    ))}
+                    <option value={CUSTOM}>Chọn giờ khác…</option>
+                  </NativeSelect>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
                   />
                 </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="shift-end">Giờ kết thúc</Label>
-                  <Input
-                    id="shift-end"
-                    type="time"
-                    data-teaching-picker=""
-                    className="px-2.5 py-0"
-                    required
-                    value={end}
-                    onChange={(e) => setEnd(e.target.value)}
-                  />
-                </div>
-              </div>
-            )}
-          </>
-        )}
-        {mode !== "single" && (
-          <>
-            <div className="space-y-2 rounded-xl bg-blue-50 p-3 text-sm dark:bg-blue-950">
-              <h3 className="font-semibold">Thông tin đăng ký</h3>
-              <dl className="grid grid-cols-3 gap-2">
-                {[
-                  ["Số ngày", plannedDays + " ngày"],
-                  ["Số ca làm", plannedShifts.length + " ca"],
-                  [
-                    "Tổng dự kiến",
-                    totalHours > 0 ? hourLabel(totalHours) : "—",
-                  ],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt className="text-muted-foreground text-xs">{label}</dt>
-                    <dd className="mt-1 font-semibold">{value}</dd>
+                {pick.slot === CUSTOM && (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="min-w-0 space-y-1.5">
+                      <Label htmlFor={`shift-start-${day}`}>Giờ bắt đầu</Label>
+                      <Input
+                        id={`shift-start-${day}`}
+                        type="time"
+                        data-teaching-picker=""
+                        className="px-2.5 py-0"
+                        required
+                        value={pick.start}
+                        onChange={(e) =>
+                          setPick(day, { start: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div className="min-w-0 space-y-1.5">
+                      <Label htmlFor={`shift-end-${day}`}>Giờ kết thúc</Label>
+                      <Input
+                        id={`shift-end-${day}`}
+                        type="time"
+                        data-teaching-picker=""
+                        className="px-2.5 py-0"
+                        required
+                        value={pick.end}
+                        onChange={(e) => setPick(day, { end: e.target.value })}
+                      />
+                    </div>
                   </div>
-                ))}
-              </dl>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-sm font-semibold">Danh sách ca sẽ đăng ký</h3>
-              {plannedShifts.length ? (
-                <ul className="max-h-44 divide-y overflow-auto rounded-xl border text-sm">
-                  {plannedShifts.map((shift) => (
-                    <li
-                      key={`${shift.date}-${shift.start}-${shift.end}`}
-                      className="flex items-center justify-between gap-2 px-3 py-2.5"
-                    >
-                      <span className="flex items-center gap-2">
-                        <CalendarDays
-                          aria-hidden="true"
-                          className="size-4 text-blue-600"
-                        />
-                        {weekdayOf(shift.date)}, {formatDate(shift.date)}
-                      </span>
-                      <span className="font-medium">
-                        {shift.start} – {shift.end}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground text-sm">
-                  Chưa có ca làm hợp lệ trong các ngày đã chọn.
-                </p>
-              )}
-              {eligibleDates.length < dates.length && (
-                <p className="text-muted-foreground text-xs">
-                  Chỉ hiển thị ngày từ hôm nay đến 35 ngày tới.
-                </p>
-              )}
-            </div>
-          </>
+                )}
+                {errors[day] && (
+                  <p
+                    role="alert"
+                    className="text-destructive text-sm whitespace-pre-line"
+                  >
+                    {errors[day]}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {shown < MAX_DAYS && (
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => setShown((n) => Math.min(n + PAGE_DAYS, MAX_DAYS))}
+          >
+            <Plus aria-hidden="true" className="size-4" /> Xem thêm{" "}
+            {Math.min(PAGE_DAYS, MAX_DAYS - shown)} ngày
+          </Button>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
-            <Clock aria-hidden="true" className="size-4" />
-            {mode === "single" && slot !== CUSTOM
-              ? plannedShifts.map((s) => `${s.start} – ${s.end}`).join(", ")
-              : "Tối đa 12 giờ mỗi ca."}
+        <div className="bg-card sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+          <p className="text-muted-foreground text-sm">
+            {shifts.length
+              ? `${shifts.length} ca · ${totalHours.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} giờ`
+              : "Chọn khung giờ cho ngày muốn làm."}
+            {invalid && (
+              <span className="text-destructive block text-xs">
+                Giờ kết thúc phải sau giờ bắt đầu, tối đa 12 giờ mỗi ca.
+              </span>
+            )}
           </p>
           <Button
             type="submit"
-            disabled={busy || !plannedShifts.length || !allValid}
-            className="h-10 gap-1.5 px-2.5 text-xs sm:px-3 sm:text-sm"
+            disabled={busy || !shifts.length || invalid}
+            className="h-10 gap-1.5"
           >
-            <Plus aria-hidden="true" className="size-4" />
             {busy
               ? "Đang lưu…"
-              : retryShifts.length
-                ? `Thử lại ${retryShifts.length} ca`
-                : mode === "single"
-                  ? "Đăng ký ca"
-                  : `Xác nhận đăng ký ${plannedShifts.length} ca`}
+              : shifts.length
+                ? `Đăng ký ${shifts.length} ca`
+                : "Đăng ký ca"}
           </Button>
         </div>
-        {error && (
-          <p
-            role="alert"
-            className="text-destructive max-h-36 overflow-auto text-sm whitespace-pre-line"
-          >
-            {error}
-          </p>
-        )}
       </fieldset>
     </form>
   );

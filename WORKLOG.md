@@ -1732,6 +1732,10 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 
 ## 📖 NHẬT KÝ SESSION
 
+### [2026-12-24] Claude — B2C-WORK-SHIFT-DAY-LIST-1
+- Gộp 4 chế độ đăng ký ca (Một ngày/Theo tuần/Nhiều ngày/Tự do) thành một danh sách ngày liên tiếp từ hôm nay: mỗi thẻ ghi thứ + ngày, ô chọn mặc định OFF, 6 khung giờ có màu và "Chọn giờ khác". Hiện 7 ngày, "Xem thêm" tới 35 ngày tới. Đăng ký mọi ngày không OFF trong một lần; ngày lưu xong về OFF, ngày lỗi giữ lựa chọn và hiện lý do ngay dưới thẻ. Không đổi server/DB.
+- Đã kiểm: typecheck, ESLint file sửa, 2 file test liên quan 9/9. Không chạy full suite theo yêu cầu user. Fixed — chờ xác minh độc lập (QA tài khoản giáo viên thật trên mobile).
+
 ### [2026-12-24] Claude — B2C-WORK-SHIFT-PRESETS-1
 - Form đăng ký ca dùng 7 khung giờ có màu (8h-17h, 13h-21h, 8h-12h + 17h-21h, 8h-12h, 13h-17h, 17h-21h, OFF) thay cho Ca sáng/Ca chiều, vẫn có "Chọn giờ khác". Thêm chế độ "Tự do": mỗi dòng một ngày với khung giờ riêng, "Thêm ngày" lấy ngày kế tiếp, OFF bỏ qua ngày. Khung sáng + tối tạo 2 ca.
 - `registerWorkShifts` nhận thêm `{ shifts: [{ date, start, end }] }` (giữ dạng `{ dates, start, end }`), lỗi trả về theo từng ca kèm giờ; "Thử lại" chỉ gửi ca lỗi. Không đổi DB/RPC.

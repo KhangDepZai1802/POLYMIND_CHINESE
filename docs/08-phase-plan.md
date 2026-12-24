@@ -1892,3 +1892,8 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 - [x] Đăng ký ca theo 7 khung giờ có sẵn ở mọi chế độ; khung sáng + tối tạo 2 ca.
 - [x] Chế độ Tự do: mỗi ngày một khung giờ hoặc giờ riêng, OFF bỏ qua ngày.
 - [ ] QA trên tài khoản giáo viên thật sau phát hành.
+
+## B2C-WORK-SHIFT-DAY-LIST-1 — 2026-12-24
+
+- [x] Đăng ký ca dạng danh sách ngày (mặc định OFF), mỗi ngày chọn khung giờ hoặc giờ riêng, đăng ký một lần.
+- [ ] QA trên tài khoản giáo viên thật (mobile) sau phát hành.
