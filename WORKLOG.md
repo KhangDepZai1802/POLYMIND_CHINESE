@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TUITION-REMINDER-1 — code trên nhánh `feat/b2c-tuition-reminders`, CHƯA áp migration cloud — Claude — 2026-12-25. Nhắc học phí trước 7 ngày ở Việc hôm nay và chuông trong app, thêm đợt mới phải nhập hạn mới. Phải áp `20261225000001` TRƯỚC khi merge/deploy vì nút thêm đợt mới gọi RPC mới.
+
 > B2B-ATTENDANCE-REPORT-LINK-1 — push main theo yêu cầu user — Claude — 2026-12-25. Lưu điểm danh B2B xong thì làm mới hàng đợi báo cáo và hiện nút "Làm báo cáo buổi này" khi cả lớp đã lưu điểm danh và buổi còn cần báo cáo. Không đổi DB/quyền. Typecheck, ESLint file sửa và test tập trung đạt; không chạy full suite. Chưa QA đăng nhập thật.
 
 > B2C-SHIFT-DELEGATES — quyền đã áp production, giao diện chờ phát hành — Codex — 2026-12-17. Quản lý ca riêng cho Cô Thy và Cô Lê.
@@ -1733,6 +1735,12 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-25] Claude — B2C-TUITION-REMINDER-1
+- **Làm được:** Việc hôm nay tách sắp đến hạn/hôm nay/quá hạn và nhóm thiếu ngày hết học phí; trang Học phí có bộ lọc tương ứng; chuông báo từng học viên khi còn 7 ngày và khi đến hạn, mỗi mốc một lần; thêm đợt mới dời hạn trong cùng transaction.
+- **Migration/data impact:** `20261225000001` thêm RPC `start_b2c_tuition_period_with_end_date`, hàm `app.run_b2c_tuition_reminders`, job pg_cron mỗi giờ, trường `class_status` ở hai RPC đọc học phí. Chưa áp cloud.
+- **Đã test:** typecheck, ESLint file sửa, test tập trung; test DB mới 20/20 trên Postgres 17 tạm với stub Supabase/pg_cron và bản rút gọn pgTAP, chưa chạy trên Supabase thật. Không chạy full suite.
+- **Next action:** dry-run, áp migration, merge/deploy, QA đăng nhập.
 
 ### [2026-12-25] Claude — B2B-ATTENDANCE-REPORT-LINK-1
 - **Làm được:** giáo viên báo đã điểm danh nhưng không thấy báo cáo. Đọc cloud READ ONLY: điểm danh đã đủ, buổi có trong hàng đợi dưới quyền giáo viên; chưa xác nhận được màn hình thực tế (khả năng trang cũ). Thêm revalidate `/teacher/reports` và nút sang báo cáo sau khi lưu.

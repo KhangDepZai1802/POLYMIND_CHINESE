@@ -142,6 +142,7 @@ function TuitionPackageForm({
   const [adjustmentReason, setAdjustmentReason] = useState(
     isNewPeriod ? "Tạo đợt học phí mới" : "",
   );
+  const [tuitionEndDate, setTuitionEndDate] = useState("");
   const [requestId] = useState(() => (isNewPeriod ? crypto.randomUUID() : ""));
   const calculatedTotal =
     sessions === "" || price === "" || discount === ""
@@ -205,6 +206,28 @@ function TuitionPackageForm({
           onChange={(e) => setSessions(e.target.value)}
         />
       </div>
+      {isNewPeriod && (
+        <div className="space-y-2">
+          <Label htmlFor={`end-date-${key}`}>Ngày hết học phí mới *</Label>
+          <Input
+            id={`end-date-${key}`}
+            name="tuition_end_date"
+            type="date"
+            required
+            value={tuitionEndDate}
+            onChange={(e) => setTuitionEndDate(e.target.value)}
+            aria-describedby={`end-date-hint-${key}`}
+          />
+          <p
+            id={`end-date-hint-${key}`}
+            className="text-muted-foreground text-sm"
+          >
+            {row.tuition_end_date &&
+              `Hạn hiện tại: ${row.tuition_end_date.split("-").reverse().join("/")}. `}
+            Hệ thống nhắc trước 7 ngày theo ngày này.
+          </p>
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor={`price-${key}`}>Đơn giá / buổi (VNĐ) *</Label>
         <Input

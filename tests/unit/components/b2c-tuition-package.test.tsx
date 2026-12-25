@@ -263,6 +263,9 @@ describe("B2C separate tuition periods", () => {
     fireEvent.change(screen.getByLabelText("Lý do chiết khấu *"), {
       target: { value: "Ưu đãi đợt mới" },
     });
+    fireEvent.change(screen.getByLabelText("Ngày hết học phí mới *"), {
+      target: { value: "2027-03-31" },
+    });
   }
 
   it("prefills editable new-period prices and keeps prior payments as separate context", async () => {
@@ -297,6 +300,7 @@ describe("B2C separate tuition periods", () => {
       expected_due: "3695000",
       expected_paid: "3695000",
       request_id: expect.any(String),
+      tuition_end_date: "2027-03-31",
     });
     expect(payload).not.toHaveProperty("package_id");
     expect(mocks.save).not.toHaveBeenCalled();
@@ -358,6 +362,7 @@ describe("B2C separate tuition periods", () => {
     expect(screen.getByLabelText("Số buổi *")).toHaveValue(32);
     expect(screen.getByLabelText("Chiết khấu (VNĐ)")).toHaveValue(145000);
     expect(screen.queryByText(/Đợt mới đã thu/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Ngày hết học phí mới *")).toBeNull();
     fireEvent.change(screen.getByLabelText("Lý do điều chỉnh *"), {
       target: { value: "Sửa ghi chú đợt cũ" },
     });

@@ -1,8 +1,9 @@
 import type { B2CTuitionRow } from "../tuition-schema";
+import { tuitionDueState } from "./tuition-due";
 import { B2C_STUDENT_STATUS_LABELS, type B2CStudentStatus } from "./student-status";
 export type TuitionArchiveMetadata = { student_archived_at: string | null };
-export type TuitionDashboardRow = B2CTuitionRow & TuitionArchiveMetadata & { class_id: string; enrollment_date: string | null; tuition_end_date: string | null; status: string; paid_by_month?: Record<string, number> };
-export type TuitionStatusFilter = "all" | "debt" | "renewal" | "unconfigured" | "paid";
+export type TuitionDashboardRow = B2CTuitionRow & TuitionArchiveMetadata & { class_id: string; enrollment_date: string | null; tuition_end_date: string | null; status: string; class_status?: string; paid_by_month?: Record<string, number> };
+export type TuitionStatusFilter = "all" | "debt" | "due" | "missing_end_date" | "renewal" | "unconfigured" | "paid";
 export type TuitionEnrollmentScope = "current" | "history" | "all";
 
 export function tuitionRowKey(row: Pick<B2CTuitionRow, "package_id" | "enrollment_id">) {
@@ -29,10 +30,25 @@ export function assertTuitionArchiveMetadata(rows: B2CTuitionRow[]): asserts row
 export function needsRenewal(row: TuitionDashboardRow, today: string) {
   return row.is_current !== false && isCurrentTuitionEnrollment(row) && row.status !== "on_hold" && (row.status === "awaiting_renewal" || !!row.tuition_end_date && row.tuition_end_date <= today);
 }
+// Same population as the daily reminder: active class, open enrollment, current period.
+function isReminderEnrollment(row: TuitionDashboardRow) {
+  return row.is_current !== false && isCurrentTuitionEnrollment(row) && row.status !== "on_hold" && (row.class_status ?? "active") === "active";
+}
+export function tuitionReminderState(row: TuitionDashboardRow, today: string) {
+  if (!isReminderEnrollment(row)) return null;
+  return row.tuition_end_date ? tuitionDueState(row.tuition_end_date, today) : "missing" as const;
+}
+export function parseTuitionStatus(value: unknown): TuitionStatusFilter {
+  return value === "due" || value === "missing_end_date" ? value : "all";
+}
 export function needsTuitionAttention(row: TuitionDashboardRow, today: string) {
   return row.balance > 0 || needsRenewal(row, today);
 }
 export function tuitionStatusMatches(row: TuitionDashboardRow, filter: TuitionStatusFilter, today: string) {
+  if (filter === "due" || filter === "missing_end_date") {
+    const state = tuitionReminderState(row, today);
+    return filter === "due" ? state !== null && state !== "missing" : state === "missing";
+  }
   return filter === "all" || (filter === "debt" && row.balance > 0) || (filter === "renewal" && needsRenewal(row, today)) || (filter === "unconfigured" && !row.package_id) || (filter === "paid" && !!row.package_id && row.balance <= 0);
 }
 export function tuitionReceiptMonthMatches(row: TuitionDashboardRow, month: string) {

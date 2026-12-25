@@ -68,6 +68,7 @@ export type B2CTuitionRow = {
   total_due_override?: number | null;
   paid_amount: number;
   balance: number;
+  tuition_end_date?: string | null;
 };
 
 export const b2cCorrectionSchema = z

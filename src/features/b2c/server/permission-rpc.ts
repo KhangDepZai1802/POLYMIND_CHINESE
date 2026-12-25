@@ -44,6 +44,7 @@ type PermissionRpc =
   | "save_b2c_tuition_package_amounts"
   | "save_b2c_tuition_period_amounts"
   | "start_b2c_tuition_period_amounts"
+  | "start_b2c_tuition_period_with_end_date"
   | "archive_b2c_admission"
   | "read_b2c_nps_admin"
   | "find_b2c_nps_classes"

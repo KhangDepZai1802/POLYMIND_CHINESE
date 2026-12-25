@@ -1,10 +1,12 @@
 import type { Database } from "@/types/database";
+import { tuitionDueState, type TuitionDueState } from "./tuition-due";
 
 type Row<T extends keyof Database["public"]["Tables"]> =
   Database["public"]["Tables"][T]["Row"];
 export const TASK_GROUPS = {
   callback: "Cần gọi lại",
   tuition: "Học phí đến hạn",
+  tuition_missing: "Thiếu ngày hết học phí",
   ending: "Lớp sắp kết thúc",
   attendance: "Chưa điểm danh đủ",
 } as const;
@@ -16,7 +18,9 @@ export type TodayTask = {
   displayName?: string;
   studentCode?: string;
   detail: string;
-  date: string;
+  /** `null`: việc không có hạn (học viên chưa có ngày hết học phí). */
+  date: string | null;
+  due?: TuitionDueState;
   href: string;
   action: string;
   scope: "B2C";
@@ -112,11 +116,26 @@ export function buildTodayTasks(
     if (
       !cls ||
       cls.status !== "active" ||
-      !student ||
-      !e.tuition_end_date ||
-      e.tuition_end_date > today
+      !student
     )
       continue;
+    if (!e.tuition_end_date) {
+      tasks.push({
+        id: `tuition_missing:${e.id}`,
+        group: "tuition_missing",
+        title: `${student.full_name} · ${student.code}`,
+        displayName: student.full_name,
+        studentCode: student.code,
+        detail: `${cls.code} · Chưa có ngày hết học phí nên không được nhắc hạn`,
+        date: null,
+        scope: "B2C",
+        href: `/admin/b2c/students?q=${encodeURIComponent(student.code)}`,
+        action: "Bổ sung ngày",
+      });
+      continue;
+    }
+    const due = tuitionDueState(e.tuition_end_date, today);
+    if (!due) continue;
     tasks.push({
       id: `tuition:${e.id}`,
       group: "tuition",
@@ -125,6 +144,7 @@ export function buildTodayTasks(
       studentCode: student.code,
       detail: `${cls.code} · Đến hạn gia hạn học phí`,
       date: e.tuition_end_date,
+      due,
       scope: "B2C",
       href: `/admin/b2c/classes/${cls.id}?tab=tuition&q=${encodeURIComponent(student.code)}`,
       action: "Xử lý học phí",
@@ -178,6 +198,9 @@ export function buildTodayTasks(
     });
   }
   return tasks.sort(
-    (a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id),
+    (a, b) =>
+      // Việc không có hạn nằm cuối danh sách.
+      (a.date ?? "9999-12-31").localeCompare(b.date ?? "9999-12-31") ||
+      a.id.localeCompare(b.id),
   );
 }

@@ -80,10 +80,12 @@ export function StudentDashboard({
   data,
   canViewHistory = false,
   canManageAccounts = false,
+  initialQuery = "",
 }: {
   data: StudentDashboardData;
   canViewHistory?: boolean;
   canManageAccounts?: boolean;
+  initialQuery?: string;
 }) {
   const allRows = studentDashboardRows(data);
   const byStudent = new Map(
@@ -108,7 +110,7 @@ export function StudentDashboard({
         (e) => e.class_id === c.id && e.status === "studying",
       ),
   );
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState("");
   const [classId, setClassId] = useState("");
   const [source, setSource] = useState("");

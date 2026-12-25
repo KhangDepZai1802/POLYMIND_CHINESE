@@ -52,6 +52,9 @@ const startSchema = valuesSchema.and(
   contextSchema.extend({
     previous_package_id: z.uuid(),
     request_id: z.uuid(),
+    tuition_end_date: z.iso.date({
+      message: "Vui lòng nhập ngày hết học phí mới.",
+    }),
   }),
 );
 
@@ -93,7 +96,7 @@ export async function startB2CTuitionPeriodAction(
   if (!parsed.success) return zodToActionState(parsed.error);
   const v = parsed.data;
   try {
-    await permissionRpc<string>("start_b2c_tuition_period_amounts", {
+    await permissionRpc<string>("start_b2c_tuition_period_with_end_date", {
       p_enrollment_id: v.enrollment_id,
       p_previous_package_id: v.previous_package_id,
       p_request_id: v.request_id,
@@ -105,6 +108,7 @@ export async function startB2CTuitionPeriodAction(
       p_reason: v.adjustment_reason,
       p_expected_due: v.expected_due,
       p_expected_paid: v.expected_paid,
+      p_tuition_end_date: v.tuition_end_date,
     });
   } catch (error) {
     return {

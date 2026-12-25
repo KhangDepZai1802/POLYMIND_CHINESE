@@ -33,6 +33,7 @@ const values = {
   adjustment_reason: "Tạo đợt học phí mới",
   expected_due: "3695000",
   expected_paid: "3695000",
+  tuition_end_date: "2027-03-31",
 };
 function form(changes: Record<string, string> = {}) {
   const result = new FormData();
@@ -73,7 +74,8 @@ describe("B2C tuition period actions", () => {
       "success",
     );
     expect(mocks.auth).toHaveBeenCalledWith("super_admin");
-    expect(mocks.rpc).toHaveBeenCalledWith("start_b2c_tuition_period_amounts", {
+    expect(mocks.rpc).toHaveBeenCalledWith("start_b2c_tuition_period_with_end_date", {
+      p_tuition_end_date: "2027-03-31",
       p_enrollment_id: enrollment,
       p_previous_package_id: packageId,
       p_request_id: requestId,
@@ -91,7 +93,7 @@ describe("B2C tuition period actions", () => {
 
   describe.each([
     ["edit", saveB2CTuitionPeriodAction, "save_b2c_tuition_period_amounts"],
-    ["start", startB2CTuitionPeriodAction, "start_b2c_tuition_period_amounts"],
+    ["start", startB2CTuitionPeriodAction, "start_b2c_tuition_period_with_end_date"],
   ] as const)("%s with an editable total", (_label, action, rpcName) => {
     it.each(["0", "2500000", "1000000000000"])(
       "saves total %s without deriving or changing the component amounts",
@@ -148,6 +150,8 @@ describe("B2C tuition period actions", () => {
     { adjustment_reason: " " },
     { previous_package_id: "invalid" },
     { request_id: "invalid" },
+    { tuition_end_date: "" },
+    { tuition_end_date: "2027-02-30" },
   ])("rejects malformed or incomplete new-period input %j", async (change) => {
     expect(await startB2CTuitionPeriodAction({}, form(change))).toHaveProperty(
       "fieldErrors",

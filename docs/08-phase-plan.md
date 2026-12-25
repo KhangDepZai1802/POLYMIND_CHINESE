@@ -1903,3 +1903,10 @@ Bốn quyết định chốt qua `AskUserQuestion` → `D-45`: (1) lưới buổ
 
 - [x] Đăng ký ca dạng danh sách ngày (mặc định OFF), mỗi ngày chọn khung giờ hoặc giờ riêng, đăng ký một lần.
 - [ ] QA trên tài khoản giáo viên thật (mobile) sau phát hành.
+
+## B2C-TUITION-REMINDER-1 — 2026-12-25
+
+- [x] Việc hôm nay nhắc trước 7 ngày, tách sắp đến hạn/hôm nay/quá hạn; liệt kê học viên thiếu ngày hết học phí.
+- [x] Chuông báo từng học viên khi còn 7 ngày và khi đến hạn, mỗi mốc một lần, chỉ người phụ trách học phí nhận.
+- [x] Thêm đợt mới dời hạn học phí trong cùng transaction.
+- [ ] Áp migration `20261225000001` lên cloud trước khi deploy code; QA đăng nhập thật.

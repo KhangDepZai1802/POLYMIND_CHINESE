@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   CalendarDays,
+  CalendarX2,
   CheckCheck,
   ChevronRight,
   ClipboardList,
@@ -31,6 +32,11 @@ import {
   type TaskGroup,
   type TodayTask,
 } from "../domain/today-tasks";
+import {
+  TUITION_DUE_LABELS,
+  TUITION_REMINDER_DAYS,
+  type TuitionDueState,
+} from "../domain/tuition-due";
 
 const GROUP_STYLE = {
   callback: {
@@ -40,6 +46,11 @@ const GROUP_STYLE = {
   tuition: {
     icon: CreditCard,
     color: "bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300",
+  },
+  tuition_missing: {
+    icon: CalendarX2,
+    color:
+      "bg-orange-50 text-orange-600 dark:bg-orange-950 dark:text-orange-300",
   },
   ending: {
     icon: GraduationCap,
@@ -65,14 +76,17 @@ export function TodayTasks({
   tasks,
   today,
   refreshedAt,
+  initialGroup = "all",
 }: {
   tasks: TodayTask[];
   today: string;
   refreshedAt?: string;
+  initialGroup?: TaskGroup | "all";
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [group, setGroup] = useState<TaskGroup | "all">("all");
+  const [group, setGroup] = useState<TaskGroup | "all">(initialGroup);
+  const [due, setDue] = useState<TuitionDueState | "all">("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const counts = Object.fromEntries(
@@ -84,6 +98,7 @@ export function TodayTasks({
   const filtered = tasks.filter(
     (t) =>
       (group === "all" || t.group === group) &&
+      (group !== "tuition" || due === "all" || t.due === due) &&
       `${t.title} ${t.detail}`
         .toLocaleLowerCase("vi")
         .includes(query.trim().toLocaleLowerCase("vi")),
@@ -92,6 +107,7 @@ export function TodayTasks({
   const current = Math.min(page, pages - 1);
   const selectGroup = (next: TaskGroup | "all") => {
     setGroup(next);
+    setDue("all");
     setPage(0);
   };
   return (
@@ -131,7 +147,7 @@ export function TodayTasks({
           )}
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {(Object.entries(TASK_GROUPS) as [TaskGroup, string][]).map(
           ([key, label]) => {
             const { icon: Icon, color } = GROUP_STYLE[key];
@@ -175,8 +191,9 @@ export function TodayTasks({
             <div>
               <h2 className="text-base font-bold">Danh sách công việc</h2>
               <p className="text-muted-foreground mt-1 text-sm">
-                Gọi lại và học phí: đến hạn hoặc quá hạn. Lớp sắp kết thúc: 14
-                ngày tới. Điểm danh: buổi đã kết thúc.
+                Gọi lại: đến hạn hoặc quá hạn. Học phí: trước hạn{" "}
+                {TUITION_REMINDER_DAYS} ngày, đến hạn hoặc quá hạn. Lớp sắp kết
+                thúc: 14 ngày tới. Điểm danh: buổi đã kết thúc.
               </p>
             </div>
           </div>
@@ -228,6 +245,41 @@ export function TodayTasks({
             />
           </div>
         </div>
+        {group === "tuition" && (
+          <div
+            className="mb-4 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Lọc hạn học phí"
+          >
+            {(
+              [
+                ["all", "Tất cả hạn"],
+                ...Object.entries(TUITION_DUE_LABELS),
+              ] as [TuitionDueState | "all", string][]
+            ).map(([key, label]) => (
+              <Button
+                key={key}
+                size="sm"
+                className="rounded-full"
+                variant={due === key ? "default" : "outline"}
+                aria-pressed={due === key}
+                onClick={() => {
+                  setDue(key);
+                  setPage(0);
+                }}
+              >
+                {label} (
+                {
+                  tasks.filter(
+                    (t) =>
+                      t.group === "tuition" && (key === "all" || t.due === key),
+                  ).length
+                }
+                )
+              </Button>
+            ))}
+          </div>
+        )}
         {filtered.length === 0 ? (
           <div className="rounded-xl border border-dashed p-10 text-center">
             <CheckCheck
@@ -300,15 +352,18 @@ export function TodayTasks({
                       </DataTableCell>
                       <DataTableCell>
                         <span
-                          className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap ${t.date < today ? "bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300" : "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300"}`}
+                          className={`inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap ${t.date && t.date < today ? "bg-rose-50 text-rose-600 dark:bg-rose-950 dark:text-rose-300" : "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300"}`}
                         >
                           <CalendarDays className="size-3.5" aria-hidden />
-                          {t.date < today
-                            ? "Quá hạn: "
-                            : t.date === today
-                              ? "Hôm nay: "
-                              : "Sắp đến: "}
-                          {dateLabel(t.date)}
+                          {!t.date
+                            ? "Chưa có ngày"
+                            : `${
+                                t.date < today
+                                  ? "Quá hạn"
+                                  : t.date === today
+                                    ? "Hôm nay"
+                                    : "Sắp đến"
+                              }: ${dateLabel(t.date)}`}
                         </span>
                       </DataTableCell>
                       <DataTableCell className="text-right">

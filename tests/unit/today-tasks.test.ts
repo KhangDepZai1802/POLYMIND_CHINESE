@@ -144,6 +144,35 @@ describe("today tasks", () => {
       false,
     );
   });
+  it("reminds seven days before the tuition end date and separates today and overdue", () => {
+    const data = fixture();
+    const due = (date: string) => {
+      data.enrollments[0]!.tuition_end_date = date;
+      return buildTodayTasks(data, now).find((t) => t.group === "tuition")?.due;
+    };
+    expect(due("2026-10-24")).toBeUndefined();
+    expect(due("2026-10-23")).toBe("upcoming");
+    expect(due("2026-10-17")).toBe("upcoming");
+    expect(due("2026-10-16")).toBe("today");
+    expect(due("2026-10-15")).toBe("overdue");
+  });
+  it("lists open enrollments without a tuition end date last, excluding closed ones", () => {
+    const data = fixture();
+    data.enrollments[0]!.tuition_end_date = null;
+    const tasks = buildTodayTasks(data, now);
+    expect(tasks.at(-1)).toMatchObject({
+      group: "tuition_missing",
+      date: null,
+      href: "/admin/b2c/students?q=HV01",
+    });
+    expect(tasks.some((t) => t.group === "tuition")).toBe(false);
+    for (const status of ["withdrawn", "completed", "transferred", "on_hold"] as const) {
+      data.enrollments[0]!.status = status;
+      expect(
+        buildTodayTasks(data, now).some((t) => t.group === "tuition_missing"),
+      ).toBe(false);
+    }
+  });
   it("uses explicit class end dates and an inclusive fourteen-day horizon", () => {
     const data = fixture();
     expect(buildTodayTasks(data, now).some((t) => t.group === "ending")).toBe(

@@ -216,7 +216,7 @@ it.each(["Cô Lê", "Cô Thy"])("lets %s use the teacher page month filter witho
   teacherPage.access.mockResolvedValue({ fullName });
   teacherPage.rpc.mockResolvedValue(false);
   teacherPage.rows.mockResolvedValue([{ ...row, paid_by_month: { "2026-10": 300000, "2026-11": 100000 } }]);
-  render(await TeacherTuitionPage());
+  render(await TeacherTuitionPage({}));
   fireEvent.change(screen.getByLabelText("Lọc tháng thu tiền"), { target: { value: "2026-11" } });
   expect(screen.getByRole("button", { name: /^Thu ròng trong tháng\s*100.000/ })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /^Còn nợ toàn gói\s*600.000/ })).toBeInTheDocument();

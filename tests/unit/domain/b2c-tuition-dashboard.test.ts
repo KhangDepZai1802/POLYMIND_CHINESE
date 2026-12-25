@@ -68,3 +68,17 @@ it("retains unpaid older periods but only reminds renewal for the current period
   expect(needsRenewal(current, "2026-11-26")).toBe(true);
   expect(tuitionSummary([prior, current], "2026-11-26")).toEqual({ due: 3680000, paid: 400000, balance: 3280000, attention: 1 });
 });
+
+it("filters the same students the daily tuition reminder counts", () => {
+  const today = "2026-10-10";
+  expect(tuitionStatusMatches(tuitionRow, "due", today)).toBe(true);
+  expect(tuitionStatusMatches({ ...tuitionRow, tuition_end_date: "2026-10-18" }, "due", today)).toBe(false);
+  expect(tuitionStatusMatches({ ...tuitionRow, tuition_end_date: "2026-10-01" }, "due", today)).toBe(true);
+  const missing = { ...tuitionRow, tuition_end_date: null };
+  expect(tuitionStatusMatches(missing, "due", today)).toBe(false);
+  expect(tuitionStatusMatches(missing, "missing_end_date", today)).toBe(true);
+  for (const change of [{ status: "on_hold" }, { is_current: false }, { class_status: "completed" }, { student_archived_at: "2026-10-01T00:00:00Z" }]) {
+    expect(tuitionStatusMatches({ ...tuitionRow, ...change }, "due", today)).toBe(false);
+    expect(tuitionStatusMatches({ ...missing, ...change }, "missing_end_date", today)).toBe(false);
+  }
+});

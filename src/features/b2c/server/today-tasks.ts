@@ -48,6 +48,7 @@ export async function getTodayTasks() {
         client
           .from("b2c_students")
           .select("id,code,full_name")
+          .is("archived_at", null)
           .order("id")
           .range(o, o + 499),
       ),
