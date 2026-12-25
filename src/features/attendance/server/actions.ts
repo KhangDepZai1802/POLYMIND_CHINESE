@@ -99,6 +99,9 @@ export async function saveAttendanceAction(
 
   revalidatePath("/teacher");
   revalidatePath("/teacher/attendance");
+  // Hàng đợi báo cáo mở khoá theo điểm danh, nên phải làm mới cùng lúc.
+  revalidatePath("/teacher/reports");
+  revalidatePath(`/teacher/reports/${sessionId}`);
 
   return { success: `Đã lưu điểm danh cho ${count} học viên.` };
 }

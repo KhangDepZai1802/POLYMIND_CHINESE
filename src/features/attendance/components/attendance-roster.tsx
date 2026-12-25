@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Check, Clock, ShieldCheck, X } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, Check, Clock, FileText, ShieldCheck, X } from "lucide-react";
 
 import { saveAttendanceAction } from "@/features/attendance/server/actions";
 import { useConfirmation } from "@/components/shared/confirmation-provider";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormAction } from "@/lib/use-form-action";
 
@@ -64,9 +65,12 @@ const STATUS_OPTIONS: {
 export function AttendanceRoster({
   sessionId,
   roster,
+  reportHref,
 }: {
   sessionId: string;
   roster: RosterRow[];
+  /** Chỉ truyền khi buổi còn cần báo cáo. */
+  reportHref?: string;
 }) {
   // Trạng thái nằm ở client để giáo viên bấm là thấy ngay, không chờ server.
   // Nguồn sự thật vẫn là DB — bấm Lưu mới ghi.
@@ -79,6 +83,14 @@ export function AttendanceRoster({
 
   const markedCount = Object.values(marks).filter(Boolean).length;
   const remaining = roster.length - markedCount;
+
+  // So với `roster` (dữ liệu DB, được làm mới sau khi lưu) chứ không chỉ đếm
+  // lựa chọn trên màn hình: còn thay đổi trạng thái chưa lưu thì chưa mời đi.
+  const attendanceSaved =
+    roster.length > 0 &&
+    roster.every(
+      (r) => r.status !== null && marks[r.enrollmentId] === r.status,
+    );
 
   /**
    * Đánh dấu hàng loạt — hỏi lại KHI VÀ CHỈ KHI có dữ liệu thật sẽ mất.
@@ -240,9 +252,20 @@ export function AttendanceRoster({
               </span>
             )}
           </p>
-          <SubmitButton disabled={markedCount === 0} size="lg">
-            Lưu điểm danh
-          </SubmitButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <SubmitButton disabled={markedCount === 0} size="lg">
+              Lưu điểm danh
+            </SubmitButton>
+            {reportHref && attendanceSaved && (
+              <Link
+                href={reportHref}
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                <FileText className="size-4" aria-hidden />
+                Làm báo cáo buổi này
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </form>

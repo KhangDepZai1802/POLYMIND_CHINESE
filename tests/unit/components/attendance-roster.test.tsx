@@ -173,3 +173,48 @@ describe("AttendanceRoster — ô ghi chú phân biệt được theo học viê
     ).toHaveAttribute("maxlength", "300");
   });
 });
+
+describe("AttendanceRoster — lối đi thẳng sang báo cáo", () => {
+  const HREF = `/teacher/reports/${SESSION_ID}`;
+  const SAVED = ROSTER.map((r) => ({ ...r, status: "present" as const }));
+  const tree = (
+    roster: React.ComponentProps<typeof AttendanceRoster>["roster"],
+    reportHref?: string,
+  ) => (
+    <ConfirmationProvider>
+      <AttendanceRoster
+        sessionId={SESSION_ID}
+        roster={roster}
+        reportHref={reportHref}
+      />
+    </ConfirmationProvider>
+  );
+  const link = () => screen.queryByRole("link", { name: /Làm báo cáo buổi này/ });
+
+  it("chỉ hiện sau khi điểm danh đã lưu, không phải lúc mới chọn", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(tree(ROSTER, HREF));
+
+    await user.click(screen.getByRole("button", { name: /Tất cả có mặt/ }));
+    expect(link()).not.toBeInTheDocument();
+
+    // Lưu xong, server trả roster mới từ DB.
+    rerender(tree(SAVED, HREF));
+    expect(link()).toHaveAttribute("href", HREF);
+  });
+
+  it("ẩn khi đang sửa dở trạng thái chưa lưu", async () => {
+    const user = userEvent.setup();
+    render(tree(SAVED, HREF));
+    expect(link()).toBeInTheDocument();
+
+    const row = screen.getByText("Trần Thị B").closest("li")!;
+    await user.click(within(row).getByRole("button", { name: /^Vắng$/ }));
+    expect(link()).not.toBeInTheDocument();
+  });
+
+  it("ẩn khi buổi không còn cần báo cáo", () => {
+    render(tree(SAVED));
+    expect(link()).not.toBeInTheDocument();
+  });
+});

@@ -163,7 +163,13 @@ export default async function TeacherAttendancePage({
           </CardContent>
         </Card>
       ) : (
-        <AttendanceRoster sessionId={sheet.id} roster={sheet.roster} />
+        <AttendanceRoster
+          sessionId={sheet.id}
+          roster={sheet.roster}
+          reportHref={
+            sheet.reportPending ? `/teacher/reports/${sheet.id}` : undefined
+          }
+        />
       )}
     </>
   );

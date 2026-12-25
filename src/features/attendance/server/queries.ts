@@ -16,8 +16,9 @@ export async function getAttendanceSheet(sessionId: string) {
   const { data: session, error } = await supabase
     .from("class_sessions")
     .select(
-      `id, session_number, starts_at, ends_at, status, topic,
-       class:classes (id, code, name)`,
+      `id, session_number, starts_at, ends_at, status, topic, report_waived_at,
+       class:classes (id, code, name),
+       report:session_reports (status)`,
     )
     .eq("id", sessionId)
     .maybeSingle();
@@ -60,6 +61,14 @@ export async function getAttendanceSheet(sessionId: string) {
     }))
     .sort((a, b) => a.studentName.localeCompare(b.studentName, "vi"));
 
+  // Cùng điều kiện với hàng đợi `/teacher/reports`: buổi đã tới giờ, không hủy,
+  // không được miễn. Báo cáo đã gửi thì không còn việc gì để mời làm.
+  const reportPending =
+    session.status !== "cancelled" &&
+    !session.report_waived_at &&
+    session.report?.status !== "submitted" &&
+    new Date(session.starts_at).getTime() < Date.now();
+
   return {
     id: session.id,
     sessionNumber: session.session_number,
@@ -71,6 +80,7 @@ export async function getAttendanceSheet(sessionId: string) {
     classCode: session.class.code,
     className: session.class.name,
     roster,
+    reportPending,
     markedCount: roster.filter((r) => r.status !== null).length,
   };
 }

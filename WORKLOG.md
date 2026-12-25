@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2B-ATTENDANCE-REPORT-LINK-1 — push main theo yêu cầu user — Claude — 2026-12-25. Lưu điểm danh B2B xong thì làm mới hàng đợi báo cáo và hiện nút "Làm báo cáo buổi này" khi cả lớp đã lưu điểm danh và buổi còn cần báo cáo. Không đổi DB/quyền. Typecheck, ESLint file sửa và test tập trung đạt; không chạy full suite. Chưa QA đăng nhập thật.
+
 > B2C-SHIFT-DELEGATES — quyền đã áp production, giao diện chờ phát hành — Codex — 2026-12-17. Quản lý ca riêng cho Cô Thy và Cô Lê.
 
 > B2C-SHIFT-LIST-EXCEL — đã sửa code, chờ QA admin — Codex — 2026-12-17. Hai chế độ xem chi tiết và xuất Excel theo tháng.
@@ -1731,6 +1733,13 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-25] Claude — B2B-ATTENDANCE-REPORT-LINK-1
+- **Làm được:** giáo viên báo đã điểm danh nhưng không thấy báo cáo. Đọc cloud READ ONLY: điểm danh đã đủ, buổi có trong hàng đợi dưới quyền giáo viên; chưa xác nhận được màn hình thực tế (khả năng trang cũ). Thêm revalidate `/teacher/reports` và nút sang báo cáo sau khi lưu.
+- **File thay đổi:** `features/attendance` (actions, queries, attendance-roster), trang `teacher/attendance`, hai file test.
+- **Migration/data impact:** không có.
+- **Đã test:** typecheck, ESLint file sửa, test tập trung đạt; không chạy full suite.
+- **Next action:** QA bằng tài khoản giáo viên sau deploy.
 
 ### [2026-12-24] Claude — B2C-WORK-SHIFT-DAY-LIST-1
 - Gộp 4 chế độ đăng ký ca (Một ngày/Theo tuần/Nhiều ngày/Tự do) thành một danh sách ngày liên tiếp từ hôm nay: mỗi thẻ ghi thứ + ngày, ô chọn mặc định OFF, 6 khung giờ có màu và "Chọn giờ khác". Hiện 7 ngày, "Xem thêm" tới 35 ngày tới. Đăng ký mọi ngày không OFF trong một lần; ngày lưu xong về OFF, ngày lỗi giữ lựa chọn và hiện lý do ngay dưới thẻ. Không đổi server/DB.

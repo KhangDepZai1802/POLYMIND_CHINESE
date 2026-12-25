@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { saveAttendanceAction } from "@/features/attendance/server/actions";
+import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -59,6 +60,9 @@ describe("saveAttendanceAction — ghi chú không được rơi im lặng", () 
     );
 
     expect(result.error).toBeUndefined();
+    // Báo cáo mở khoá theo điểm danh: hàng đợi phải được làm mới cùng lúc.
+    expect(revalidatePath).toHaveBeenCalledWith("/teacher/reports");
+    expect(revalidatePath).toHaveBeenCalledWith(`/teacher/reports/${SESSION_ID}`);
     expect(rpc).toHaveBeenCalledWith("bulk_mark_attendance", {
       p_session_id: SESSION_ID,
       p_records: [

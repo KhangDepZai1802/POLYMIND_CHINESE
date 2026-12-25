@@ -1,5 +1,11 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2B-ATTENDANCE-REPORT-LINK-1 — Đi thẳng từ điểm danh sang báo cáo
+
+- [x] Lưu điểm danh làm mới hàng đợi và trang báo cáo của buổi.
+- [x] Nút "Làm báo cáo buổi này" chỉ hiện khi cả lớp đã lưu điểm danh, không còn trạng thái sửa dở, buổi đã tới giờ, không hủy/miễn và báo cáo chưa gửi.
+- [ ] Phát hành và QA bằng tài khoản giáo viên thật.
+
 ## B2C-CLASS-TUITION-STRIPS-1 — Hiển thị học phí lớp theo từng dải ngang
 
 - [x] Thay bảng học phí trong chi tiết lớp B2C bằng một khối cho mỗi học viên và dải ngang cho từng đợt; tên/mã học viên không lặp, nhãn đợt và ba số tiền đọc được ngay.
