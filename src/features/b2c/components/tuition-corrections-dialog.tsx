@@ -23,7 +23,7 @@ import type {
   B2CReceipt,
   B2CTuitionRow,
 } from "../tuition-schema";
-import { formatCurrency } from "@/lib/dates";
+import { formatCurrency, formatDateOnly } from "@/lib/dates";
 
 const labels = {
   cancel: "Hủy phiếu thu nhầm",
@@ -203,7 +203,7 @@ export function TuitionCorrectionsDialog({
                         )
                         .map((r) => (
                           <option key={r.id} value={r.id}>
-                            {r.code} · {r.paid_date} · Còn{" "}
+                            {r.code} · {formatDateOnly(r.paid_date)} · Còn{" "}
                             {formatCurrency(
                               Number(r.effective_amount ?? r.amount),
                             )}
@@ -349,7 +349,7 @@ export function TuitionCorrectionsDialog({
                     </p>
                     <p>{h.reason}</p>
                     <p>
-                      {h.actor_name ?? "—"} · {h.effective_date} ·{" "}
+                      {h.actor_name ?? "—"} · {formatDateOnly(h.effective_date)} ·{" "}
                       {new Intl.DateTimeFormat("vi-VN", {
                         dateStyle: "short",
                         timeStyle: "short",

@@ -69,7 +69,7 @@ describe("course end date inputs", () => {
   it("loads the saved date and permits clearing it when editing", async () => {
     render(<TeacherClassManageDialog classId="class-a" />);
     fireEvent.click(screen.getByRole("button", { name: "Sửa thông tin lớp" }));
-    await screen.findByDisplayValue("2026-12-31");
+    await screen.findByDisplayValue("31/12/2026");
     fireEvent.change(screen.getByLabelText("Ngày kết thúc khóa học"), {
       target: { value: "" },
     });

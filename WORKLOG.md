@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> UI-DATE-DDMMYYYY-1 — đã đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-25. Mọi ô ngày/tháng hiện dd/mm/yyyy và mm/yyyy, không theo ngôn ngữ trình duyệt; giá trị gửi đi vẫn ISO. Không đổi DB/quyền.
+
 > B2C-TUITION-REMINDER-1 — đã áp migration cloud, gộp `main` theo yêu cầu user, chờ xác minh deploy và QA đăng nhập — Claude — 2026-12-25. Nhắc học phí trước 7 ngày ở Việc hôm nay và chuông trong app, thêm đợt mới phải nhập hạn mới.
 
 > B2B-ATTENDANCE-REPORT-LINK-1 — push main theo yêu cầu user — Claude — 2026-12-25. Lưu điểm danh B2B xong thì làm mới hàng đợi báo cáo và hiện nút "Làm báo cáo buổi này" khi cả lớp đã lưu điểm danh và buổi còn cần báo cáo. Không đổi DB/quyền. Typecheck, ESLint file sửa và test tập trung đạt; không chạy full suite. Chưa QA đăng nhập thật.
@@ -1735,6 +1737,11 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 ---
 
 ## 📖 NHẬT KÝ SESSION
+
+### [2026-12-25] Claude — UI-DATE-DDMMYYYY-1
+- **Làm được:** `ui/date-input.tsx` dùng qua `Input type="date|month"`: gõ hoặc chọn lịch, tự chèn dấu gạch, chặn ngày không có thật, giữ required/min/max. Chuyển 4 ô ngày viết riêng và các chỗ in ngày ISO sang kiểu Việt Nam.
+- **Migration/data impact:** không có.
+- **Đã test:** typecheck, ESLint, test ô ngày, 49 file test component liên quan (6 lỗi nền cũ ở attendance-mobile/homework), Chromium locale en-US desktop và khung điện thoại. Chưa thử Safari/iPhone thật.
 
 ### [2026-12-25] Claude — B2C-TUITION-REMINDER-1
 - **Làm được:** Việc hôm nay tách sắp đến hạn/hôm nay/quá hạn và nhóm thiếu ngày hết học phí; trang Học phí có bộ lọc tương ứng; chuông báo từng học viên khi còn 7 ngày và khi đến hạn, mỗi mốc một lần; thêm đợt mới dời hạn trong cùng transaction.

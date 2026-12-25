@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { TeacherAccountDialog } from "@/features/teachers/components/teacher-account-dialog";
 import { useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
 import {
   Users,
   BookOpen,
@@ -150,7 +151,7 @@ export function TeacherDashboard({
       const workbook = new ExcelJS.Workbook();
       const sheet = workbook.addWorksheet("Giáo viên");
       sheet.addRow([
-        `Giáo viên — tình trạng lịch tháng ${month}; chỉ số lũy kế`,
+        `Giáo viên — tình trạng lịch tháng ${month.split("-").reverse().join("/")}; chỉ số lũy kế`,
       ]);
       sheet.addRow(headings);
       filtered.forEach((r, i) => sheet.addRow(values(r, i)));
@@ -194,8 +195,7 @@ export function TeacherDashboard({
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           <Link href="/admin/b2c/timetable" className={`${select} inline-flex items-center gap-2 font-medium text-blue-800 dark:text-blue-200`}><CalendarDays className="size-4" aria-hidden />Xem thời khóa biểu giáo viên</Link>
           <label className={`${select} flex items-center gap-2`}>
-            <CalendarDays className="size-4" />
-            <input
+            <Input
               aria-label="Tháng theo dõi lịch dạy"
               type="month"
               value={month}
@@ -203,7 +203,7 @@ export function TeacherDashboard({
                 if (e.target.value) setMonth(e.target.value);
                 reset();
               }}
-              className="bg-transparent"
+              className="h-8 w-28 border-0 px-0 shadow-none"
             />
           </label>
           <select
@@ -339,7 +339,7 @@ export function TeacherDashboard({
             <div
               className="relative h-52 min-w-0 flex-1"
               role="img"
-              aria-label={`${teaching} giáo viên có lịch dạy, ${waiting} chưa có lịch trong tháng ${month}`}
+              aria-label={`${teaching} giáo viên có lịch dạy, ${waiting} chưa có lịch trong tháng ${month.split("-").reverse().join("/")}`}
             >
               {base.length ? (
                 <ResponsiveContainer width="100%" height="100%">

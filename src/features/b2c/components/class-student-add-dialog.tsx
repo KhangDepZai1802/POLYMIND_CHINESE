@@ -5,6 +5,7 @@ import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatDateOnly } from "@/lib/dates";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -349,7 +350,7 @@ export function ClassStudentAddDialog({
                           <span className="text-muted-foreground block text-xs">
                             {[
                               s.date_of_birth
-                                ? `Ngày sinh ${s.date_of_birth}`
+                                ? `Ngày sinh ${formatDateOnly(s.date_of_birth)}`
                                 : "",
                               s.guardian_name,
                               s.phone,

@@ -1,8 +1,13 @@
 import * as React from "react"
 
+import { DateInput } from "@/components/ui/date-input"
 import { cn } from "@/lib/utils"
 
 function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+  // Ô ngày/tháng luôn hiện kiểu Việt Nam, không theo ngôn ngữ trình duyệt.
+  if (type === "date" || type === "month")
+    return <DateInput kind={type === "date" ? "date" : "month"} className={className} {...props} />
+
   return (
     <input
       type={type}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 import {
   readSaleWorkReport,
   saveSaleWorkReport,
@@ -155,9 +156,9 @@ export function SaleWorkReport({
         )}
         <label>
           Ngày
-          <input
+          <Input
             aria-label="Ngày báo cáo"
-            className="ml-2 rounded border p-2"
+            className="ml-2 w-40"
             type="date"
             max={initialDate}
             value={date}

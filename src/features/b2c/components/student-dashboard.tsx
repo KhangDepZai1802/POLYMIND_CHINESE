@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ClassStudentAddDialog } from "./class-student-add-dialog";
 import { useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
 import {
   Users,
   GraduationCap,
@@ -651,7 +652,7 @@ export function StudentDashboard({
           </select>
           <label className="text-[10px] text-slate-500">
             Nhập học từ
-            <input
+            <Input
               type="date"
               aria-label="Ngày nhập học từ"
               value={from}
@@ -660,12 +661,12 @@ export function StudentDashboard({
                 setFrom(e.target.value);
                 reset();
               }}
-              className={`${control} mt-1 block`}
+              className={`${control} mt-1 flex w-36`}
             />
           </label>
           <label className="text-[10px] text-slate-500">
             Đến ngày
-            <input
+            <Input
               type="date"
               aria-label="Ngày nhập học đến"
               value={to}
@@ -674,7 +675,7 @@ export function StudentDashboard({
                 setTo(e.target.value);
                 reset();
               }}
-              className={`${control} mt-1 block`}
+              className={`${control} mt-1 flex w-36`}
             />
           </label>
         </div>

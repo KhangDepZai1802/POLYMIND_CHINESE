@@ -100,7 +100,7 @@ export function TeachingAdminSummary({
       <div className="bg-card hidden overflow-x-auto rounded-xl border lg:block">
         <table className="w-full min-w-[770px] text-left text-sm">
           <caption className="sr-only">
-            Bảng chấm công giáo viên tháng {month}
+            Bảng chấm công giáo viên tháng {month.split("-").reverse().join("/")}
           </caption>
           <thead className="bg-muted/60 text-muted-foreground text-xs">
             <tr>
