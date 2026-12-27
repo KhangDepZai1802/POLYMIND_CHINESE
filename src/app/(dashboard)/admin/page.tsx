@@ -92,7 +92,7 @@ export default async function AdminDashboardPage() {
             icon={GraduationCap}
             label="Giáo viên"
             value={overview.activeTeachers}
-            hint="Đang hoạt động"
+            hint="Đang dạy lớp B2B"
             href="/admin/teachers"
           />
         </div>

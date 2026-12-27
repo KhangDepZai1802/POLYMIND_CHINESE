@@ -52,10 +52,16 @@ export async function getAdminOverview() {
       .from("classes")
       .select("id", { count: "exact", head: true })
       .eq("status", "active"),
+    // `teachers` chứa cả giáo viên lớp trung tâm (B2C). Trang này là B2B nên chỉ
+    // đếm người được phân công ít nhất một lớp B2B đang hoạt động.
     supabase
       .from("teachers")
-      .select("id", { count: "exact", head: true })
-      .eq("is_active", true),
+      .select("id, class_teachers!inner(classes!inner(status))", {
+        count: "exact",
+        head: true,
+      })
+      .eq("is_active", true)
+      .eq("class_teachers.classes.status", "active"),
     supabase
       .from("courses")
       .select("id", { count: "exact", head: true })
