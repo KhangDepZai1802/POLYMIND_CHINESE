@@ -2,6 +2,7 @@ import "server-only";
 
 import { OPEN_ENROLLMENT_STATUSES } from "@/lib/domain/enrollment";
 import { formatDate, formatTime } from "@/lib/dates";
+import { getAttendanceForSessions } from "@/features/reports/server/learning-queries";
 import { createClient } from "@/lib/supabase/server";
 import { signPaths } from "@/lib/supabase/signed-urls";
 
@@ -140,22 +141,21 @@ async function buildQueue(
       .select("id, class_id")
       .in("class_id", classIds)
       .in("status", [...OPEN_ENROLLMENT_STATUSES]),
-    supabase
-      .from("attendance_records")
-      .select("session_id, enrollment_id")
-      .in("session_id", sessionIds),
+    // Phải phân trang: PostgREST cắt ở 1000 dòng, buổi bị cắt sẽ hiện 0/26 dù
+    // đã điểm danh và giáo viên không mở được báo cáo.
+    getAttendanceForSessions(supabase, sessionIds),
     supabase
       .from("session_reports")
       .select("session_id, status, outcome, off_reason")
       .in("session_id", sessionIds),
   ]);
 
-  if (enrollments.error || records.error || reports.error) {
+  if (enrollments.error || reports.error) {
     // 🔴 KHÔNG nuốt lỗi thành "không có buổi nào". Một sự cố vận hành đội lốt
     // trạng thái rỗng hợp lệ là đúng cái bẫy đã dính ở `VIDEO-1`.
     throw new Error(
       `Không tải được tiến độ báo cáo: ${
-        enrollments.error?.message ?? records.error?.message ?? reports.error?.message
+        enrollments.error?.message ?? reports.error?.message
       }`,
     );
   }
@@ -166,7 +166,7 @@ async function buildQueue(
   }
 
   const markedBySession = new Map<string, number>();
-  for (const row of records.data ?? []) {
+  for (const row of records) {
     markedBySession.set(row.session_id, (markedBySession.get(row.session_id) ?? 0) + 1);
   }
 
@@ -565,10 +565,7 @@ export async function getAdminTeacherReports(
       .select("id, class_id")
       .in("class_id", classIds)
       .in("status", [...OPEN_ENROLLMENT_STATUSES]),
-    supabase
-      .from("attendance_records")
-      .select("session_id, enrollment_id")
-      .in("session_id", sessionIds),
+    getAttendanceForSessions(supabase, sessionIds),
     supabase
       .from("class_teachers")
       .select("class_id, teacher:teachers (id, user_id)")
@@ -576,11 +573,10 @@ export async function getAdminTeacherReports(
     supabase.from("profiles").select("id, full_name"),
   ]);
 
-  if (enrollments.error || records.error || teachers.error || profiles.error) {
+  if (enrollments.error || teachers.error || profiles.error) {
     throw new Error(
       `Không tải được dữ liệu phụ trợ báo cáo: ${
         enrollments.error?.message ??
-        records.error?.message ??
         teachers.error?.message ??
         profiles.error?.message
       }`,
@@ -602,7 +598,7 @@ export async function getAdminTeacherReports(
     expectedByClass.set(row.class_id, (expectedByClass.get(row.class_id) ?? 0) + 1);
   }
   const markedBySession = new Map<string, number>();
-  for (const row of records.data ?? []) {
+  for (const row of records) {
     markedBySession.set(row.session_id, (markedBySession.get(row.session_id) ?? 0) + 1);
   }
 

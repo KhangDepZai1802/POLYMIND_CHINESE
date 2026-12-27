@@ -1738,6 +1738,12 @@ Nguồn gốc: [`POLYMIND_CHINESE_BUILD_PROMPT.md`](POLYMIND_CHINESE_BUILD_PROMP
 
 ## 📖 NHẬT KÝ SESSION
 
+### [2026-12-27] Claude — B2B-REPORT-QUEUE-ROW-LIMIT-1
+- **Làm được:** hàng đợi báo cáo giáo viên và bảng báo cáo giáo vụ đếm đủ điểm danh khi vượt 1000 dòng. Trước đó PostgREST cắt 1066 dòng còn 1000, nên buổi đã điểm danh 26/26 hiện 0/26 và không mở được "Làm báo cáo".
+- **File thay đổi:** `src/features/session-reports/server/queries.ts` (dùng lại `getAttendanceForSessions`), `tests/unit/server/session-off-queries.test.ts`.
+- **Migration/data impact:** không có.
+- **Kiểm tra:** typecheck, ESLint file sửa và 11 test liên quan đạt; đọc cloud chỉ đọc trả đủ 1066 dòng. Chưa chạy full test/build.
+
 ### [2026-12-25] Claude — UI-DATE-DDMMYYYY-1
 - **Làm được:** `ui/date-input.tsx` dùng qua `Input type="date|month"`: gõ hoặc chọn lịch, tự chèn dấu gạch, chặn ngày không có thật, giữ required/min/max. Chuyển 4 ô ngày viết riêng và các chỗ in ngày ISO sang kiểu Việt Nam.
 - **Migration/data impact:** không có.

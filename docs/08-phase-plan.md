@@ -1,5 +1,11 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2B-REPORT-QUEUE-ROW-LIMIT-1 — Hàng đợi báo cáo đếm thiếu điểm danh
+
+- [x] Đọc điểm danh theo trang ở hàng đợi giáo viên và bảng giáo vụ, không còn bị cắt ở 1000 dòng.
+- [x] Test hồi quy cho buổi có điểm danh nằm ở trang thứ hai.
+- [ ] Phát hành và QA bằng tài khoản giáo viên thật.
+
 ## B2B-ATTENDANCE-REPORT-LINK-1 — Đi thẳng từ điểm danh sang báo cáo
 
 - [x] Lưu điểm danh làm mới hàng đợi và trang báo cáo của buổi.
