@@ -1,5 +1,19 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-PARENT-CARE-COLUMNS-1 — Tuổi học viên, ghi chú và ngày chăm phụ huynh
+
+- [x] Thay cột email bằng Độ tuổi HV; thêm Ghi chú và Ngày chăm cuối cùng; gom thao tác vào một menu.
+- [x] Unit test giao diện và kiểm tra dữ liệu nhập; viết pgTAP cho tuổi, lưu, giữ giá trị khi thiếu trường.
+- [x] Áp migration `20261229000002` lên cloud (scoped, history khớp SQL).
+- [ ] Chạy pgTAP, xác minh deploy và QA trên hồ sơ thật.
+
+## B2C-STUDENT-SESSION-PROGRESS-1 — Số buổi dạng đã học/đăng ký
+
+- [x] Danh sách học viên B2C hiện `7/24`; dùng cùng công thức và số chỉnh tay với tab Học viên của lớp. Excel thêm cột "Đã học".
+- [x] Unit test cho cách hiển thị; viết pgTAP cho công thức, số chỉnh tay và quyền.
+- [x] Áp migration `20261229000001` lên cloud (scoped, history khớp SQL).
+- [ ] Chạy pgTAP, xác minh deploy và đối chiếu vài học viên thật.
+
 ## B2C-CHECKIN-IPHONE-HANG-1 — Chấm công trên iPhone xoay mãi sau khi chụp
 
 - [x] Mọi bước chờ (định vị, đọc ảnh, tải ảnh, ghi nhận) có hạn; hết hạn thì báo lỗi rõ bước bị kẹt.

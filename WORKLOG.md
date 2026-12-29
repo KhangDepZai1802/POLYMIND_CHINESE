@@ -38,6 +38,10 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-PARENT-CARE-COLUMNS-1 — đã áp migration `20261229000002` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-29. Bảng Phụ huynh bỏ cột email (vẫn có trong chi tiết/form sửa), thêm Độ tuổi HV, Ghi chú, Ngày chăm cuối cùng (nhập tay ở form sửa); thao tác gom vào một menu. User chốt ngày chăm nhập tay, không tự tính. Diễn tập có rollback trên cloud đạt cả đọc, lưu và quyền; pgTAP đã viết, chưa chạy vì Docker tắt.
+
+> B2C-STUDENT-SESSION-PROGRESS-1 — đã áp migration `20261229000001` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-29. Danh sách học viên B2C hiện Số buổi dạng đã học/đăng ký (7/24), cùng công thức với tab Học viên của lớp; Excel thêm cột Đã học. Migration chỉ thêm một hàm đọc; chưa có hàm thì trang vẫn hiện số đăng ký như cũ. pgTAP đã viết nhưng chưa chạy vì Docker tắt; đã diễn tập có rollback trên cloud, khớp 15/15 ghi danh với trang lớp. Mới 11 ghi danh có số buổi đã học.
+
 > B2C-CHECKIN-IPHONE-HANG-1 — đẩy main theo yêu cầu user, chờ xác minh deploy và QA trên iPhone thật — Claude — 2026-12-29. Giáo viên dùng iPhone chụp ảnh chấm công thì màn hình xoay mãi. Định vị, đọc ảnh, tải ảnh và ghi nhận nay đều có hạn chờ, có dự phòng và nút Thử lại. Theo yêu cầu user, nút ảnh sổ ra hai lựa chọn Chụp ảnh / Tải ảnh lên. Chưa tái hiện được trên máy thật nên chưa khẳng định bước nào gây treo. Không đổi DB/quyền. Chỉ chạy test tập trung, không chạy full suite.
 
 > UI-DATE-DDMMYYYY-1 — đã đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-25. Mọi ô ngày/tháng hiện dd/mm/yyyy và mm/yyyy, không theo ngôn ngữ trình duyệt; giá trị gửi đi vẫn ISO. Không đổi DB/quyền.

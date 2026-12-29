@@ -11,6 +11,14 @@ export const b2cParentSchema = z.object({
   phone: z.union([z.literal(""), z.string().regex(/^[0-9]{10}$/, "SĐT phải có đúng 10 chữ số")]),
   zalo: z.string().trim().max(200),
   email: z.union([z.literal(""), z.email().max(254)]).default(""),
+  note: z.string().trim().max(2000, "Ghi chú tối đa 2.000 ký tự").default(""),
+  last_care_date: z.union([
+    z.literal(""),
+    z.iso.date("Ngày chăm cuối không hợp lệ").refine(
+      (date) => date <= new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date()),
+      "Ngày chăm cuối không được ở tương lai",
+    ),
+  ]).default(""),
   relationship: z.enum(PARENT_RELATIONSHIPS),
   student_codes: z.string().max(20000).transform((value) => [...new Set(value.split(/[\s,;]+/).filter(Boolean).map((code) => code.toUpperCase()))]).pipe(z.array(z.string().regex(/^B2C-HV\d{6,}$/, "Mã học viên không hợp lệ")).max(100)),
 });

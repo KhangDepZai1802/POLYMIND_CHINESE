@@ -1,6 +1,7 @@
 import "server-only";
 import { requireManager } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { permissionRpc } from "./permission-rpc";
 import type { StudentDashboardData } from "@/features/b2c/domain/student-dashboard";
 
 async function readAll<T>(
@@ -18,7 +19,7 @@ async function readAll<T>(
 export async function getStudentDashboard(): Promise<StudentDashboardData> {
   await requireManager();
   const client = await createClient();
-  const [students, enrollments, classes] = await Promise.all([
+  const [students, enrollments, classes, attended] = await Promise.all([
     readAll((o) =>
       client
         .from("b2c_students")
@@ -47,6 +48,13 @@ export async function getStudentDashboard(): Promise<StudentDashboardData> {
         .order("id")
         .range(o, o + 999),
     ),
+    // Thiếu số buổi đã học thì vẫn hiện danh sách với số buổi đăng ký.
+    permissionRpc<Record<string, number>>("read_b2c_attended_sessions").catch(
+      (error: unknown) => {
+        console.error("read_b2c_attended_sessions", error);
+        return null;
+      },
+    ),
   ]);
   return {
     students: students.map(
@@ -69,7 +77,12 @@ export async function getStudentDashboard(): Promise<StudentDashboardData> {
           ].join(", ") || null,
       }),
     ),
-    enrollments: enrollments.filter(e => students.some(s => s.id === e.student_id)),
+    enrollments: enrollments
+      .filter((e) => students.some((s) => s.id === e.student_id))
+      .map((e) => ({
+        ...e,
+        attended_sessions: attended ? (attended[e.id] ?? 0) : null,
+      })),
     classes,
     today: new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Ho_Chi_Minh",

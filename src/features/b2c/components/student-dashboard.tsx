@@ -253,6 +253,7 @@ export function StudentDashboard({
         "Điện thoại",
         "Ngày nhập học",
         "Hết học phí",
+        "Đã học",
         "Số buổi",
         "Người chốt",
         "Nguồn khách",
@@ -271,6 +272,7 @@ export function StudentDashboard({
           r.student.phone,
           studentDate(r.enrollment?.enrollment_date ?? null),
           studentDate(r.enrollment?.tuition_end_date ?? null),
+          r.enrollment?.attended_sessions,
           r.enrollment?.registered_sessions,
           r.enrollment?.salesperson,
           r.student.customer_source

@@ -27,6 +27,8 @@ export type StudentDashboardEnrollment = {
   learning_start_date: string | null;
   tuition_end_date: string | null;
   registered_sessions: number | null;
+  /** `null` khi không đọc được số buổi đã học. */
+  attended_sessions?: number | null;
   salesperson: string | null;
   notes: string | null;
 };
@@ -68,6 +70,14 @@ export function summarizeStudentStatus(
       enrollments.some((e) => e.status === status),
     ) ?? "unassigned"
   );
+}
+/** Đã học/đăng ký, ví dụ `7/24`. */
+export function sessionProgress(enrollment: StudentDashboardEnrollment | null) {
+  const registered = enrollment?.registered_sessions ?? null;
+  const attended = enrollment?.attended_sessions ?? null;
+  if (attended === null) return registered === null ? "—" : String(registered);
+  if (registered === null) return attended ? `${attended}/—` : "—";
+  return `${attended}/${registered}`;
 }
 export function tuitionExpiring(
   enrollment: StudentDashboardEnrollment,

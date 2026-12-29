@@ -12,6 +12,7 @@ vi.mock("@/features/b2c/components/class-student-add-dialog", () => ({
   ClassStudentAddDialog: () => <button>Thêm học viên</button>,
 }));
 import {
+  sessionProgress,
   studentDashboardRows,
   summarizeStudentStatus,
   tuitionExpiring,
@@ -96,6 +97,35 @@ const data: StudentDashboardData = {
   ],
 };
 describe("student dashboard counts and deadlines", () => {
+  it("shows attended over registered sessions without inventing missing numbers", () => {
+    const e = data.enrollments[0]!;
+    const progress = (attended: number | null, registered: number | null) =>
+      sessionProgress({
+        ...e,
+        attended_sessions: attended,
+        registered_sessions: registered,
+      });
+    expect(progress(7, 24)).toBe("7/24");
+    expect(progress(0, 24)).toBe("0/24");
+    expect(progress(26, 24)).toBe("26/24");
+    expect(progress(3, null)).toBe("3/—");
+    expect(progress(0, null)).toBe("—");
+    expect(progress(null, 24)).toBe("24");
+    expect(sessionProgress(null)).toBe("—");
+  });
+  it("renders the progress in the student list", () => {
+    render(
+      <StudentDashboard
+        data={{
+          ...data,
+          enrollments: data.enrollments.map((e) =>
+            e.id === "e1" ? { ...e, attended_sessions: 7 } : e,
+          ),
+        }}
+      />,
+    );
+    expect(screen.getByText("7/20")).toBeInTheDocument();
+  });
   it("preserves every enrollment and unassigned profile while assigning one chart status", () => {
     expect(studentDashboardRows(data)).toHaveLength(4);
     expect(

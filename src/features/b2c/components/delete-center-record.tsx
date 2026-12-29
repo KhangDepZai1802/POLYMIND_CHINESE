@@ -6,12 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { archiveCenterRecordAction } from "../server/archive-actions";
 
-export function DeleteCenterRecord({ entity, id, name }: { entity: "student" | "parent" | "package"; id: string; name: string }) {
+/** Truyền `onClose` khi nơi khác (menu thao tác) đã mở sẵn hộp thoại này. */
+export function DeleteCenterRecord({ entity, id, name, onClose }: { entity: "student" | "parent" | "package"; id: string; name: string; onClose?: () => void }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [open, setOpenState] = useState(!!onClose), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const setOpen = (next: boolean) => { setOpenState(next); if (!next) onClose?.(); };
   const label = entity === "student" ? "học viên" : entity === "parent" ? "phụ huynh" : "gói học phí";
   return <Dialog open={open} onOpenChange={v => { if (!busy) { setOpen(v); setError(""); } }}>
-    <DialogTrigger asChild><Button variant="outline" size="sm" className="text-destructive" aria-label={`Xóa ${label} ${name}`}>Xóa {label}</Button></DialogTrigger>
+    {!onClose && <DialogTrigger asChild><Button variant="outline" size="sm" className="text-destructive" aria-label={`Xóa ${label} ${name}`}>Xóa {label}</Button></DialogTrigger>}
     <DialogContent><DialogHeader><DialogTitle>Xóa {label}</DialogTitle><DialogDescription>{name}. {entity === "package" ? "Gói được loại khỏi học phí hiện tại. Cần xử lý hết tiền đã thu trước khi xóa; phiếu thu và lịch sử vẫn được giữ." : entity === "student" ? "Học viên được loại khỏi danh sách đang sử dụng ở tất cả lớp. Điểm danh và học phí cũ vẫn được giữ để tra cứu." : "Phụ huynh được loại khỏi danh sách đang sử dụng. Hồ sơ các con và lịch sử liên kết vẫn được giữ."}</DialogDescription></DialogHeader>
       <form className="space-y-4" onSubmit={async e => {
         e.preventDefault(); if (busy) return;

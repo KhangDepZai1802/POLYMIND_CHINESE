@@ -19,7 +19,10 @@ import {
 } from "@/features/b2c/domain/student-status";
 import { B2C_CUSTOMER_SOURCE_LABELS } from "@/features/b2c/domain/customer-source";
 import { B2C_LEARNING_GOAL_LABELS } from "@/features/b2c/domain/learning-goal";
-import type { StudentListRow } from "@/features/b2c/domain/student-dashboard";
+import {
+  sessionProgress,
+  type StudentListRow,
+} from "@/features/b2c/domain/student-dashboard";
 
 export const studentDate = (date: string | null) =>
   date ? date.split("-").reverse().join("/") : "—";
@@ -173,8 +176,11 @@ export function StudentDashboardTable({
                 </td>
                 {!compact && (
                   <>
-                    <td className="px-2 py-2">
-                      {r.enrollment?.registered_sessions ?? "—"}
+                    <td
+                      className="px-2 py-2 whitespace-nowrap tabular-nums"
+                      title="Đã học / đăng ký"
+                    >
+                      {sessionProgress(r.enrollment)}
                     </td>
                     <td className="px-2 py-2">
                       {r.enrollment?.salesperson ?? "—"}
