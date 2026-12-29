@@ -2,6 +2,7 @@ import "server-only";
 
 import { requireRole } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readHiddenAccountIds } from "@/lib/supabase/hidden-accounts";
 
 export type B2CAccountRow = {
   id: string;
@@ -15,7 +16,7 @@ export type B2CAccountRow = {
 export async function getB2CAccounts(): Promise<B2CAccountRow[]> {
   await requireRole("super_admin");
   const admin = createAdminClient();
-  const [b2cTeachers, administrators, adminEmployment] = await Promise.all([
+  const [b2cTeachers, administrators, adminEmployment, hidden] = await Promise.all([
     admin
       .from("b2c_teachers")
       .select("full_name,employment_type,source_teacher_id")
@@ -25,6 +26,7 @@ export async function getB2CAccounts(): Promise<B2CAccountRow[]> {
       .select("id,full_name,username,role,is_active")
       .eq("role", "super_admin"),
     admin.from("b2c_admin_employment").select("user_id,employment_type"),
+    readHiddenAccountIds(admin),
   ]);
   if (b2cTeachers.error || administrators.error)
     throw new Error("Không tải được danh sách tài khoản B2C.");
@@ -86,7 +88,7 @@ export async function getB2CAccounts(): Promise<B2CAccountRow[]> {
       is_active: profile.is_active,
     });
   }
-  return rows.sort((a, b) =>
+  return rows.filter((row) => !hidden.has(row.id)).sort((a, b) =>
     a.role === b.role
       ? a.full_name.localeCompare(b.full_name, "vi")
       : a.role === "super_admin"

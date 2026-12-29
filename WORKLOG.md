@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> SYSTEM-HIDE-TEST-ACCOUNT-1 — đã áp migration `20261229000003` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-29. Ẩn Giáo viên TEST Check-in cùng 2 lớp TEST và 3 học viên TEST khỏi giao diện của mọi người khác bằng RLS restrictive và lọc trong hàm đọc; tài khoản vẫn đăng nhập, thấy dữ liệu của mình. Không xóa dữ liệu; gỡ dòng trong `app.hidden_accounts` là hiện lại. Diễn tập có rollback trên cloud đạt với admin, Cô Thy và chính tài khoản test. pgTAP chưa chạy vì Docker tắt.
+
 > B2C-PARENT-CARE-COLUMNS-1 — đã áp migration `20261229000002` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-29. Bảng Phụ huynh bỏ cột email (vẫn có trong chi tiết/form sửa), thêm Độ tuổi HV, Ghi chú, Ngày chăm cuối cùng (nhập tay ở form sửa); thao tác gom vào một menu. User chốt ngày chăm nhập tay, không tự tính. Diễn tập có rollback trên cloud đạt cả đọc, lưu và quyền; pgTAP đã viết, chưa chạy vì Docker tắt.
 
 > B2C-STUDENT-SESSION-PROGRESS-1 — đã áp migration `20261229000001` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-29. Danh sách học viên B2C hiện Số buổi dạng đã học/đăng ký (7/24), cùng công thức với tab Học viên của lớp; Excel thêm cột Đã học. Migration chỉ thêm một hàm đọc; chưa có hàm thì trang vẫn hiện số đăng ký như cũ. pgTAP đã viết nhưng chưa chạy vì Docker tắt; đã diễn tập có rollback trên cloud, khớp 15/15 ghi danh với trang lớp. Mới 11 ghi danh có số buổi đã học.

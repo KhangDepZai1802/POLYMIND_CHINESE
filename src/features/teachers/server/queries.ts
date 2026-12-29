@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { readHiddenAccountIds } from "@/lib/supabase/hidden-accounts";
 import { permissionRpc } from "@/features/b2c/server/permission-rpc";
 
 export async function getTeachers(search?: string) {
@@ -79,7 +80,9 @@ export async function getTeacherAccountDirectory() {
   ).catch(() => false);
   if (!allowed) throw new Error("Không có quyền xem tài khoản giáo viên.");
 
-  const { data, error } = await createAdminClient()
+  const admin = createAdminClient();
+  const hidden = await readHiddenAccountIds(admin);
+  const { data, error } = await admin
     .from("teachers")
     .select(
       "id,user_id,teacher_code,specialization,is_active,profile:profiles!fk_teachers_profile!inner(full_name,username,phone,is_active,role)",
@@ -87,5 +90,7 @@ export async function getTeacherAccountDirectory() {
     .eq("profile.role", "teacher")
     .order("teacher_code");
   if (error) throw new Error("Không tải được danh sách tài khoản giáo viên.");
-  return (data ?? []) as unknown as TeacherAccountDirectoryRow[];
+  return ((data ?? []) as unknown as TeacherAccountDirectoryRow[]).filter(
+    (row) => !hidden.has(row.user_id),
+  );
 }

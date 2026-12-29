@@ -1,5 +1,12 @@
 # 08 — Phase Plan & Task Ledger
 
+## SYSTEM-HIDE-TEST-ACCOUNT-1 — Ẩn tài khoản kiểm thử khỏi giao diện
+
+- [x] Ẩn tài khoản, lớp, buổi dạy và học viên chỉ thuộc tài khoản kiểm thử với mọi người khác; chính tài khoản vẫn dùng được.
+- [x] Unit test danh bạ tài khoản; viết pgTAP; diễn tập có rollback trên cloud với ba vai trò.
+- [x] Áp migration `20261229000003` lên cloud (scoped, history khớp SQL).
+- [ ] Chạy pgTAP và xác minh deploy.
+
 ## B2C-PARENT-CARE-COLUMNS-1 — Tuổi học viên, ghi chú và ngày chăm phụ huynh
 
 - [x] Thay cột email bằng Độ tuổi HV; thêm Ghi chú và Ngày chăm cuối cùng; gom thao tác vào một menu.
