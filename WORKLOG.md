@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-CHECKIN-IPHONE-HANG-1 — đẩy main theo yêu cầu user, chờ xác minh deploy và QA trên iPhone thật — Claude — 2026-12-29. Giáo viên dùng iPhone chụp ảnh chấm công thì màn hình xoay mãi. Định vị, đọc ảnh, tải ảnh và ghi nhận nay đều có hạn chờ, có dự phòng và nút Thử lại. Theo yêu cầu user, nút ảnh sổ ra hai lựa chọn Chụp ảnh / Tải ảnh lên. Chưa tái hiện được trên máy thật nên chưa khẳng định bước nào gây treo. Không đổi DB/quyền. Chỉ chạy test tập trung, không chạy full suite.
+
 > UI-DATE-DDMMYYYY-1 — đã đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-25. Mọi ô ngày/tháng hiện dd/mm/yyyy và mm/yyyy, không theo ngôn ngữ trình duyệt; giá trị gửi đi vẫn ISO. Không đổi DB/quyền.
 
 > B2C-TUITION-REMINDER-1 — đã áp migration cloud, gộp `main` theo yêu cầu user, chờ xác minh deploy và QA đăng nhập — Claude — 2026-12-25. Nhắc học phí trước 7 ngày ở Việc hôm nay và chuông trong app, thêm đợt mới phải nhập hạn mới.

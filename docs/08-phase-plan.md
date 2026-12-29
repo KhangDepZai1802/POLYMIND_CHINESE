@@ -1,5 +1,13 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-CHECKIN-IPHONE-HANG-1 — Chấm công trên iPhone xoay mãi sau khi chụp
+
+- [x] Mọi bước chờ (định vị, đọc ảnh, tải ảnh, ghi nhận) có hạn; hết hạn thì báo lỗi rõ bước bị kẹt.
+- [x] Dự phòng: định vị mạng khi GPS lỗi, thẻ `img` khi `createImageBitmap` lỗi/treo; Thử lại dùng ảnh đã chụp.
+- [x] Test hồi quy cho định vị im lặng, GPS lỗi, bị từ chối quyền và đọc ảnh treo.
+- [x] Một nút "Thêm ảnh" sổ ra Chụp ảnh / Tải ảnh lên cho cả check-in và check-out (user yêu cầu 2026-12-29).
+- [ ] Phát hành và QA trên iPhone thật (Safari và mở từ Zalo).
+
 ## B2B-REPORT-QUEUE-ROW-LIMIT-1 — Hàng đợi báo cáo đếm thiếu điểm danh
 
 - [x] Đọc điểm danh theo trang ở hàng đợi giáo viên và bảng giáo vụ, không còn bị cắt ở 1000 dòng.

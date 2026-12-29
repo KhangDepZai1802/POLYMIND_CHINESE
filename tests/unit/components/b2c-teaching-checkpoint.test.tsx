@@ -1,5 +1,6 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { TeachingCheckpoint } from "@/features/b2c/components/teaching-checkpoint";
 
 const mocks = vi.hoisted(() => ({
@@ -98,8 +99,13 @@ describe("ảnh chấm công B2C", () => {
       "Ảnh check-in",
     ) as HTMLInputElement[];
     expect(inputs[0]!.id).not.toBe(inputs[1]!.id);
-    const cameraLabels = screen.getAllByText("Chụp ảnh") as HTMLLabelElement[];
-    expect(cameraLabels.map((label) => label.control)).toEqual(inputs);
+    const cameraClick = vi.spyOn(inputs[1]!, "click");
+    const otherClick = vi.spyOn(inputs[0]!, "click");
+    const user = userEvent.setup();
+    await user.click(screen.getAllByRole("button", { name: "Thêm ảnh" })[1]!);
+    await user.click(await screen.findByRole("menuitem", { name: "Chụp ảnh" }));
+    expect(cameraClick).toHaveBeenCalledTimes(1);
+    expect(otherClick).not.toHaveBeenCalled();
 
     fireEvent.change(inputs[1]!, {
       target: {
@@ -139,6 +145,29 @@ describe("ảnh chấm công B2C", () => {
       accuracy: 10,
       address: "123 Phố Huế, Hà Nội",
     });
+  });
+
+  it("một nút sổ ra hai lựa chọn; tải ảnh lên không ép mở camera", async () => {
+    render(<TeachingCheckpoint id="shift" kind="in" shift />);
+    const upload = screen.getByLabelText("Tải ảnh check-in lên");
+    expect(upload).not.toHaveAttribute("capture");
+    const uploadClick = vi.spyOn(upload, "click");
+    const user = userEvent.setup();
+    expect(screen.queryByRole("menuitem")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Thêm ảnh" }));
+    expect(await screen.findAllByRole("menuitem")).toHaveLength(2);
+    await user.click(screen.getByRole("menuitem", { name: "Tải ảnh lên" }));
+    expect(uploadClick).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(upload, {
+      target: {
+        files: [new File(["photo"], "old.jpg", { type: "image/jpeg" })],
+      },
+    });
+    const submit = screen.getByRole("button", { name: "Check-in" });
+    await waitFor(() => expect(submit).not.toBeDisabled());
+    fireEvent.click(submit);
+    await waitFor(() => expect(mocks.record).toHaveBeenCalled());
   });
 
   it("upload lỗi không ghi nhận chấm công", async () => {
@@ -183,5 +212,77 @@ describe("ảnh chấm công B2C", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check-in" }));
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalled());
     expect(mocks.upload).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("iPhone không phản hồi khi chuẩn bị ảnh", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const choose = () =>
+    fireEvent.change(screen.getByLabelText("Ảnh check-in"), {
+      target: {
+        files: [new File(["photo"], "photo.jpg", { type: "image/jpeg" })],
+      },
+    });
+  const geo = () => vi.mocked(navigator.geolocation.getCurrentPosition);
+  const position = {
+    coords: { latitude: 21, longitude: 105, accuracy: 50 },
+  } as GeolocationPosition;
+
+  it("định vị không trả lời thì dừng xoay, báo lỗi và thử lại được với ảnh cũ", async () => {
+    vi.useFakeTimers();
+    geo().mockImplementation(() => undefined);
+    render(<TeachingCheckpoint id="shift" kind="in" shift />);
+    choose();
+    expect(screen.getByRole("status")).toHaveTextContent("Đang lấy vị trí");
+    await act(() => vi.advanceTimersByTimeAsync(36000));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.getByRole("alert")).toHaveTextContent("Không lấy được vị trí");
+
+    geo().mockImplementation((success) => success(position));
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(screen.getByRole("button", { name: "Check-in" })).not.toBeDisabled();
+  });
+
+  it("GPS chính xác lỗi thì dùng định vị mạng", async () => {
+    geo().mockImplementation((success, failure, options) =>
+      options?.enableHighAccuracy
+        ? failure?.({ code: 3 } as GeolocationPositionError)
+        : success(position),
+    );
+    render(<TeachingCheckpoint id="shift" kind="in" shift />);
+    choose();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Check-in" })).not.toBeDisabled(),
+    );
+  });
+
+  it("bị từ chối quyền thì báo ngay, không thử định vị lần hai", async () => {
+    geo().mockImplementation((_success, failure) =>
+      failure?.({ code: 1 } as GeolocationPositionError),
+    );
+    render(<TeachingCheckpoint id="shift" kind="in" shift />);
+    choose();
+    expect(await screen.findByRole("alert")).toHaveTextContent("đang chặn vị trí");
+    expect(geo()).toHaveBeenCalledTimes(1);
+  });
+
+  it("createImageBitmap treo thì đọc ảnh bằng thẻ img", async () => {
+    vi.useFakeTimers();
+    vi.mocked(global.createImageBitmap).mockReturnValue(new Promise(() => {}));
+    const src = vi
+      .spyOn(HTMLImageElement.prototype, "src", "set")
+      .mockImplementation(function (this: HTMLImageElement) {
+        queueMicrotask(() => this.onload?.(new Event("load")));
+      });
+    render(<TeachingCheckpoint id="shift" kind="in" shift />);
+    choose();
+    await act(() => vi.advanceTimersByTimeAsync(9000));
+    src.mockRestore();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("button", { name: "Check-in" })).not.toBeDisabled();
   });
 });
