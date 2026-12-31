@@ -4,6 +4,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/features/b2c/server/enrollment-lifecycle-actions", () => ({
   readEnrollmentLifecycleAction: vi.fn(), saveEnrollmentLifecycleAction: vi.fn(),
 }));
+vi.mock("@/features/b2c/server/archive-actions", () => ({ archiveCenterRecordAction: vi.fn() }));
 import { StudentDashboard } from "@/features/b2c/components/student-dashboard";
 vi.mock("@/features/b2c/server/student-account-actions", () => ({
   readB2CStudentAccountAction: vi.fn(), findB2CStudentLoginAction: vi.fn(), saveB2CStudentAccountAction: vi.fn(),

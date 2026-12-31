@@ -69,7 +69,7 @@ export function TeacherB2CTodayClasses({
                     <Link href="/teacher/b2c-teaching"><Camera className="size-5" aria-hidden />CHECK-IN NGAY</Link>
                   </Button>
                 )}
-                {canMarkAttendance && checkedIn && !attendanceDone && m.status !== "cancelled" && <Button asChild size="lg" className="min-h-12 w-full bg-orange-600 text-base font-bold hover:bg-orange-700 sm:w-auto"><Link href={`/teacher/b2c-classes/${m.class_id}?tab=attendance&meeting=${m.id}`}><ClipboardCheck className="size-5" aria-hidden />ĐIỂM DANH HỌC VIÊN</Link></Button>}
+                {canMarkAttendance && !attendanceDone && m.status !== "cancelled" && <Button asChild size="lg" className="min-h-12 w-full bg-orange-600 text-base font-bold hover:bg-orange-700 sm:w-auto"><Link href={`/teacher/b2c-classes/${m.class_id}?tab=attendance&meeting=${m.id}`}><ClipboardCheck className="size-5" aria-hidden />ĐIỂM DANH HỌC VIÊN</Link></Button>}
                 {canCheckTeaching && checkedIn && !checkedOut && now >= endsAt && <Button asChild size="lg" className="min-h-12 w-full bg-emerald-600 text-base font-bold hover:bg-emerald-700 sm:w-auto"><Link href="/teacher/b2c-teaching"><LogOut className="size-5" aria-hidden />CHECK-OUT NGAY</Link></Button>}
                 {checkedIn && attendanceDone && !checkedOut && now < endsAt && <span className="rounded-full bg-emerald-100 px-3 py-2 text-xs font-semibold text-emerald-800">Đã điểm danh đủ · Check-out từ {formatTime(m.ends_at)}</span>}
               </li>
@@ -98,9 +98,15 @@ export function TeacherB2CTodayClasses({
                 {item.weekdays_text} · {item.student_count} học viên
               </p>
             </div>
+            {canMarkAttendance && (
+              <Button asChild size="sm" className="min-h-11 w-full sm:min-h-8 sm:w-auto">
+                <Link href="/teacher/attendance">Điểm danh</Link>
+              </Button>
+            )}
             <Button
               asChild
               size="sm"
+              variant={canMarkAttendance ? "outline" : "default"}
               className="min-h-11 w-full sm:min-h-8 sm:w-auto"
             >
               <Link href={`/teacher/b2c-classes/${item.id}?tab=schedule`}>

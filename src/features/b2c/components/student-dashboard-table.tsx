@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, History, Award } from "lucide-react";
+import { Eye, History, Award, Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
   Dialog,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { B2CStudentStatusDialog } from "@/features/b2c/components/student-status-dialog";
 import { EnrollmentLifecycleDialog } from "./enrollment-lifecycle-dialog";
+import { DeleteCenterRecord } from "./delete-center-record";
 import { B2CStudentAccountDialog } from "./student-account-dialog";
 import {
   B2C_STUDENT_STATUS_COLORS,
@@ -56,6 +57,7 @@ export function StudentDashboardTable({
   onSelectAll?: () => void;
 }) {
   const [detail, setDetail] = useState<StudentListRow | null>(null);
+  const [deleting, setDeleting] = useState<StudentListRow["student"] | null>(null);
   const headings = compact
     ? [
         "Mã học viên",
@@ -237,6 +239,15 @@ export function StudentDashboardTable({
                             registeredSessions={r.enrollment.registered_sessions}
                           />
                         )}
+                        <button
+                          type="button"
+                          aria-label={`Xóa học viên ${r.student.full_name}`}
+                          title="Xóa học viên"
+                          onClick={() => setDeleting(r.student)}
+                          className="rounded p-2 text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/30"
+                        >
+                          <Trash2 className="size-4" aria-hidden />
+                        </button>
                       </div>
                     </td>
                   </>
@@ -256,6 +267,15 @@ export function StudentDashboardTable({
           </tbody>
         </table>
       </div>
+      {deleting && (
+        <DeleteCenterRecord
+          key={deleting.id}
+          entity="student"
+          id={deleting.id}
+          name={`${deleting.full_name} · ${deleting.code}`}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       <Dialog
         open={detail !== null}
         onOpenChange={(open) => {

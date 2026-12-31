@@ -1,5 +1,16 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-WEEKLY-ATTENDANCE-1 — Điểm danh lớp theo lịch tuần
+
+- [x] Lớp có lịch hôm nay hiện ở trang Điểm danh, bấm là tạo buổi và mở danh sách học viên.
+- [x] Áp migration `20261231000002` lên cloud.
+- [ ] QA đăng nhập thật.
+
+## B2C-ADMIN-DELETE-STUDENT-1 — Xóa học viên ở trang quản trị
+
+- [x] Nút xóa ở danh sách học viên, bắt buộc lý do, lưu trữ thay vì xóa hẳn.
+- [ ] QA đăng nhập thật sau deploy.
+
 ## B2C-EDIT-ATTENDED-SESSIONS-1 — Chỉnh số buổi đã học ở form Sửa ghi danh
 
 - [x] Ô "Số buổi đã học" ở nút cây bút; đổi số thì bắt buộc lý do, không đổi thì không ghi điều chỉnh.

@@ -38,6 +38,10 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-WEEKLY-ATTENDANCE-1 — đã đẩy main, migration `20261231000002` đã áp cloud — Claude — 2026-12-31. Từ `4d02337` (ca làm) không còn gì gọi `prepare_b2c_weekly_checkin`, nên lớp theo lịch tuần không có buổi để điểm danh. Trang Điểm danh nay liệt kê lớp có lịch hôm nay và tạo buổi khi giáo viên bấm; điểm danh ở trang Hôm nay không còn đòi check-in theo lớp. Diễn tập rollback trên cloud đạt với mọi giáo viên. Phải áp migration TRƯỚC khi deploy code.
+
+> B2C-ADMIN-DELETE-STUDENT-1 — đã đẩy main — Claude — 2026-12-31. Danh sách học viên B2C của quản trị có nút xóa, dùng lại hộp thoại và RPC `archive_b2c_center_record` của khu giáo viên: bắt buộc lý do, chỉ lưu trữ, giữ điểm danh và học phí. Không migration/đổi quyền. Typecheck, ESLint và test tập trung đạt; chưa QA đăng nhập thật.
+
 > B2C-EDIT-ATTENDED-SESSIONS-1 — đã áp migration `20261231000001` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-31. Nút cây bút ở danh sách học viên B2C chỉnh được số buổi đã học, bắt buộc lý do khi đổi; dùng lại `save_b2c_session_summary_adjustment` nên có lịch sử, Theo yêu cầu user, số chỉnh tay là mốc và điểm danh sau đó vẫn cộng tiếp, ở cả danh sách học viên lẫn trang lớp. Cloud là project `ivazufwfkgvptuvgdare`; link CLI cũ `jmrftblsmsusulzwzvtv` đã bị xóa. Áp scoped đúng một migration, dry-run lại báo up-to-date; lúc áp chưa có dòng chỉnh tay nào. Test DB đạt trên Postgres 17 tạm với stub, diễn tập rollback trên cloud đạt. Typecheck, ESLint file sửa và test tập trung đạt; 3 lỗi attendance-mobile có sẵn trên main. Không chạy full suite/build, chưa QA đăng nhập thật.
 
 > SYSTEM-HIDE-TEST-ACCOUNT-1 — đã áp migration `20261229000003` lên cloud, đẩy main theo yêu cầu user, chờ xác minh deploy — Claude — 2026-12-29. Ẩn Giáo viên TEST Check-in cùng 2 lớp TEST và 3 học viên TEST khỏi giao diện của mọi người khác bằng RLS restrictive và lọc trong hàm đọc; tài khoản vẫn đăng nhập, thấy dữ liệu của mình. Không xóa dữ liệu; gỡ dòng trong `app.hidden_accounts` là hiện lại. Diễn tập có rollback trên cloud đạt với admin, Cô Thy và chính tài khoản test. pgTAP chưa chạy vì Docker tắt.

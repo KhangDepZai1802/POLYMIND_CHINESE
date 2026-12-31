@@ -1,10 +1,17 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   b2c: vi.fn(),
   today: vi.fn(),
   pending: vi.fn(),
   actor: vi.fn(),
+  open: vi.fn(),
+  push: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock("@/features/b2c/server/weekly-attendance-actions", () => ({
+  openWeeklyAttendanceAction: mocks.open,
 }));
 vi.mock("@/lib/auth/session", () => ({ requireTeaching: mocks.actor }));
 vi.mock("@/features/attendance/server/queries", () => ({
@@ -28,6 +35,7 @@ beforeEach(() => {
   mocks.pending.mockResolvedValue([]);
   mocks.b2c.mockResolvedValue({
     allowed: true,
+    weekly: [],
     meetings: [
       {
         id: "meeting-a",
@@ -75,4 +83,23 @@ it("preserves the enterprise session link alongside the B2C entry", async () => 
   expect(
     screen.getByRole("link", { name: "Điểm danh học viên" }),
   ).toBeInTheDocument();
+});
+it("opens attendance for a weekly class that has no dated meeting yet", async () => {
+  mocks.b2c.mockResolvedValue({
+    allowed: true,
+    meetings: [],
+    weekly: [{ class_id: "class-w", code: "B2C-000005", name: "Teen 1", starts_at: "2026-12-31T12:00:00Z", ends_at: "2026-12-31T13:30:00Z" }],
+  });
+  mocks.open.mockResolvedValueOnce({ error: "Buổi học hôm nay đã hủy." });
+  mocks.open.mockResolvedValueOnce({ href: "/opened" });
+  const user = userEvent.setup();
+  render(await TeacherAttendancePage({ searchParams: Promise.resolve({}) }));
+  expect(screen.getByText(/19:00–20:30/)).toBeInTheDocument();
+  const button = screen.getByRole("button", { name: "Điểm danh học viên Teen 1" });
+  await user.click(button);
+  expect(await screen.findByRole("alert")).toHaveTextContent("đã hủy");
+  expect(mocks.push).not.toHaveBeenCalled();
+  await user.click(button);
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/opened"));
+  expect(mocks.open).toHaveBeenCalledWith("class-w");
 });

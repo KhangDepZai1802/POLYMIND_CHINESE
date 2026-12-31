@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/dates";
+import { OpenWeeklyAttendance } from "./open-weekly-attendance";
 import type { B2CAttendanceOptions } from "../server/attendance-options";
 export function B2CAttendanceOptionsPanel({
   data,
@@ -28,10 +29,10 @@ export function B2CAttendanceOptionsPanel({
           Bạn chưa được cấp quyền điểm danh học viên lớp trung tâm. Liên hệ quản
           lý để được cấp quyền.
         </p>
-      ) : !data.meetings.length ? (
+      ) : !data.meetings.length && !data.weekly.length ? (
         <p className="text-muted-foreground p-4 text-sm">
-          Chưa có buổi học theo ngày hôm nay để điểm danh. Lịch tuần chưa tạo
-          buổi cụ thể sẽ không xuất hiện tại đây.
+          Hôm nay bạn không có lớp trung tâm nào theo lịch. Nếu lớp có học, nhờ
+          quản lý kiểm tra lịch tuần của lớp.
         </p>
       ) : (
         <ul className="divide-y">
@@ -56,6 +57,23 @@ export function B2CAttendanceOptionsPanel({
                   Điểm danh học viên
                 </Link>
               </Button>
+            </li>
+          ))}
+          {data.weekly.map((c) => (
+            <li
+              key={c.class_id}
+              className="flex flex-wrap items-center justify-between gap-3 p-4"
+            >
+              <div>
+                <p className="font-semibold">
+                  {c.code} · {c.name}
+                </p>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  {formatDate(c.starts_at)} · {formatTime(c.starts_at)}–
+                  {formatTime(c.ends_at)}
+                </p>
+              </div>
+              <OpenWeeklyAttendance classId={c.class_id} name={c.name} />
             </li>
           ))}
         </ul>
