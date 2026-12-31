@@ -15,7 +15,7 @@ vi.mock("@/features/b2c/server/assessment-actions", () => ({
   saveB2CAssessmentAction: vi.fn(),
 }));
 vi.mock("@/features/b2c/components/weekly-schedule-dialog", () => ({
-  WeeklyScheduleDialog: () => null,
+  WeeklyScheduleDialog: () => <button>Sửa lịch học hằng tuần</button>,
 }));
 vi.mock("@/features/b2c/components/class-student-add-dialog", () => ({
   ClassStudentAddDialog: () => <button>Thêm học viên</button>,
@@ -108,6 +108,17 @@ const model: Model = {
 };
 afterEach(cleanup);
 describe("B2C mobile attendance", () => {
+  it("lets teachers edit the weekly schedule only with edit_schedule", () => {
+    const schedule: Model = {
+      ...model,
+      filters: { tab: "schedule", page: 0, q: "" },
+      result: { rows: [], total: 0, stats: null },
+    };
+    const view = render(<ClassWorkspaceContent model={schedule} permissions={["view_schedule", "edit_schedule"]} />);
+    expect(screen.getByRole("button", { name: "Sửa lịch học hằng tuần" })).toBeInTheDocument();
+    view.rerender(<ClassWorkspaceContent model={schedule} permissions={["view_schedule"]} />);
+    expect(screen.queryByRole("button", { name: "Sửa lịch học hằng tuần" })).toBeNull();
+  });
   it("offers deletion to admins only", () => {
     const students = { ...model, filters: { tab: "students" as const, page: 0, q: "" } };
     const schedule: Model = {

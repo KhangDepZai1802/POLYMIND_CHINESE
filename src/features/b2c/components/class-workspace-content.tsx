@@ -413,7 +413,7 @@ export function ClassWorkspaceContent({
             aria-label="Lịch học cố định hằng tuần"
           >
             <h2 className="font-semibold">Lịch học hằng tuần</h2>
-            {!permissions && (
+            {can("edit_schedule") && (
               <div className="mt-3">
                 <WeeklyScheduleDialog classId={classId} />
               </div>

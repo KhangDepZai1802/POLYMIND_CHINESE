@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-WEEKLY-SCHEDULE-PERMISSION-1 — đã đẩy main, migration `20261231000005` đã áp cloud — Claude — 2026-12-31. Nút Sửa lịch học hằng tuần trước đây khóa cứng cho quản trị; nay theo quyền `edit_schedule` qua hai RPC, có lịch sử. Người không phải quản trị/giáo vụ không đổi được giáo viên phụ trách. Phải áp migration TRƯỚC khi deploy code.
+
 > B2C-TEACHER-PROFILE-2 — đã đẩy main, migration `20261231000004` đã áp cloud — Claude — 2026-12-31. Hồ sơ giáo viên theo mẫu user gửi: cột trái, bốn phần, thêm ghi chú nội bộ (`b2c_teachers.notes`, cấp UPDATE theo cột). Đã xem thử desktop/mobile bằng Edge với dữ liệu giả. Phải áp migration TRƯỚC khi deploy code.
 
 > B2C-TEACHER-PROFILE-1 — đã đẩy main — Claude — 2026-12-31. Bấm dòng/tên giáo viên ở trang quản trị mở popup hồ sơ: liên hệ, lớp phụ trách, chỉ số, nút sửa và tài khoản. Không migration.

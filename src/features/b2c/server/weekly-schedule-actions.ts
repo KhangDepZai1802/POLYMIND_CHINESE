@@ -1,58 +1,54 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireManager } from "@/lib/auth/session";
-import { createClient } from "@/lib/supabase/server";
+import { requireTeaching } from "@/lib/auth/session";
 import {
   WEEKLY_DAYS,
   weeklyScheduleSchema,
   serializeWeeklySlots,
 } from "../domain/weekly-schedule";
+import { permissionRpc } from "./permission-rpc";
+import { revalidateB2CViews } from "./revalidate-views";
 
+type WeeklyScheduleRecord = {
+  id: string;
+  teacher_name: string | null;
+  weekdays_text: string | null;
+  time_text: string | null;
+  updated_at: string;
+  can_change_teacher: boolean;
+};
+
+// Quyền edit_schedule trên từng lớp được kiểm tra trong RPC.
 export async function readWeeklyScheduleAction(classId: string) {
-  await requireManager();
-  const id = z.uuid().parse(classId),
-    client = await createClient();
-  const result = await client
-    .from("b2c_classes")
-    .select("id,teacher_name,weekdays_text,time_text,updated_at")
-    .eq("id", id)
-    .maybeSingle();
-  if (result.error || !result.data)
-    throw new Error("Không tải được lịch tuần của lớp.");
-  return result.data;
+  await requireTeaching("super_admin");
+  return permissionRpc<WeeklyScheduleRecord>("read_b2c_weekly_schedule", {
+    p_class_id: z.uuid().parse(classId),
+  });
 }
 
 export async function saveWeeklyScheduleAction(input: unknown) {
-  await requireManager();
+  await requireTeaching("super_admin");
   const parsed = weeklyScheduleSchema.safeParse(input);
   if (!parsed.success)
     return {
       error: parsed.error.issues[0]?.message ?? "Kiểm tra thứ và giờ học.",
     };
-  const v = parsed.data,
-    client = await createClient();
-  const { data, error } = await client
-    .from("b2c_classes")
-    .update({
-      teacher_name: v.teacher_name,
-      weekdays_text: WEEKLY_DAYS.filter((d) =>
+  const v = parsed.data;
+  try {
+    await permissionRpc("save_b2c_weekly_schedule", {
+      p_class_id: v.class_id,
+      p_teacher_name: v.teacher_name,
+      p_weekdays: WEEKLY_DAYS.filter((d) =>
         v.slots.some((s) => s.day === d),
       ).join("-"),
-      time_text: serializeWeeklySlots(v.slots),
-    })
-    .eq("id", v.class_id)
-    .eq("updated_at", v.expected_updated_at)
-    .select("id")
-    .maybeSingle();
-  if (error)
-    return { error: "Không lưu được lịch tuần. Vui lòng tải lại và thử lại." };
-  if (!data)
+      p_time: serializeWeeklySlots(v.slots),
+      p_expected_updated_at: v.expected_updated_at,
+    });
+  } catch (e) {
     return {
-      error:
-        "Thông tin lớp đã thay đổi hoặc bạn không có quyền sửa. Đóng và mở lại cửa sổ để tải dữ liệu mới.",
+      error: e instanceof Error ? e.message : "Không lưu được lịch tuần.",
     };
-  revalidatePath("/admin/b2c", "layout");
-  revalidatePath("/teacher", "layout");
+  }
+  revalidateB2CViews();
   return { success: "Đã lưu lịch học hằng tuần." };
 }

@@ -111,11 +111,18 @@ export function WeeklyScheduleDialog({ classId }: { classId: string }) {
               Giáo viên
               <Input
                 name="teacher_name"
+                aria-label="Giáo viên"
                 required
                 maxLength={200}
                 defaultValue={record.teacher_name ?? ""}
                 disabled={busy}
+                readOnly={!record.can_change_teacher}
               />
+              {!record.can_change_teacher && (
+                <span className="text-muted-foreground text-xs">
+                  Chỉ quản trị hoặc giáo vụ đổi được giáo viên phụ trách.
+                </span>
+              )}
             </label>
             <fieldset disabled={busy}>
               <legend className="mb-2 text-sm font-medium">Thứ học</legend>

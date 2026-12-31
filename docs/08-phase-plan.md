@@ -1,5 +1,11 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-WEEKLY-SCHEDULE-PERMISSION-1 — Giáo viên sửa lịch tuần theo quyền
+
+- [x] Nút và RPC theo `edit_schedule`.
+- [x] Áp migration `20261231000005`, đẩy main.
+- [ ] QA đăng nhập thật.
+
 ## B2C-TEACHER-PROFILE-2 — Hồ sơ giáo viên theo mẫu
 
 - [x] Giao diện theo mẫu, ghi chú nội bộ.

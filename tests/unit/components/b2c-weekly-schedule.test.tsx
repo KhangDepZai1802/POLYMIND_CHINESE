@@ -26,6 +26,7 @@ it("edits the Sheet weekly schedule without requesting calendar dates", async ()
     weekdays_text: "T2-T4",
     time_text: "18h00-19h30",
     updated_at: "version",
+    can_change_teacher: false,
   });
   mocks.save.mockResolvedValue({ success: "saved" });
   render(<WeeklyScheduleDialog classId="class-a" />);
@@ -35,6 +36,7 @@ it("edits the Sheet weekly schedule without requesting calendar dates", async ()
   const dialog = await screen.findByRole("dialog");
   const teacher = await within(dialog).findByLabelText("Giáo viên");
   expect(teacher).toHaveValue("Cô Tú");
+  expect(teacher).toHaveAttribute("readonly");
   expect(within(dialog).getByLabelText("T2")).toBeChecked();
   expect(within(dialog).getByLabelText("T4")).toBeChecked();
   expect(within(dialog).getByLabelText("Giờ bắt đầu T2")).toHaveValue("18:00");

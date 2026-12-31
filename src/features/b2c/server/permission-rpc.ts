@@ -89,7 +89,9 @@ type PermissionRpc =
   | "read_b2c_attended_sessions"
   | "read_b2c_weekly_attendance"
   | "open_b2c_weekly_attendance"
-  | "delete_b2c_unused_record";
+  | "delete_b2c_unused_record"
+  | "read_b2c_weekly_schedule"
+  | "save_b2c_weekly_schedule";
 export async function permissionRpc<T>(
   name: PermissionRpc,
   args: Record<string, Json | undefined> = {},
