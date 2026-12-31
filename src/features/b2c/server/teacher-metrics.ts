@@ -68,7 +68,7 @@ export async function getB2CTeacherMetrics() {
         client
           .from("b2c_teachers")
           .select(
-            "id,full_name,phone,email,specialization,employment_type,hourly_rate",
+            "id,full_name,phone,email,specialization,employment_type,hourly_rate,notes",
           )
           .order("id")
           .range(o, o + 999),

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(11);
+select plan(14);
 insert into auth.users(id,aud,role,email,created_at,updated_at)
 values('48000000-0000-4000-8000-000000000010','authenticated','authenticated','b2c-manager-test@example.test',now(),now()),
 ('48000000-0000-4000-8000-000000000011','authenticated','authenticated','b2c-teacher-test@example.test',now(),now());
@@ -17,6 +17,9 @@ select lives_ok($$update public.b2c_teachers set phone='0907654321',employment_t
 select throws_ok($$update public.b2c_teachers set employment_type='invalid' where id='48000000-0000-4000-8000-000000000001'$$,'23514',null,'Invalid employment rejected');
 select throws_ok($$update public.b2c_teachers set hourly_rate=-1 where id='48000000-0000-4000-8000-000000000001'$$,'23514',null,'Negative rate rejected');
 select throws_ok($$update public.b2c_teachers set hourly_rate=1.5 where id='48000000-0000-4000-8000-000000000001'$$,'23514',null,'Fractional rate rejected');
+select lives_ok($$update public.b2c_teachers set notes='Evening classes' where id='48000000-0000-4000-8000-000000000001'$$,'Manager can save a note');
+select is((select notes from public.b2c_teachers where id='48000000-0000-4000-8000-000000000001'),'Evening classes','Note persisted');
+select throws_ok($$update public.b2c_teachers set notes=repeat('x',2001) where id='48000000-0000-4000-8000-000000000001'$$,'23514',null,'Overlong note rejected');
 select throws_ok($$update public.b2c_teachers set created_by=auth.uid() where id='48000000-0000-4000-8000-000000000001'$$,'42501',null,'Cannot change actor');
 select throws_ok($$delete from public.b2c_teachers where id='48000000-0000-4000-8000-000000000001'$$,'42501',null,'No hard delete');
 select set_config('request.jwt.claims','{"sub":"48000000-0000-4000-8000-000000000011","role":"authenticated"}',true);

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { TeacherDashboard } from "@/features/b2c/components/teacher-dashboard";
 vi.mock("@/features/teachers/server/account-actions", () => ({
@@ -12,6 +12,8 @@ vi.mock("@/features/b2c/server/permission-actions", () => ({
   saveB2CPermissionsAction: vi.fn(),
 }));
 
+const saveNotes = vi.hoisted(() => vi.fn());
+vi.mock("@/features/b2c/server/teacher-actions", () => ({ saveB2CTeacherNotesAction: saveNotes }));
 vi.mock("@/features/b2c/components/teacher-dialog", () => ({
   B2CTeacherDialog: () => <button>Sửa hồ sơ</button>,
 }));
@@ -37,6 +39,7 @@ const rows = [
       specialization: "Tiếng Trung",
       employment_type: null,
       hourly_rate: null,
+      notes: null,
     },
     teachingMonths: ["2026-10"],
     assignedClasses: [
@@ -61,6 +64,7 @@ const rows = [
       specialization: "Tiếng Anh",
       employment_type: null,
       hourly_rate: null,
+      notes: null,
     },
     teachingMonths: ["2026-09"],
     assignedClasses: [
@@ -133,16 +137,42 @@ describe("B2C teacher dashboard", () => {
     fireEvent.click(within(table).getAllByRole("button", { name: "Sửa hồ sơ" })[0]!);
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(within(table).getByText("0901234567"));
-    let dialog = screen.getByRole("dialog", { name: "Cô Bình" });
+    let dialog = screen.getByRole("dialog", { name: "Thông tin giáo viên" });
+    expect(within(dialog).getByRole("heading", { name: "Cô Bình" })).toBeInTheDocument();
     expect(within(dialog).getByText("0901234567")).toBeInTheDocument();
     expect(within(dialog).getByText("Chưa có lịch")).toBeInTheDocument();
     expect(within(dialog).getByRole("link", { name: "Lớp Anh 1" })).toHaveAttribute("href", "/admin/b2c/classes/c3");
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Cô An" }));
-    dialog = screen.getByRole("dialog", { name: "Cô An" });
+    dialog = screen.getByRole("dialog", { name: "Thông tin giáo viên" });
+    expect(within(dialog).getByRole("heading", { name: "Cô An" })).toBeInTheDocument();
     expect(within(dialog).getByText("Lớp phụ trách (2)")).toBeInTheDocument();
     expect(within(dialog).queryByText("Lớp Anh 1")).toBeNull();
+  });
+  it("moves between profile sections and saves the note on its own", async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    saveNotes.mockResolvedValueOnce({ error: "Không có quyền" }).mockResolvedValueOnce({ success: "ok" });
+    const id = rows[0]!.teacher.id;
+    render(<TeacherDashboard rows={rows} initialMonth="2026-10" />);
+    fireEvent.click(screen.getByRole("button", { name: "Cô An" }));
+    const dialog = screen.getByRole("dialog");
+    const link = within(dialog).getByRole("button", { name: "Ghi chú" });
+    fireEvent.click(link);
+    expect(link).toHaveAttribute("aria-current", "true");
+    expect(scroll).toHaveBeenCalled();
+    const save = within(dialog).getByRole("button", { name: "Lưu ghi chú" });
+    expect(save).toBeDisabled();
+    fireEvent.change(within(dialog).getByLabelText("Ghi chú về giáo viên"), { target: { value: "Dạy tối " } });
+    fireEvent.click(save);
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Không có quyền");
+    expect(within(dialog).getByLabelText("Ghi chú về giáo viên")).toHaveValue("Dạy tối ");
+    fireEvent.click(save);
+    await waitFor(() => expect(save).toBeDisabled());
+    await waitFor(() => expect(within(dialog).getByLabelText("Ghi chú về giáo viên")).toHaveValue("Dạy tối"));
+    expect(within(dialog).queryByRole("alert")).toBeNull();
+    expect(saveNotes).toHaveBeenLastCalledWith({ id, notes: "Dạy tối " });
   });
   it("matches card specialization and month, and searches within the popup", () => {
     render(<TeacherDashboard rows={rows} initialMonth="2026-09" />);

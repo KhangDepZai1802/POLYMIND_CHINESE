@@ -25,6 +25,7 @@ export const b2cTeacherSchema = z.object({
       .max(999999999999),
   ),
 });
+export const b2cTeacherNotesSchema = z.object({ id: z.uuid(), notes: text(2000) });
 export type B2CTeacher = {
   id: string;
   full_name: string;

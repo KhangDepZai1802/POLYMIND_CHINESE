@@ -38,6 +38,8 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TEACHER-PROFILE-2 — đã đẩy main, migration `20261231000004` đã áp cloud — Claude — 2026-12-31. Hồ sơ giáo viên theo mẫu user gửi: cột trái, bốn phần, thêm ghi chú nội bộ (`b2c_teachers.notes`, cấp UPDATE theo cột). Đã xem thử desktop/mobile bằng Edge với dữ liệu giả. Phải áp migration TRƯỚC khi deploy code.
+
 > B2C-TEACHER-PROFILE-1 — đã đẩy main — Claude — 2026-12-31. Bấm dòng/tên giáo viên ở trang quản trị mở popup hồ sơ: liên hệ, lớp phụ trách, chỉ số, nút sửa và tài khoản. Không migration.
 
 > B2C-DELETE-UNUSED-1 — đã đẩy main, migration `20261231000003` đã áp cloud — Claude — 2026-12-31. Quản trị xóa được lớp, buổi học, học viên khỏi lớp và bài kiểm tra khi chưa phát sinh dữ liệu; nội dung, lý do, người xóa chép vào `b2c_record_archives`. Chỉ `app.is_manager()`, không nới quyền giáo viên. Diễn tập rollback trên cloud đạt. Phải áp migration TRƯỚC khi deploy code.

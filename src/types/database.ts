@@ -162,9 +162,9 @@ export type Database = {
         Relationships: []
       }
       b2c_teachers: {
-        Row: { id: string; source_teacher_id: string | null; full_name: string; phone: string | null; email: string | null; specialization: string | null; employment_type: "full_time" | "part_time" | null; hourly_rate: number | null; created_by: string | null; created_at: string; updated_at: string }
-        Insert: { id?: string; source_teacher_id?: string | null; full_name: string; phone?: string | null; email?: string | null; specialization?: string | null; employment_type?: "full_time" | "part_time" | null; hourly_rate?: number | null; created_by?: string | null; created_at?: string; updated_at?: string }
-        Update: { full_name?: string; phone?: string | null; email?: string | null; specialization?: string | null; employment_type?: "full_time" | "part_time" | null; hourly_rate?: number | null }
+        Row: { id: string; source_teacher_id: string | null; full_name: string; phone: string | null; email: string | null; specialization: string | null; employment_type: "full_time" | "part_time" | null; hourly_rate: number | null; notes: string | null; created_by: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; source_teacher_id?: string | null; full_name: string; phone?: string | null; email?: string | null; specialization?: string | null; employment_type?: "full_time" | "part_time" | null; hourly_rate?: number | null; notes?: string | null; created_by?: string | null; created_at?: string; updated_at?: string }
+        Update: { full_name?: string; phone?: string | null; email?: string | null; specialization?: string | null; employment_type?: "full_time" | "part_time" | null; hourly_rate?: number | null; notes?: string | null }
         Relationships: []
       }
       b2c_teaching_sessions: {

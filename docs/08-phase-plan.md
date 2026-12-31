@@ -1,5 +1,11 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-TEACHER-PROFILE-2 — Hồ sơ giáo viên theo mẫu
+
+- [x] Giao diện theo mẫu, ghi chú nội bộ.
+- [x] Áp migration `20261231000004`, đẩy main.
+- [ ] QA đăng nhập thật.
+
 ## B2C-TEACHER-PROFILE-1 — Popup hồ sơ giáo viên
 
 - [x] Bấm dòng hoặc tên giáo viên mở hồ sơ.

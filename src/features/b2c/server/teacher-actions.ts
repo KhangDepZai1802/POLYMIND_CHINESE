@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { b2cTeacherSchema } from "@/features/b2c/teacher-schema";
+import { b2cTeacherNotesSchema, b2cTeacherSchema } from "@/features/b2c/teacher-schema";
 import { requireManager } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -27,4 +27,21 @@ export async function saveB2CTeacherAction(
     return { error: "Không tìm thấy giáo viên hoặc bạn không có quyền sửa." };
   revalidatePath("/admin/b2c/teachers");
   return { success: "Đã lưu hồ sơ giáo viên." };
+}
+
+export async function saveB2CTeacherNotesAction(input: unknown): Promise<ActionState> {
+  await requireManager();
+  const parsed = b2cTeacherNotesSchema.safeParse(input);
+  if (!parsed.success) return { error: "Ghi chú tối đa 2.000 ký tự." };
+  const client = await createClient();
+  const { data, error } = await client
+    .from("b2c_teachers")
+    .update({ notes: parsed.data.notes })
+    .eq("id", parsed.data.id)
+    .select("id")
+    .maybeSingle();
+  if (error) return { error: dbErrorToMessage(error) };
+  if (!data) return { error: "Không tìm thấy giáo viên hoặc bạn không có quyền sửa." };
+  revalidatePath("/admin/b2c/teachers");
+  return { success: "Đã lưu ghi chú." };
 }

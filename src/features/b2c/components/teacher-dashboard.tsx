@@ -308,13 +308,11 @@ export function TeacherDashboard({
           month={month}
           specialty={specialtyLabel(profile.teacher.specialization)}
           onClose={() => setProfileId(null)}
-          actions={
-            <>
-              <B2CTeacherDialog teacher={profile.teacher} />
-              {canManageAccounts && (
-                <TeacherAccountDialog target={{ kind: "b2c", id: profile.teacher.id }} />
-              )}
-            </>
+          editAction={<B2CTeacherDialog teacher={profile.teacher} showLabel />}
+          accountAction={
+            canManageAccounts && (
+              <TeacherAccountDialog target={{ kind: "b2c", id: profile.teacher.id }} />
+            )
           }
         />
       )}

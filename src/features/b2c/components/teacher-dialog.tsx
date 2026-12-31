@@ -18,7 +18,7 @@ import { useFormAction } from "@/lib/use-form-action";
 import { saveB2CTeacherAction } from "@/features/b2c/server/teacher-actions";
 import type { B2CTeacher } from "@/features/b2c/teacher-schema";
 
-export function B2CTeacherDialog({ teacher }: { teacher?: B2CTeacher }) {
+export function B2CTeacherDialog({ teacher, showLabel = false }: { teacher?: B2CTeacher; showLabel?: boolean }) {
   const [open, setOpen] = useState(false);
   const { state, formAction } = useFormAction(saveB2CTeacherAction, {
     onSuccess: () => setOpen(false),
@@ -29,11 +29,13 @@ export function B2CTeacherDialog({ teacher }: { teacher?: B2CTeacher }) {
       <DialogTrigger asChild>
         {teacher ? (
           <Button
-            variant="ghost"
-            size="icon"
+            variant={showLabel ? "outline" : "ghost"}
+            size={showLabel ? "sm" : "icon"}
+            className={showLabel ? "rounded-full border-green-600 text-green-800 dark:text-green-300" : undefined}
             aria-label={`Sửa hồ sơ ${teacher.full_name}`}
           >
-            <Pencil className="size-4 text-amber-600 dark:text-amber-400" />
+            <Pencil className={showLabel ? "size-4" : "size-4 text-amber-600 dark:text-amber-400"} />
+            {showLabel && "Chỉnh sửa"}
           </Button>
         ) : (
           <Button>
