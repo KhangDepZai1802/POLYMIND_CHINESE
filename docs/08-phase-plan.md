@@ -1,5 +1,13 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-EDIT-ATTENDED-SESSIONS-1 — Chỉnh số buổi đã học ở form Sửa ghi danh
+
+- [x] Ô "Số buổi đã học" ở nút cây bút; đổi số thì bắt buộc lý do, không đổi thì không ghi điều chỉnh.
+- [x] Giữ nguyên số đăng ký, nghỉ phép, không phép; báo lỗi nếu số buổi vừa bị người khác đổi.
+- [x] Số chỉnh tay là mốc, điểm danh sau đó cộng tiếp (`20261231000001`).
+- [x] Áp migration lên cloud (2026-12-31).
+- [ ] QA đăng nhập thật sau deploy.
+
 ## SYSTEM-HIDE-TEST-ACCOUNT-1 — Ẩn tài khoản kiểm thử khỏi giao diện
 
 - [x] Ẩn tài khoản, lớp, buổi dạy và học viên chỉ thuộc tài khoản kiểm thử với mọi người khác; chính tài khoản vẫn dùng được.

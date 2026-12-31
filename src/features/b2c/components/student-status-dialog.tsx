@@ -15,7 +15,10 @@ import { B2C_STUDENT_STATUSES, B2C_STUDENT_STATUS_LABELS, type B2CStudentStatus 
 import { updateB2CEnrollmentAction } from "@/features/b2c/server/actions";
 import { useFormAction } from "@/lib/use-form-action";
 
-export function B2CStudentStatusDialog({ enrollmentId, fullName, className, status, reason, programSlug, phone, salesperson, enrollmentDate, learningStartDate, tuitionEndDate, customerSource, referrerName, learningGoal, certificateGoal }: {
+export function B2CStudentStatusDialog({ enrollmentId, fullName, className, status, reason, programSlug, phone, salesperson, enrollmentDate, learningStartDate, tuitionEndDate, customerSource, referrerName, learningGoal, certificateGoal, attendedSessions = null, registeredSessions = null }: {
+  /** `null` thì ẩn ô chỉnh số buổi. */
+  attendedSessions?: number | null;
+  registeredSessions?: number | null;
   learningGoal: string | null;
   certificateGoal: string | null;
   customerSource: string | null;
@@ -36,11 +39,13 @@ export function B2CStudentStatusDialog({ enrollmentId, fullName, className, stat
   const [selected, setSelected] = useState(status);
   const [source, setSource] = useState(customerSource ?? "");
   const [goal, setGoal] = useState(learningGoal ?? "");
+  const [attended, setAttended] = useState(String(attendedSessions ?? ""));
+  const attendedChanged = attendedSessions !== null && attended !== String(attendedSessions);
   const { state, formAction } = useFormAction(updateB2CEnrollmentAction, {
     onSuccess: () => setOpen(false),
   });
   return (
-    <Dialog open={open} onOpenChange={(value) => { setOpen(value); if (value) { setSelected(status); setSource(customerSource ?? ""); setGoal(learningGoal ?? ""); } }}>
+    <Dialog open={open} onOpenChange={(value) => { setOpen(value); if (value) { setSelected(status); setSource(customerSource ?? ""); setGoal(learningGoal ?? ""); setAttended(String(attendedSessions ?? "")); } }}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={`Sửa ghi danh ${fullName}`} title="Sửa ghi danh">
           <Pencil className="size-4 text-amber-600 dark:text-amber-400" aria-hidden />
@@ -105,6 +110,19 @@ export function B2CStudentStatusDialog({ enrollmentId, fullName, className, stat
               <Input id={`end-${enrollmentId}`} name="tuition_end_date" type="date" defaultValue={tuitionEndDate ?? ""} />
             </div>
           </div>
+          {attendedSessions !== null && <div className="space-y-2">
+            <Label htmlFor={`attended-${enrollmentId}`}>Số buổi đã học</Label>
+            <div className="flex items-center gap-2">
+              <Input id={`attended-${enrollmentId}`} name={attendedChanged ? "attended_sessions" : undefined} type="number" inputMode="numeric" min={0} max={9999} step={1} required value={attended} onChange={(e) => setAttended(e.target.value)} className="w-28" />
+              <span className="text-muted-foreground text-sm">/ {registeredSessions ?? "—"} buổi đăng ký</span>
+            </div>
+            {attendedChanged && <>
+              <input type="hidden" name="attended_expected" value={attendedSessions} />
+              <Label htmlFor={`attended-reason-${enrollmentId}`}>Lý do chỉnh số buổi *</Label>
+              <Input id={`attended-reason-${enrollmentId}`} name="attended_reason" required minLength={3} maxLength={1000} />
+              <p className="text-muted-foreground text-xs">Điểm danh các buổi sau vẫn cộng tiếp từ số này.</p>
+            </>}
+          </div>}
           <Label htmlFor={`status-${enrollmentId}`}>Trạng thái HV</Label>
           <select id={`status-${enrollmentId}`} name="status" value={selected} onChange={(e) => setSelected(e.target.value as B2CStudentStatus)} className="border-input bg-background h-10 w-full rounded-md border px-3 text-sm">
             {B2C_STUDENT_STATUSES.filter((value) => value === status || (value !== "on_hold" && value !== "transferred" && status !== "on_hold" && status !== "transferred")).map((value) => <option key={value} value={value}>{B2C_STUDENT_STATUS_LABELS[value]}</option>)}

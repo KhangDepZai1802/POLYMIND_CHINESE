@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { B2C_PROGRAMS } from "@/features/b2c/domain/programs";
-import { b2cClassSchema, b2cMonthlyReportSchema, b2cEnrollmentEditSchema, b2cAdmissionSchema, b2cCareLogSchema, b2cParentSchema } from "@/features/b2c/schema";
+import { b2cClassSchema, b2cMonthlyReportSchema, b2cEnrollmentEditSchema, b2cAttendedSessionsSchema, b2cAdmissionSchema, b2cCareLogSchema, b2cParentSchema } from "@/features/b2c/schema";
 import {
   dbErrorToMessage,
   zodToActionState,
@@ -15,6 +15,8 @@ import { B2C_CUSTOMER_SOURCES } from "@/features/b2c/domain/customer-source";
 import { requireAdmissionsAccess } from "./admissions-access";
 import { requireB2CParentAccess } from "./parent-access";
 import { permissionRpc } from "./permission-rpc";
+import { prepareAttendedSessionsEdit } from "./attended-sessions";
+import { revalidateB2CViews } from "./revalidate-views";
 
 export async function archiveB2CAdmissionAction(id: string): Promise<ActionState> {
   await requireAdmissionsAccess();
@@ -97,6 +99,18 @@ export async function updateB2CEnrollmentAction(_previous: ActionState, formData
   const parsed = b2cEnrollmentEditSchema.safeParse(Object.fromEntries(formData.entries()));
   if (!parsed.success) return zodToActionState(parsed.error);
   const v = parsed.data;
+  let saveSessions: (() => Promise<string | null>) | null = null;
+  if (formData.has("attended_sessions")) {
+    const sessions = b2cAttendedSessionsSchema.safeParse({
+      attended: formData.get("attended_sessions"),
+      expected: formData.get("attended_expected"),
+      reason: formData.get("attended_reason"),
+    });
+    if (!sessions.success) return zodToActionState(sessions.error);
+    const prepared = await prepareAttendedSessionsEdit(v.enrollment_id, sessions.data);
+    if ("error" in prepared) return prepared;
+    saveSessions = prepared.save;
+  }
   const { error } = await (await createClient()).rpc("update_b2c_enrollment", {
     p_enrollment_id: v.enrollment_id, p_phone: v.phone, p_salesperson: v.salesperson,
     p_enrollment_date: v.enrollment_date, p_program_slug: v.program_slug,
@@ -107,7 +121,11 @@ export async function updateB2CEnrollmentAction(_previous: ActionState, formData
     p_learning_goal: v.learning_goal ?? undefined, p_certificate_goal: v.certificate_goal ?? undefined,
   });
   if (error) return { error: dbErrorToMessage(error) };
-  revalidatePath("/admin/b2c", "layout");
+  const sessionsError = await saveSessions?.();
+  if (saveSessions) revalidateB2CViews();
+  else revalidatePath("/admin/b2c", "layout");
+  if (sessionsError)
+    return { error: `Đã lưu ghi danh nhưng chưa lưu được số buổi đã học: ${sessionsError}` };
   return { success: "Đã cập nhật ghi danh." };
 }
 

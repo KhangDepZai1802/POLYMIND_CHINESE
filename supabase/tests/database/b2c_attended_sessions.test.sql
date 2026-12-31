@@ -34,12 +34,24 @@ select is(public.read_b2c_attended_sessions()->>'dc291229-0000-4000-8000-0000000
  'Counts present, late and makeup in finished, non-cancelled meetings');
 select is(public.read_b2c_attended_sessions()->>'dc291229-0000-4000-8000-000000000012',null,
  'Enrollment without attendance is omitted');
-reset role;
-insert into public.b2c_session_summary_adjustments(enrollment_id,attended,absent,excused,makeup,reason,updated_by)
-values('dc291229-0000-4000-8000-000000000011',7,0,0,0,'TEST adjustment','dc291229-0000-4000-8000-000000000001');
-set local role authenticated;
-select is(public.read_b2c_attended_sessions()->>'dc291229-0000-4000-8000-000000000011','7',
+select public.save_b2c_session_summary_adjustment('{"class_id":"dc291229-0000-4000-8000-000000000005","enrollment_id":"dc291229-0000-4000-8000-000000000011","registered_sessions":24,"attended":10,"absent":1,"excused":1,"makeup":1,"reason":"TEST adjustment"}');
+select is(public.read_b2c_attended_sessions()->>'dc291229-0000-4000-8000-000000000011','10',
  'Manual adjustment wins over counted attendance');
+reset role;
+update public.b2c_class_meetings set starts_at=now()-interval '2 hours',ends_at=now()-interval '1 hour' where id='dc291229-0000-4000-8000-000000000107';
+set local role authenticated;
+select is(public.read_b2c_attended_sessions()->>'dc291229-0000-4000-8000-000000000011','11',
+ 'Attendance after the adjustment keeps counting');
+select is(public.read_b2c_session_summary_adjustments('dc291229-0000-4000-8000-000000000005')->'dc291229-0000-4000-8000-000000000011',
+ '{"attended":11,"absent":1,"excused":1,"makeup":1}'::jsonb,'Class page uses the same total');
+reset role;
+update public.b2c_student_attendance set status='absent' where meeting_id='dc291229-0000-4000-8000-000000000107';
+set local role authenticated;
+select is(public.read_b2c_session_summary_adjustments('dc291229-0000-4000-8000-000000000005')->'dc291229-0000-4000-8000-000000000011',
+ '{"attended":10,"absent":2,"excused":1,"makeup":1}'::jsonb,'Correcting attendance moves the totals');
+select public.save_b2c_session_summary_adjustment('{"class_id":"dc291229-0000-4000-8000-000000000005","enrollment_id":"dc291229-0000-4000-8000-000000000011","registered_sessions":24,"attended":5,"absent":2,"excused":1,"makeup":1,"reason":"TEST again"}');
+select is(public.read_b2c_attended_sessions()->>'dc291229-0000-4000-8000-000000000011','5',
+ 'A second adjustment resets the baseline');
 select set_config('request.jwt.claims','{"sub":"dc291229-0000-4000-8000-000000000002","role":"authenticated"}',true);
 select throws_ok('select public.read_b2c_attended_sessions()','42501',null,'Teacher cannot read every enrollment');
 reset role;

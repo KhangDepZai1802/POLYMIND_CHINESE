@@ -233,6 +233,8 @@ export function StudentDashboardTable({
                             referrerName={r.student.referrer_name}
                             learningGoal={r.enrollment.learning_goal}
                             certificateGoal={r.enrollment.certificate_goal}
+                            attendedSessions={r.enrollment.attended_sessions}
+                            registeredSessions={r.enrollment.registered_sessions}
                           />
                         )}
                       </div>

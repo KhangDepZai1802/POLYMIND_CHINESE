@@ -97,6 +97,13 @@ export const b2cEnrollmentEditSchema = z.object({
   }
 }).transform((value) => ({ ...value, learning_goal: value.learning_goal || null, certificate_goal: value.learning_goal === "certificate" ? value.certificate_goal : null, customer_source: value.customer_source || null, referrer_name: value.customer_source === "referral" ? value.referrer_name : null, withdrawal_reason: value.status === "withdrawn" ? value.withdrawal_reason || null : null }));
 
+/** Chỉ có trong form khi người dùng đổi số buổi đã học. */
+export const b2cAttendedSessionsSchema = z.object({
+  attended: z.string().trim().regex(/^[0-9]{1,4}$/, "Số buổi đã học phải là số nguyên từ 0 đến 9999").transform(Number),
+  expected: z.coerce.number().int().min(0),
+  reason: z.string().trim().min(3, "Nhập lý do chỉnh số buổi (ít nhất 3 ký tự)").max(1000, "Lý do tối đa 1.000 ký tự"),
+});
+
 export const b2cClassSchema = z
   .object({
     program_slug: z.enum([

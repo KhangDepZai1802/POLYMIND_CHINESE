@@ -53,7 +53,7 @@ Theo yêu cầu mới, lớp active được phân công và đã khai giảng c
 
 ## B2C-STUDENT-SESSIONS-1 (2026-10-16)
 
-Số buổi mỗi ghi danh: đã học gồm có mặt/đi muộn/học bù, học bù là tập con của đã học; nghỉ phép và không phép riêng. Chỉ điểm danh của buổi đã kết thúc, không hủy được tính. Còn lại = registered_sessions - đã học; null khi chưa nhập, âm hiển thị vượt đăng ký. Không trừ tiền hoặc suy công nợ.
+Số buổi mỗi ghi danh: đã học gồm có mặt/đi muộn/học bù, học bù là tập con của đã học; nghỉ phép và không phép riêng. Chỉ điểm danh của buổi đã kết thúc, không hủy được tính. Khi giáo vụ chỉnh tay, số chỉnh là mốc và điểm danh sau lúc chỉnh vẫn cộng tiếp. Còn lại = registered_sessions - đã học; null khi chưa nhập, âm hiển thị vượt đăng ký. Không trừ tiền hoặc suy công nợ.
 
 Nhãn hình thức làm việc giáo viên trên giao diện và xuất Excel dùng Fulltime / Part-time (2026-10-16); giá trị full_time / part_time và cách tính tiền công giữ nguyên.
 
