@@ -7,6 +7,8 @@ import {
   act,
 } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/features/b2c/server/archive-actions", () => ({ archiveCenterRecordAction: vi.fn() }));
 vi.mock("@/features/b2c/components/homework-panel", () => ({ HomeworkPanel: () => <p>Bài tập PDF của lớp</p> }));
 vi.mock("@/features/b2c/server/monthly-comment-actions", () => ({ readMonthlyCommentsAction: vi.fn(), readMonthlyCommentDetailAction: vi.fn(), saveMonthlyCommentAction: vi.fn(), confirmMonthlyCommentDeliveryAction: vi.fn() }));
 vi.mock("@/features/b2c/server/assessment-actions", () => ({ readB2CAssessmentsAction: vi.fn(), readB2CAssessmentHistoryAction: vi.fn(), saveB2CAssessmentAction: vi.fn() }));

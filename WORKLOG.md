@@ -38,6 +38,10 @@
 
 ## 🚦 TRẠNG THÁI HIỆN TẠI
 
+> B2C-TEACHER-PROFILE-1 — đã đẩy main — Claude — 2026-12-31. Bấm dòng/tên giáo viên ở trang quản trị mở popup hồ sơ: liên hệ, lớp phụ trách, chỉ số, nút sửa và tài khoản. Không migration.
+
+> B2C-DELETE-UNUSED-1 — đã đẩy main, migration `20261231000003` đã áp cloud — Claude — 2026-12-31. Quản trị xóa được lớp, buổi học, học viên khỏi lớp và bài kiểm tra khi chưa phát sinh dữ liệu; nội dung, lý do, người xóa chép vào `b2c_record_archives`. Chỉ `app.is_manager()`, không nới quyền giáo viên. Diễn tập rollback trên cloud đạt. Phải áp migration TRƯỚC khi deploy code.
+
 > B2C-WEEKLY-ATTENDANCE-1 — đã đẩy main, migration `20261231000002` đã áp cloud — Claude — 2026-12-31. Từ `4d02337` (ca làm) không còn gì gọi `prepare_b2c_weekly_checkin`, nên lớp theo lịch tuần không có buổi để điểm danh. Trang Điểm danh nay liệt kê lớp có lịch hôm nay và tạo buổi khi giáo viên bấm; điểm danh ở trang Hôm nay không còn đòi check-in theo lớp. Diễn tập rollback trên cloud đạt với mọi giáo viên. Phải áp migration TRƯỚC khi deploy code.
 
 > B2C-ADMIN-DELETE-STUDENT-1 — đã đẩy main — Claude — 2026-12-31. Danh sách học viên B2C của quản trị có nút xóa, dùng lại hộp thoại và RPC `archive_b2c_center_record` của khu giáo viên: bắt buộc lý do, chỉ lưu trữ, giữ điểm danh và học phí. Không migration/đổi quyền. Typecheck, ESLint và test tập trung đạt; chưa QA đăng nhập thật.

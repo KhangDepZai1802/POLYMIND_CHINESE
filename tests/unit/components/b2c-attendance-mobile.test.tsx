@@ -1,5 +1,7 @@
 import { render, screen, within, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/features/b2c/server/archive-actions", () => ({ archiveCenterRecordAction: vi.fn() }));
 vi.mock("@/features/b2c/components/homework-panel", () => ({ HomeworkPanel: () => null }));
 vi.mock("@/features/b2c/server/monthly-comment-actions", () => ({
   readMonthlyCommentsAction: vi.fn(),
@@ -21,6 +23,7 @@ vi.mock("@/features/b2c/components/class-student-add-dialog", () => ({
 import { ClassWorkspaceContent } from "@/features/b2c/components/class-workspace-content";
 import type { ComponentProps } from "react";
 vi.mock("@/features/b2c/components/class-workspace-dialogs", () => ({
+  SessionSummaryAdjustmentDialog: () => null,
   ClassMeetingDialog: () => null,
   ClassCommentDialog: () => null,
   ClassAttendanceDialog: () => <button>Điểm danh</button>,
@@ -105,6 +108,23 @@ const model: Model = {
 };
 afterEach(cleanup);
 describe("B2C mobile attendance", () => {
+  it("offers deletion to admins only", () => {
+    const students = { ...model, filters: { tab: "students" as const, page: 0, q: "" } };
+    const schedule: Model = {
+      ...model,
+      filters: { tab: "schedule", page: 0, q: "" },
+      result: { rows: [model.meeting!], total: 1, stats: null } as unknown as Model["result"],
+    };
+    const admin = render(<ClassWorkspaceContent model={students} />);
+    expect(screen.getByRole("button", { name: "Xóa học viên khỏi lớp Học viên A · Lớp A" })).toBeInTheDocument();
+    admin.rerender(<ClassWorkspaceContent model={schedule} />);
+    expect(screen.getByRole("button", { name: /^Xóa buổi học/ })).toBeInTheDocument();
+    const permissions = ["view_students", "edit_students", "view_schedule", "edit_schedule", "delete_center_records"] as const;
+    admin.rerender(<ClassWorkspaceContent model={students} permissions={[...permissions]} />);
+    expect(screen.queryByRole("button", { name: /^Xóa/ })).toBeNull();
+    admin.rerender(<ClassWorkspaceContent model={schedule} permissions={[...permissions]} />);
+    expect(screen.queryByRole("button", { name: /^Xóa/ })).toBeNull();
+  });
   it("asks for a dated meeting before showing an unmarked roster", () => {
     render(<ClassWorkspaceContent model={{ ...model, meeting: null }} />);
     expect(

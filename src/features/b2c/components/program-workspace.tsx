@@ -20,6 +20,7 @@ import { B2CClassDetailDialog } from "@/features/b2c/components/class-detail-dia
 import { cn } from "@/lib/utils";
 import { B2CStudentStatusDialog } from "@/features/b2c/components/student-status-dialog";
 import { EnrollmentLifecycleDialog } from "./enrollment-lifecycle-dialog";
+import { DeleteCenterRecord } from "./delete-center-record";
 import { B2C_CUSTOMER_SOURCE_LABELS } from "@/features/b2c/domain/customer-source";
 import { B2C_LEARNING_GOAL_LABELS } from "@/features/b2c/domain/learning-goal";
 import { B2C_STUDENT_STATUS_LABELS, B2C_STUDENT_STATUS_COLORS, type B2CStudentStatus } from "@/features/b2c/domain/student-status";
@@ -509,6 +510,7 @@ function ClassList({
                       >
                         <Eye className="size-4 text-blue-600 dark:text-blue-400" aria-hidden />
                       </button>
+                      <DeleteCenterRecord entity="class" id={item.id} name={`${item.name} · ${item.code}`} />
                       </div>
                     </td>
                   </tr>

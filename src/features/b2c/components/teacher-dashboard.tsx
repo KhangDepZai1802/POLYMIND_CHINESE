@@ -32,6 +32,7 @@ import { B2CTeacherDialog } from "@/features/b2c/components/teacher-dialog";
 import type { getB2CTeacherMetrics } from "@/features/b2c/server/teacher-metrics";
 import type { BikeForceSaleWorkRow } from "@/features/b2c/server/teacher-metrics";
 import { formatCurrency } from "@/lib/dates";
+import { TeacherProfileDialog } from "./teacher-profile-dialog";
 import {
   TeacherSummaryDialog,
   type TeacherSummaryKind,
@@ -76,6 +77,9 @@ export function TeacherDashboard({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
   const [detail, setDetail] = useState<TeacherSummaryKind | null>(null);
+  const [profileId, setProfileId] = useState<string | null>(null);
+  // Lấy từ rows để hồ sơ cập nhật ngay sau khi sửa.
+  const profile = rows.find((r) => r.teacher.id === profileId);
   const detailTrigger = useRef<HTMLButtonElement | null>(null);
   const specialties = [
     ...new Set(
@@ -296,6 +300,22 @@ export function TeacherDashboard({
           month={month}
           onClose={() => setDetail(null)}
           restoreFocus={() => detailTrigger.current?.focus()}
+        />
+      )}
+      {profile && (
+        <TeacherProfileDialog
+          row={profile}
+          month={month}
+          specialty={specialtyLabel(profile.teacher.specialization)}
+          onClose={() => setProfileId(null)}
+          actions={
+            <>
+              <B2CTeacherDialog teacher={profile.teacher} />
+              {canManageAccounts && (
+                <TeacherAccountDialog target={{ kind: "b2c", id: profile.teacher.id }} />
+              )}
+            </>
+          }
         />
       )}
       <section className={panel} aria-labelledby="salework-title">
@@ -559,17 +579,19 @@ export function TeacherDashboard({
               {filtered.map((r, i) => (
                 <tr
                   key={r.teacher.id}
-                  className={`${i < currentPage * 20 || i >= (currentPage + 1) * 20 ? "hidden print:table-row" : ""} border-t border-slate-100 odd:bg-slate-50/40 hover:bg-blue-50/60 dark:border-slate-800 dark:odd:bg-slate-800/20`}
+                  className={`${i < currentPage * 20 || i >= (currentPage + 1) * 20 ? "hidden print:table-row" : ""} cursor-pointer border-t border-slate-100 odd:bg-slate-50/40 hover:bg-blue-50/60 dark:border-slate-800 dark:odd:bg-slate-800/20`}
+                  onClick={() => setProfileId(r.teacher.id)}
                 >
                   {values(r, i).map((v, j) => (
                     <td
                       key={j}
                       className={`px-2 py-1.5 ${j === 1 ? "font-medium whitespace-nowrap text-[#183764] dark:text-slate-100" : ""}`}
                     >
-                      {j === 1 ? <span className="inline-flex items-center gap-2"><span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${avatarTones[Array.from(r.teacher.id).reduce((n, c) => n + c.charCodeAt(0), 0) % avatarTones.length]}`}>{r.teacher.full_name.trim().split(/\s+/).slice(-2).map(w => w[0]).join("").toUpperCase()}</span><span>{v}</span></span> : v}
+                      {j === 1 ? <span className="inline-flex items-center gap-2"><span aria-hidden className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${avatarTones[Array.from(r.teacher.id).reduce((n, c) => n + c.charCodeAt(0), 0) % avatarTones.length]}`}>{r.teacher.full_name.trim().split(/\s+/).slice(-2).map(w => w[0]).join("").toUpperCase()}</span><button type="button" aria-haspopup="dialog" className="rounded text-left underline-offset-4 hover:underline focus-visible:outline-2">{v}</button></span> : v}
                     </td>
                   ))}
-                  <td className="px-2 print:hidden">
+                  {/* Sự kiện nổi qua portal: bấm trong hộp thoại Sửa/Tài khoản không được mở hồ sơ. */}
+                  <td className="cursor-default px-2 print:hidden" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center gap-1 whitespace-nowrap">
                     <B2CTeacherDialog teacher={r.teacher} />
                     {canManageAccounts && (

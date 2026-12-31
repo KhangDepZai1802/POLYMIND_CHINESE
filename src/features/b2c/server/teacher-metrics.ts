@@ -76,7 +76,7 @@ export async function getB2CTeacherMetrics() {
       readAll((o) =>
         client
           .from("b2c_classes")
-          .select("id,code,name,teacher_name,enrolled_count")
+          .select("id,code,name,teacher_name,enrolled_count,status,weekdays_text,time_text")
           .order("id")
           .range(o, o + 999),
       ),
@@ -193,6 +193,8 @@ export async function getB2CTeacherMetrics() {
                 id: c.id,
                 code: c.code,
                 name: c.name,
+                status: c.status,
+                schedule: [c.weekdays_text, c.time_text].filter(Boolean).join(" · "),
                 studentCount: students.get(c.id)?.size ?? c.enrolled_count ?? 0,
               })),
           teachingMonths: [

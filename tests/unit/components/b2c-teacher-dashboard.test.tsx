@@ -40,8 +40,8 @@ const rows = [
     },
     teachingMonths: ["2026-10"],
     assignedClasses: [
-      { id: "c1", code: "TR-01", name: "Lớp Trung 1", studentCount: 3 },
-      { id: "c2", code: "TR-02", name: "Lớp Trung 2", studentCount: 3 },
+      { id: "c1", code: "TR-01", name: "Lớp Trung 1", status: "active", schedule: "T2, T4 · 18:00-19:30", studentCount: 3 },
+      { id: "c2", code: "TR-02", name: "Lớp Trung 2", status: "active", schedule: "T2, T4 · 18:00-19:30", studentCount: 3 },
     ],
     classCount: 2,
     averageSize: 3,
@@ -64,7 +64,7 @@ const rows = [
     },
     teachingMonths: ["2026-09"],
     assignedClasses: [
-      { id: "c3", code: "AN-01", name: "Lớp Anh 1", studentCount: 4 },
+      { id: "c3", code: "AN-01", name: "Lớp Anh 1", status: "active", schedule: "T2, T4 · 18:00-19:30", studentCount: 4 },
     ],
     classCount: 1,
     averageSize: 4,
@@ -126,6 +126,23 @@ describe("B2C teacher dashboard", () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     }
+  });
+  it("opens the teacher profile from the row or the name, but not from the row actions", () => {
+    render(<TeacherDashboard rows={rows} initialMonth="2026-10" />);
+    const table = screen.getByRole("table");
+    fireEvent.click(within(table).getAllByRole("button", { name: "Sửa hồ sơ" })[0]!);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(within(table).getByText("0901234567"));
+    let dialog = screen.getByRole("dialog", { name: "Cô Bình" });
+    expect(within(dialog).getByText("0901234567")).toBeInTheDocument();
+    expect(within(dialog).getByText("Chưa có lịch")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Lớp Anh 1" })).toHaveAttribute("href", "/admin/b2c/classes/c3");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Cô An" }));
+    dialog = screen.getByRole("dialog", { name: "Cô An" });
+    expect(within(dialog).getByText("Lớp phụ trách (2)")).toBeInTheDocument();
+    expect(within(dialog).queryByText("Lớp Anh 1")).toBeNull();
   });
   it("matches card specialization and month, and searches within the popup", () => {
     render(<TeacherDashboard rows={rows} initialMonth="2026-09" />);

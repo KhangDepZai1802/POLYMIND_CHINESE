@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const api = vi.hoisted(() => ({ read: vi.fn(), save: vi.fn(), history: vi.fn() }));
+vi.mock("@/features/b2c/server/archive-actions", () => ({ archiveCenterRecordAction: vi.fn() }));
 vi.mock("@/features/b2c/server/assessment-actions", () => ({ readB2CAssessmentsAction: api.read, saveB2CAssessmentAction: api.save, readB2CAssessmentHistoryAction: api.history }));
 import { AssessmentsPanel } from "@/features/b2c/components/assessments-panel";
 const exam = { id: "a", title: "Bài giữa kỳ", kind: "midterm", exam_date: "2026-10-17", max_score: 10, updated_at: "2026-10-17T00:00:00Z" };

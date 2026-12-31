@@ -4,6 +4,7 @@ import { ClassOccupancyProgress } from "./class-occupancy-progress";
 import { createContext, useContext, type ComponentProps } from "react";
 import type { readClassWorkspaceAction } from "../server/class-workspace-read";
 import { AssessmentsPanel } from "./assessments-panel";
+import { DeleteCenterRecord } from "./delete-center-record";
 import { HomeworkPanel } from "./homework-panel";
 import { MonthlyCommentsPanel } from "./monthly-comments-panel";
 import { formatInTimeZone } from "date-fns-tz";
@@ -93,6 +94,8 @@ export function ClassWorkspaceContent({
   onNavigate?: (filters: Record<string, string>) => void;
   permissions?: B2CPermission[];
 }) {
+  // Trang quản trị không truyền quyền; khu giáo viên luôn truyền.
+  const isAdmin = !permissions;
   const can = (permission: B2CPermission) =>
     !permissions || permissions.includes(permission);
   const tabPermission = {
@@ -363,6 +366,13 @@ export function ClassWorkspaceContent({
                         teacherName={cls.teacher_name ?? ""}
                         today={today}
                         meeting={m}
+                      />
+                    )}
+                    {isAdmin && (
+                      <DeleteCenterRecord
+                        entity="meeting"
+                        id={m.id}
+                        name={time(m.starts_at)}
                       />
                     )}
                   </div>
@@ -746,6 +756,13 @@ export function ClassWorkspaceContent({
                           enrollmentId={s.enrollment_id}
                         />
                       )}
+                      {isAdmin && filters.tab === "students" && (
+                        <DeleteCenterRecord
+                          entity="enrollment"
+                          id={s.enrollment_id}
+                          name={`${s.full_name} · ${cls.name}`}
+                        />
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -812,6 +829,7 @@ export function ClassWorkspaceContent({
           classId={classId}
           today={today}
           canGrade={can("grade_assessments")}
+          canDelete={isAdmin}
         />
       )}
       {filters.tab === "homework" && can("view_assessments") && (

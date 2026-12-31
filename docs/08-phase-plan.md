@@ -1,5 +1,16 @@
 # 08 — Phase Plan & Task Ledger
 
+## B2C-TEACHER-PROFILE-1 — Popup hồ sơ giáo viên
+
+- [x] Bấm dòng hoặc tên giáo viên mở hồ sơ.
+- [ ] QA đăng nhập thật sau deploy.
+
+## B2C-DELETE-UNUSED-1 — Xóa lớp, buổi học, ghi danh, bài kiểm tra
+
+- [x] Nút xóa cho quản trị, bắt buộc lý do, chặn khi đã có dữ liệu, lưu bản chép.
+- [x] Áp migration `20261231000003`, đẩy main.
+- [ ] QA đăng nhập thật.
+
 ## B2C-WEEKLY-ATTENDANCE-1 — Điểm danh lớp theo lịch tuần
 
 - [x] Lớp có lịch hôm nay hiện ở trang Điểm danh, bấm là tạo buổi và mở danh sách học viên.
